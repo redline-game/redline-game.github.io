@@ -1,0 +1,6 @@
+// HDR skies (Poly Haven, tools/raw/hdri) -> small pictures. Steps 0-200 hold light up to 1 like a photo does, 200-255 hold brighter light on a log scale.
+import {readFileSync,writeFileSync,readdirSync,mkdirSync} from 'node:fs';import {execFileSync} from 'node:child_process';import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';import {FloatType} from 'three';
+const from=process.argv[2]||'tools/raw/hdri',tmp=process.argv[3]||'tools/raw';mkdirSync('public/sky',{recursive:true});
+export const enc=x=>x<=1?200*Math.max(0,x)**(1/2.2):200+55*Math.min(1,Math.log2(x)/16);
+for(const f of readdirSync(from).filter(f=>f.endsWith('.hdr'))){const b=readFileSync(from+'/'+f),h=new HDRLoader().setDataType(FloatType).parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.length)),n=h.width*h.height,o=Buffer.alloc(n*3);let mx=0;for(let i=0;i<n;i++)for(let k=0;k<3;k++){const v=h.data[i*4+k];mx=Math.max(mx,v);o[i*3+k]=Math.round(enc(v))}
+ const id=f.slice(0,-4),p=`${tmp}/sky_${id}`;writeFileSync(p+'.rgb',o);execFileSync('ffmpeg',['-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',`${h.width}x${h.height}`,'-i',p+'.rgb',p+'.png']);execFileSync('cwebp',['-quiet','-sharp_yuv','-m','6','-sns','0','-f','0','-q','98',p+'.png','-o',`public/sky/${id}.webp`]);console.log(id,h.width,h.height,'max',mx.toFixed(0),readFileSync(`public/sky/${id}.webp`).length)}
