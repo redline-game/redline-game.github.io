@@ -1,10 +1,12 @@
 // Downhill race bike: turning fork that really slides, swingarm, spinning wheels and cranks, and a rider who pedals, crouches, hangs off the back and leans.
-import * as THREE from 'three';import {model} from './assets.js';import {Rider,vertexPaint} from './rider.js';import {clamp,damp,lerp} from '../core/util.js';
+import * as THREE from 'three';import {model} from './assets.js';import {Rider,vertexPaint} from './rider.js';import {clamp,damp,lerp} from '../core/util.js';import {LITE} from '../core/quality.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),R=.348,HA=29.5*Math.PI/180,AX=V(0,Math.cos(HA),-Math.sin(HA)),HEAD=V(0,.99,.275),BB=V(0,.333,-.12),PV=V(0,.40,-.10),REAR=V(0,R,-.575),FRONT=V(0,R,.68),CR=.135,A0=.598,GRIP=V(.375,1.025,.285);
 export class BikeView{
  constructor(){this.g=new THREE.Group();this.g.rotation.order='YXZ'}
  async load(plain){const src=(await model('dh')).clone(true);src.updateMatrixWorld(true);const mat=this.mat=vertexPaint(THREE.DoubleSide,1.3);const part=(n,at,p)=>{const o=src.getObjectByName(n);o.updateWorldMatrix(true,false);const m=o.matrixWorld.clone();m.premultiply(new THREE.Matrix4().makeTranslation(-at.x,-at.y,.68-at.z));o.removeFromParent();m.decompose(o.position,o.quaternion,o.scale);const s=new THREE.Group();s.add(o);p.add(s);s.position.copy(at);o.traverse(q=>{if(q.isMesh){q.material=mat;q.castShadow=true;q.receiveShadow=true;q.frustumCulled=false}});return s};
   const g=this.g;part('DH_bd',V(0,0,0),g);this.swing=part('DH_sw',PV,g);this.crank=part('DH_cr',BB,g);this.rear=part('DH_wr',REAR,this.swing);this.rear.position.sub(PV);const st=this.steer=new THREE.Group();st.position.copy(HEAD);g.add(st);const a=(n,at)=>{const s=part(n,at,st);s.position.sub(HEAD);return s};a('DH_st',V(0,0,0));this.low=a('DH_lo',V(0,0,0));this.front=a('DH_wf',FRONT);this.l0=this.low.position.clone();this.f0=this.front.position.clone();
+  // light renderer: a plain ring throws the shadow of each wheel, the detailed wheel does not
+  if(LITE)for(const w of[this.front,this.rear]){w.traverse(q=>{if(q.isMesh)q.castShadow=false});const t=new THREE.Mesh(new THREE.TorusGeometry(R-.03,.03,4,22).rotateY(Math.PI/2),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));t.castShadow=true;w.add(t)}
   const arms=this.arms=new THREE.Group();g.add(arms);this.home=arms;if(!plain){this.r=await new Rider().load();arms.add(this.r.g);const s=this.s={st:.5,cr:0,bk:0,sd:0,lk:0,air:0};this.t=0;this.body(0,{})}
   return this}
  paint(h){this.mat.userData.p.value.set(h);this.r?.paint.value.set(h)}
