@@ -7,7 +7,6 @@
 - Generic Sport Coupé Car, mmcworks, CC BY 4.0, https://sketchfab.com/3d-models/820a13c4831c41959ce75e6c2014e882 (modified)
 - 1992 Nissan Silvia S13, lstance, CC BY 4.0, https://sketchfab.com/3d-models/6fa8f1948f954e3b980b5e96f203815a (modified, badges removed)
 - Afterburner Downhill Mountainbike, Mattnugent, CC BY 4.0, https://sketchfab.com/3d-models/e3cd36c670cd4d19ab630a8468906667 (reduced, split into moving parts, lettering removed, recoloured)
-- Full Face MTB Helmet, chett33, CC BY 4.0, https://sketchfab.com/3d-models/2b0bb690bbca4453b6d385e4ee0f3294 (reduced, prints removed, recoloured)
 - Enduro bicycle DH, Res1n, CC BY 4.0, https://sketchfab.com/3d-models/79dfd2109aee44c8a0ec27dfb1d41c04 (modified)
 - First Person arms, bumstrum, CC BY 4.0, https://sketchfab.com/3d-models/e3c42c05b22944e5839deb8e003f0987 (modified)
 - Shutter 2, laurieannis, CC BY 4.0, https://sketchfab.com/3d-models/10b18e66783e47c08c1f1be5247a0eb9 (modified)
@@ -21,15 +20,15 @@
 - Old wooden door (Low poly), DOMNIN, CC BY 4.0, https://sketchfab.com/3d-models/42dc92d448b14bb09a01d48ebcc9e6b3 (reduced)
 - Wooden Barrels 01, Wooden Crate 02: Poly Haven, CC0
 - Roue libre Campagnolo, Ludovic Péron, Wikimedia Commons, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Roue_libre_Campagnolo.oga (public/snd/hub.flac is an edited version under the same licence)
-## Motocross, docks and industrial circuits (Sketchfab, CC BY 4.0, modified)
-- 2 stroke dirt-bike, csharp122705, https://sketchfab.com/3d-models/703c2391f70c47bea4f86412c8b4738b (reduced, split into moving parts; Kaze MX250 in game)
-- Muddy motocross rider on dirt bike, chamytrd, https://sketchfab.com/3d-models/6072a0c06acc4e4d9ff99e71985137a0 (rider only, given a skeleton)
+## Rider (Sketchfab, CC BY 4.0, modified)
+- Car racer driver, T pose, Chenzoss, https://sketchfab.com/3d-models/938a6ebaa28e46f380240b43a8c2a008 (reduced, given a skeleton, recoloured as a downhill rider)
+
+## Docks and industrial circuits (Sketchfab, CC BY 4.0, modified)
 - Port crane Sokol, Domender, https://sketchfab.com/3d-models/4964eaa7634e47c9bac4c2a74fa91c20
 - Shipping containers, jeandiz, https://sketchfab.com/3d-models/cc3f7136710f4905905eae1d10ac50b7 (company names removed)
 - Cargo ship, hungry_drifter, https://sketchfab.com/3d-models/b7c97df584824ca682d26daabf401f87
 - Rare Earth Element Refinery, novusod, https://sketchfab.com/3d-models/41fc8f48094f4e74ae5cf9c1e915dead
 - Chemical tank, ixMkc1, https://sketchfab.com/3d-models/63c001e74ff5402fbcf1338479c9c0c5
-- Yamaha RX-100 accelerates to top speed, Wikimedia Commons, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Yamaha_RX-100_accelerates_to_top_speed.ogg (public/snd/moto_lo.flac and moto_hi.flac are edited versions under the same licence)
 ## Garage and circuits
 - Autoshop 01 (garage panorama), Old Tyre, Barrel 01: Poly Haven, CC0
 ## Font
