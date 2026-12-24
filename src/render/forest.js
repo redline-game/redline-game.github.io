@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {tex} from './assets.js';
 import {LITE} from '../core/quality.js';
-const VIEWS=8,W=192,HH=384;
+const CH=LITE?380:220,VIEWS=8,W=192,HH=384;
 export class Forest{
  constructor(gfx,treesScene,items){ // items: {x,y,z,s,r,k}  k = 0 fir,1 sapling a,2 sapling b
   this.items=items;this.g=new THREE.Group();const get=n=>treesScene.getObjectByName(n);
@@ -46,7 +46,7 @@ export class Forest{
      diffuseColor.a=smoothstep(.15,.6,diffuseColor.a*1.25);diffuseColor.rgb/=max(.55,sampledDiffuseColor.a);`)}};
   mat.onBeforeCompile=vs(false);const dep=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:this.rt.texture,alphaTest:.4,side:THREE.DoubleSide});dep.onBeforeCompile=vs(true);
   // chunked for culling
-  const ch=new Map();items.forEach(t=>{const c=Math.floor(t.x/220)+','+Math.floor(t.z/220);let a=ch.get(c);if(!a)ch.set(c,a=[]);a.push(t)});
+  const ch=new Map();items.forEach(t=>{const c=Math.floor(t.x/CH)+','+Math.floor(t.z/CH);let a=ch.get(c);if(!a)ch.set(c,a=[]);a.push(t)});
   this.chunks=[];for(const a of ch.values()){const g=new THREE.InstancedBufferGeometry();g.index=q.index;g.attributes={...q.attributes};const I=new Float32Array(a.length*4),K=new Float32Array(a.length*2);const box=new THREE.Box3();a.forEach((t,i)=>{I.set([t.x,t.y,t.z,t.s],i*4);K.set([t.k,t.r],i*2);box.expandByPoint(new THREE.Vector3(t.x,t.y,t.z));box.expandByPoint(new THREE.Vector3(t.x,t.y+22,t.z))});
    g.setAttribute('inst',new THREE.InstancedBufferAttribute(I,4));g.setAttribute('kd',new THREE.InstancedBufferAttribute(K,2));g.instanceCount=a.length;g.boundingSphere=box.getBoundingSphere(new THREE.Sphere());g.boundingBox=box;const m=new THREE.Mesh(g,mat);m.castShadow=true;m.customDepthMaterial=dep;this.g.add(m);this.chunks.push(m)}}
  update(p,dt,sd,q='high'){this.uT.value+=dt;this.uS.value.copy(sd);const NR={lite:0,low:0,medium:22,high:36,ultra:50}[q],MR={lite:26,low:45,medium:80,high:110,ultra:130}[q];

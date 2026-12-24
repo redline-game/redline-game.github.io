@@ -3,8 +3,7 @@ import {S,save} from '../game/store.js';
 const ST=[['left','A','Left'],['right','D','Right']],END=[['back','V','Look back'],['KeyR','R','Reset'],['KeyC','C','View']];
 const SETS={
  car:[['up','W','Gas'],['down','S','Brake'],...ST,['hb','Space','Hold: drift'],['nitro','Shift','Nitro'],...END],
- moto:[['up','W','Gas'],['down','S','Brake'],...ST,['nitro','Shift','Hold: wheelie, tap: hop'],['hb','Space','Slide'],...END],
- motoair:[['down','S','Hold: backflip'],['up','W','Hold: frontflip'],['left','A','Whip left'],['right','D','Whip right']],
+ carair:[['hb','Space','Tap: 360 spin'],['left','A','with Space: roll left'],['right','D','with Space: roll right'],['down','S','with Space: backflip']],
  bike:[['up','W','Pedal'],['down','S','Brake'],...ST,['hb','Space','Hop'],['nitro','Shift','Wheelie'],...END],
  bikeair:[['down','S','Hold: backflip'],['up','W','Hold: frontflip'],['left','A','Tilt left'],['right','D','Tilt right']]};
 export class Keys{

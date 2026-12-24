@@ -1,3 +1,0 @@
-// Takes the skinned rider out of the motocross model. node tools/slim-rider.mjs in.glb out.glb
-import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {prune} from '@gltf-transform/functions';
-const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);const d=await io.read(process.argv[2]);for(const n of d.getRoot().listNodes())if(/^(MX_(bd|st|fw|sw|rw)|Icosphere)/.test(n.getName()))n.dispose();await d.transform(prune());for(const n of d.getRoot().listNodes())if(n.getMesh())console.log(n.getName(),n.getMesh().listPrimitives().map(p=>p.getIndices().getCount()/3+' '+p.listSemantics()));await io.write(process.argv[3],d);

@@ -25,8 +25,16 @@ if(LITE){// straight to the screen: tone mapping happens after fog, inside each 
  THREE.ShaderChunk.fog_fragment=THREE.ShaderChunk.fog_fragment.replace('vec3 fc=fogColor','vec3 fc=uFogC');
  const fog=THREE.ShaderChunk.fog_fragment;THREE.ShaderChunk.fog_fragment='';THREE.ShaderChunk.tonemapping_fragment=fog+'\n'+THREE.ShaderChunk.tonemapping_fragment;
  THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',`vec3 CustomToneMapping(vec3 color){color*=toneMappingExposure*1.02;color=clamp((color*(2.51*color+.03))/(color*(2.43*color+.59)+.14),0.,1.);float l=dot(color,vec3(.2126,.7152,.0722));color=mix(vec3(l),color,1.2);color=mix(color,color*color*(3.-2.*color),.34);return max(color*mix(vec3(.93,.94,1.07),vec3(1.05,1.,.94),smoothstep(.1,.8,l)),0.);}`)}
+// Light renderer: one filtered shadow lookup instead of five, and dull surfaces (ground, concrete, trees) skip all highlight and reflection maths.
+if(LITE){const C=THREE.ShaderChunk,cut=(k,a,b)=>{const t=C[k],n=t.replace(a,b);if(n===t)console.warn('shader part not found: '+k);C[k]=n};
+ cut('shadowmap_pars_fragment',/vec2 texelSize = vec2\( 1\.0 \) \/ shadowMapSize;[\s\S]*?\) \* 0\.2;/,'shadow = texture( shadowMap, shadowCoord.xyz );');
+ cut('lights_physical_pars_fragment',/(void RE_Direct_Physical\([^{]*\{)/,'$1\n#ifdef MATTE\nreflectedLight.directDiffuse += saturate( dot( geometryNormal, directLight.direction ) ) * directLight.color * BRDF_Lambert( material.diffuseContribution );\n#else');
+ cut('lights_physical_pars_fragment',/(irradiance \* diffuseBRDF \* \( 1\.0 - F \);)/,'$1\n#endif');
+ cut('lights_physical_pars_fragment',/(void RE_IndirectSpecular_Physical\([^{]*\{)([\s\S]*?reflectedLight\.indirectSpecular \+= indirectSpecular;)/,'$1\n#ifndef MATTE$2\n#endif');
+ cut('lights_fragment_maps',/#if defined\( USE_ENVMAP \) && defined\( RE_IndirectSpecular \)/,'#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular ) && ! defined( MATTE )')}
+const dull=m=>LITE&&m.isMeshStandardMaterial&&!m.isMeshPhysicalMaterial&&!m.metalness&&m.roughness>=.8&&!m.roughnessMap&&!m.transparent&&!m.userData.gloss;
 const patched=new WeakSet();
-export function fogPatch(scene){scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms){if(patched.has(m)||m.fog===false||m.isShaderMaterial)continue;patched.add(m);
+export function fogPatch(scene){scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms){if(patched.has(m)||m.fog===false||m.isShaderMaterial)continue;patched.add(m);if(dull(m))(m.defines||={}).MATTE='';
   const p=Object.hasOwn(m,'onBeforeCompile')?m.onBeforeCompile:null;m.onBeforeCompile=(s,r)=>{Object.assign(s.uniforms,fogU);p&&p.call(m,s,r)};const key=p?p.toString().length+':'+m.uuid:'';m.customProgramCacheKey=()=>key;m.needsUpdate=true}})}
 
 export const WEATHER={
@@ -75,7 +83,7 @@ export class Gfx{
   canvas.addEventListener('webglcontextrestored',()=>location.reload());
   this.scene=new THREE.Scene();this.cam=new THREE.PerspectiveCamera(60,1,.08,14000);this.scene.fog=new THREE.FogExp2(0xffffff,.001);
   const s=this.sun=new THREE.DirectionalLight(0xffffff,4);s.castShadow=true;s.shadow.bias=-.0004;s.shadow.normalBias=.06;this.scene.add(s,s.target);
-  this.dyn=1;this.ft=16;this.q='high';this.hdr={};this.pm=new THREE.PMREMGenerator(r);this.t=0;this.fov=60;
+  this.dyn=1;try{this.dyn=Math.min(1,Math.max(.55,+localStorage.getItem('redline.sharp')||1))}catch{}this.ft=16;this.q='high';this.hdr={};this.pm=new THREE.PMREMGenerator(r);this.t=0;this.fov=60;
   if(LITE){this.fin={uniforms:THREE.UniformsUtils.clone(Final.uniforms)};this.setQuality('lite');addEventListener('resize',()=>this.resize());return}
   this.rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4});
   this.comp=new EffectComposer(r,this.rt);this.rp=new RenderPass(this.scene,this.cam);this.bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.22,.7,1.4);this.fin=new ShaderPass(Final);
@@ -84,11 +92,15 @@ export class Gfx{
  }
  setQuality(q){this.q=q;const c={lite:[1,1024,0],low:[.6,1024,0],medium:[.85,2048,2],high:[1,3072,4],ultra:[1.5,4096,4]}[q];this.base=c[0];this.sun.shadow.mapSize.set(c[1],c[1]);this.sun.shadow.map?.dispose();this.sun.shadow.map=null;
   if(LITE)return this.resize();for(const t of[this.comp.renderTarget1,this.comp.renderTarget2]){t.samples=c[2];t.dispose()}this.resize()}
- resize(){const w=Math.max(innerWidth,320),h=Math.max(innerHeight,240);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();const pr=LITE?Math.min(devicePixelRatio,2,Math.sqrt((SLOW?1.2e6:2.1e6)/(w*h)))*this.dyn:Math.min(Math.min(devicePixelRatio,2)*this.base,Math.sqrt(5.6e6/(w*h)))*this.dyn;
+ resize(){const w=Math.max(innerWidth,320),h=Math.max(innerHeight,240);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();const pr=LITE?Math.min(devicePixelRatio,2,Math.sqrt((SLOW?.95e6:1.5e6)/(w*h)))*this.dyn:Math.min(Math.min(devicePixelRatio,2)*this.base,Math.sqrt(3.4e6/(w*h)))*this.dyn;
   this.r.setPixelRatio(pr);this.r.setSize(w,h,false);if(LITE)return;this.comp.setPixelRatio(pr);this.comp.setSize(w,h);this.fin.uniforms.uAsp.value=w/h}
- adapt(dt){ // dynamic resolution: drop when many frames are late, climb back after a calm spell (single hiccups are ignored)
-  const ms=dt*1000,lim=LITE?18.6:22;this.nf=(this.nf||0)+1;if(ms>lim)this.late=(this.late||0)+1;this.ac=(this.ac||0)+dt;if(this.ac<1.5)return;const f=(this.late||0)/this.nf;this.ac=this.nf=this.late=0;if(this.noAdapt)return;
-  if(f>.3&&this.dyn>.55){if(this.rose){this.wait=Math.min(40,(this.wait||4)*2);this.rose=false}this.dyn=Math.max(.55,this.dyn-.1);this.calm=0;this.resize()}else if(f<.06){this.calm=(this.calm||0)+1;if(this.calm>=(this.wait||4)&&this.dyn<1){this.dyn=Math.min(1,this.dyn+.1);this.calm=0;this.rose=true;this.resize()}else if(this.calm>2)this.rose=this.rose&&this.calm<3}else this.calm=0}
+ adapt(dt){ // sharpness follows the computer: drop within a second when frames are late, climb back after a calm spell. If a drop does not help, the graphics are not the problem, so the sharp picture comes back.
+  const ms=dt*1000,lim=LITE?19:22;this.nf=(this.nf||0)+1;if(ms>lim)this.late=(this.late||0)+1;this.ac=(this.ac||0)+dt;this.rest=(this.rest||0)-dt;if(this.ac<.7||this.nf<14)return;const f=(this.late||0)/this.nf,av=this.ac/this.nf;this.ac=this.nf=this.late=0;if(this.noAdapt)return;
+  if(this.skip){this.skip=0;return}/* the change itself costs a frame or two */
+  if(this.was){const w=this.was;this.was=null;if(f>.25&&av>w.av*.93){this.set(w.dyn);this.rest=25;return}}
+  if(f>.25&&this.rest<=0&&this.dyn>.55){if(this.rose)this.wait=Math.min(60,(this.wait||6)*2);this.rose=false;this.calm=0;this.was={av,dyn:this.dyn};this.set(Math.max(.55,this.dyn-.15))}
+  else if(f<.05){this.calm=(this.calm||0)+.7;if(this.calm>=(this.wait||6)&&this.dyn<1){this.calm=0;this.rose=true;this.set(Math.min(1,this.dyn+.1))}}else this.calm=0}
+ set(d){this.dyn=d;this.skip=1;this.resize();try{localStorage.setItem('redline.sharp',d.toFixed(2))}catch{}}
  // night sky over a city: stars, violet haze at the horizon and soft patches of coloured light that show up in the paint of the cars
  neonSky(lit){const c=document.createElement('canvas'),K=lit?.5:2;c.width=1024*K;c.height=512*K;const x=c.getContext('2d');x.scale(K,K);const g=x.createLinearGradient(0,0,0,512);for(const[a,b]of lit?[[0,'#5a5486'],[.3,'#453f70'],[.46,'#6a4a94'],[.53,'#2a2440'],[1,'#1b1828']]:[[0,'#05040f'],[.30,'#0a0720'],[.43,'#1a0f3a'],[.495,'#36195c'],[.52,'#160d2c'],[1,'#080612']])g.addColorStop(a,b);x.fillStyle=g;x.fillRect(0,0,1024,512);
   let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<(lit?0:420);i++){x.fillStyle=`rgba(225,220,255,${(.12+.5*r()*r()).toFixed(2)})`;const z=r()<.06?.9:.5;x.fillRect((r()*2048|0)/2,(r()*410|0)/2,z,z)}

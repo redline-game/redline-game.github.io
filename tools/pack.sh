@@ -12,4 +12,4 @@ wait
 for f in tools/raw/*_c.jpg tools/raw/*_n.jpg tools/raw/*_a.jpg; do b=$(basename $f .jpg); echo "$f $b"; done | xargs -P6 -L1 sh -c 'cwebp -quiet -q 82 $0 -o public/tex/$1.webp'
 for b in twig trunk bark sbark; do cwebp -quiet -q 85 -alpha_q 95 tools/raw/${b}_c.png -o public/tex/${b}_c.webp; done
 node tools/slim-lamp.mjs
-opt moto 1024 & opt moto_lite 512 & opt places 1024 & wait
+opt places 1024 & wait

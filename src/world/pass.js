@@ -44,7 +44,7 @@ export class Pass{
    if(a)for(let b=0;b<m-1;b++){const k=a*m+b;I.push(k-m,k,k-m+1,k-m+1,k,k+1)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return g}
  add(g,m,cast=true,rec=true){const o=new THREE.Mesh(g,m);o.castShadow=cast;o.receiveShadow=rec;this.scene.add(o);return o}
- road(){const T=this.track;const m=this.roadMat=pbr('asphalt',{roughness:1});m.normalScale.set(.9,.9);this.uWet={value:0};
+ road(){const T=this.track;const m=this.roadMat=pbr('asphalt',{roughness:1});m.userData.gloss=true;m.normalScale.set(.9,.9);this.uWet={value:0};
   m.onBeforeCompile=s=>{s.uniforms.uWet=this.uWet;s.uniforms.nT={value:noiseTex()};s.uniforms.wornC={value:tex('asphalt_worn_c',true)};s.uniforms.gravC={value:tex('gravel_c',true)};
    s.vertexShader='varying vec2 vR;varying vec3 vWp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvR=uv;vWp=position;').replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=vNormalMapUv='+(LITE?'':'vRoughnessMapUv=vAoMapUv=')+'uv/3.2;');
    s.fragmentShader=`varying vec2 vR;varying vec3 vWp;uniform float uWet;uniform sampler2D wornC,gravC;float gWet;

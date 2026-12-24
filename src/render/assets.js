@@ -3,10 +3,10 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {LITE} from '../core/quality.js';
 import {noise} from '../core/util.js';
-const LM=['coupe','s13','goblin','hyper','vortex','ironvale','props','dh','moto'];
+const LM=['coupe','s13','goblin','hyper','vortex','ironvale','props','dh','rider'];
 const gl=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),tl=new THREE.TextureLoader(),cache={},mc={};
 export const model=n=>mc[n]||(mc[n]=gl.loadAsync(`models/${n}${LITE&&LM.includes(n)?'_lite':''}.glb`).then(g=>g.scene));
-export function tex(n,srgb=false,aniso=8){if(cache[n])return cache[n];const t=tl.load(`${LITE?'tex_lite':'tex'}/${n}.webp`);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return cache[n]=t}
+export function tex(n,srgb=false,aniso=8){if(cache[n])return cache[n];const t=tl.load(`${LITE?'tex_lite':'tex'}/${n}.webp`);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=LITE?(/^(asphalt|cobble|paving|stone)/.test(n)?4:2):aniso;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return cache[n]=t}
 // scanned material: colour, normal, and AO/roughness/metal
 export function pbr(n,o={}){if(LITE){const m=new THREE.MeshStandardMaterial({map:tex(n+'_c',true),roughness:.92,metalness:0,...o});if(n==='asphalt'||n==='stonewall')m.normalMap=tex(n+'_n');return m}const m=new THREE.MeshStandardMaterial({map:tex(n+'_c',true),normalMap:tex(n+'_n'),roughnessMap:tex(n+'_a'),aoMap:tex(n+'_a'),roughness:1,metalness:0,...o});return m}
 export const texReady=async(list)=>{await Promise.all(list.map(t=>t.image?.complete||t.image?.width?0:new Promise(r=>{const i=setInterval(()=>{if(t.image?.width){clearInterval(i);r()}},40);setTimeout(()=>{clearInterval(i);r()},15000)})))};

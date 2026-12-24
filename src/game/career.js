@@ -1,6 +1,6 @@
 // Experience, credits, challenges and records. Everything is kept in this browser only.
 import {S,save,bestKey} from './store.js';import {LEVELS,medal,routeOf} from './routes.js';import {fmtInt} from '../core/util.js';
-export const lvKey=i=>{const l=LEVELS[i];return bestKey(l.r,l.m)+(l.m==='race'?'|'+i:'')};
+export const lvKey=i=>{const l=LEVELS[i];return bestKey(l.r,l.m)+(l.m==='race'?'|'+l.id:'')};
 export const lvMedal=i=>{const l=LEVELS[i];return medal(l.r,l.m,S.best[lvKey(i)],l)};
 const need=l=>300+(l-1)*120;
 export function rank(xp=S.xp){let l=1;while(xp>=need(l)&&l<99){xp-=need(l);l++}return{l,xp,need:need(l)}}

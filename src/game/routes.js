@@ -1,4 +1,4 @@
-import {STEP} from '../world/track.js';import {clamp} from '../core/util.js';import {CIRCUITS,MX} from '../world/ring.js';
+import {STEP} from '../world/track.js';import {clamp} from '../core/util.js';import {CIRCUITS} from '../world/ring.js';
 // s0/s1 are metres along the pass; a route with s1<s0 is driven downhill.
 export const ROUTES=[
  {id:'cedar',name:'Cedar Climb',s0:60,s1:1560,weather:'golden',text:'Two hairpins and a fast run through the trees.',drift:[2500,7000,14000],time:[58,50,46]},
@@ -7,50 +7,48 @@ export const ROUTES=[
  {id:'night',name:'Night Descent',s0:5900,s1:3400,weather:'night',text:'Headlights, wet leaves and no second chances.',drift:[7000,18000,36000],time:[94,81,74]}
 ];
 // stunt circuits: closed laps, len is one lap in metres
-const RL={neon:[3046,'neon',[211,182,167]],tide:[3746,'neon',[250,216,198]],crown:[4674,'day',[301,260,238]],pier:[2286,'night',[276,239,218]],foundry:[2700,'overcast',[190,164,150]],skyline:[4268,'dusk',[295,255,233]],lagoon:[3524,'golden',[222,193,176]],twins:[2540,'day',[281,244,223]],docks:[2120,'golden',[174,151,138]],works:[2096,'dusk',[275,238,218]]};
+const RL={neon:[3050,'neon',[209,181,165]],tide:[3752,'neon',[247,214,195]],crown:[4678,'day',[299,259,236]],pier:[2284,'night',[274,237,217]],foundry:[2862,'overcast',[200,173,158]],skyline:[4274,'dusk',[291,252,230]],lagoon:[3524,'golden',[219,190,174]],twins:[2540,'day',[281,243,222]],docks:[2282,'golden',[183,159,145]],works:[2096,'dusk',[275,238,218]]};
 export const RINGS=CIRCUITS.map(c=>({id:c.id,name:c.name,ring:true,laps:c.laps,lap:RL[c.id][0],weather:RL[c.id][1],text:c.text,drift:[4000,11000,24000],time:RL[c.id][2]}));
-const ML={pine:[1358,'golden',[300,265,245]],ridge:[1722,'day',[232,204,188]]};
-export const DIRT=MX.map(c=>({id:c.id,name:c.name,ring:true,mx:true,laps:c.laps,lap:ML[c.id][0],weather:ML[c.id][1],text:c.text,drift:[1e9,1e9,1e9],time:ML[c.id][2]}));
-export const ALL=[...RINGS,...DIRT,...ROUTES];
+export const ALL=[...RINGS,...ROUTES];
 export const routeOf=id=>ALL.find(r=>r.id===id)||ROUTES[0];
-// The career. Every level states one clear goal; k is the pace of the quickest rival (1 = the computer's best lap).
+// The career. id never changes, because saved race results use it. Every level states one clear goal; k is the pace of the quickest rival (1 = the computer's best lap).
 // Later levels in a chapter raise the pace or add rivals, and each chapter opens with an easier one in a new skill.
-export const CHAPTERS=['First laps','Finding grip','Dirt and air','Street circuits','Big stunts','The pass at night','New ground','Beat the clock','Drift school','Neon nights'];
+export const CHAPTERS=['First laps','Finding grip','Ramps and air','Street circuits','Big stunts','The pass at night','New ground','Beat the clock','Drift school','Neon nights'];
 export const LEVELS=[
- {ch:0,r:'cedar',m:'time',name:'First Drive',tip:'Brake before the hairpins, then use full throttle once the car points at the exit.'},
- {ch:0,r:'pine',m:'time',name:'Dirt School',tip:'Let the bike fly off the lip and land on the down slope. W lifts the nose, S drops it.'},
- {ch:0,r:'twins',m:'race',n:3,k:.80,name:'Loop the Loop',tip:'Stay on the boost pads before each loop and hold the throttle all the way round.'},
- {ch:1,r:'cedar',m:'drift',name:'Side On',tip:'Turn, then hold Space to slide. Steer to change the line, let go of Space to straighten up.'},
- {ch:1,r:'docks',m:'drift',goal:[5500,13000,23000],name:'Harbor Slide',tip:'Link one corner to the next. The multiplier only grows while the chain is alive.'},
- {ch:1,r:'works',m:'race',n:3,k:.84,name:'Shift Change',tip:'Short straights: brake late, turn once, and use nitro only when the car is straight.'},
- {ch:2,r:'pine',m:'race',n:5,k:.86,name:'Pinecrest Sprint',tip:'Ride high on the banked corners. They hold far more speed than the flat inside line.'},
- {ch:2,r:'ridge',m:'time',name:'Ridgeline',tip:'Hold Shift before a jump and let go at the lip for extra height.'},
- {ch:2,r:'lagoon',m:'race',n:3,k:.87,name:'Three Jumps',tip:'Hit each pad straight. Land with the wheels pointing down the road.'},
- {ch:3,r:'docks',m:'race',n:4,k:.90,name:'Dockside',tip:'The wide exits reward an early throttle.'},
- {ch:3,r:'works',m:'drift',goal:[7500,18000,32000],name:'Pipe Dream',tip:'Seventeen corners. Swing from left to right and never let the chain drop.'},
- {ch:3,r:'hairpin',m:'time',name:'Hairpin Run',tip:'Downhill the brakes need longer. Lift early.'},
- {ch:4,r:'skyline',m:'race',n:4,k:.90,name:'Skyline',tip:'The esses decide this one. Give up the first corner to be straight for the last.'},
- {ch:4,r:'ridge',m:'race',n:5,k:.92,name:'Ridgeview Cup',tip:'Keep the big tabletops low and fast. Too much height costs time.'},
- {ch:4,r:'twins',m:'race',n:4,k:.92,name:'Twin Loops Final',tip:'Save nitro for the straight after the second loop.'},
- {ch:5,r:'night',m:'time',name:'Night Descent',tip:'Wet leaves outside the racing line. Stay in the dry tracks.'},
- {ch:5,r:'mountain',m:'drift',name:'Mountain Drift',tip:'Six kilometres. Bank a chain before a corner you are unsure of.'},
- {ch:5,r:'skyline',m:'race',n:5,k:.945,name:'Frontier Final',tip:'Every rival is on the limit here. A clean run beats a wild one.'},
- {ch:6,r:'foundry',m:'race',n:4,k:.88,name:'Foundry Drop',tip:'Brake before the tunnel ends. The road drops and turns right after it.'},
- {ch:6,r:'pier',m:'drift',goal:[7000,17000,30000],name:'Pier After Dark',tip:'Swing through the swerves without lifting. Barrels cost nothing and give back nitro.'},
- {ch:6,r:'crown',m:'race',n:5,k:.92,name:'Triple Crown',tip:'Hit every pad before the three loops, and stay straight over the big jump.'},
- {ch:7,r:'docks',m:'clock',name:'Ticking Docks',tip:'Every gate adds time, but never quite enough. Drift, jump and hit barrels to earn the rest.'},
- {ch:7,r:'foundry',m:'clock',name:'Overtime',tip:'Bank a drift before the next corner. A lost chain earns nothing.'},
- {ch:7,r:'pine',m:'clock',name:'Dirt Countdown',tip:'Flips are worth the most seconds. Only try one when the jump is long enough.'},
- {ch:7,r:'crown',m:'clock',name:'Three Loops to Go',tip:'Long flights pay well here. Use nitro on the climbs.'},
- {ch:8,r:'twins',m:'drift',name:'Tight and Twisty',tip:'Small, slow slides count too. Keep the chain alive for the multiplier.'},
- {ch:8,r:'lagoon',m:'drift',name:'Lagoon Slalom',tip:'Keep Space held and swing the wheel the other way: the slide swaps sides.'},
- {ch:8,r:'skyline',m:'drift',name:'Sideways Skyline',tip:'The esses are one long drift if you never lift.'},
- {ch:8,r:'crown',m:'drift',goal:[5000,14000,30000],name:'Crown Drifter',tip:'Save the biggest angle for the widest corners.'},
- {ch:9,r:'neon',m:'race',n:3,k:.86,name:'City Lights',tip:'Straighten up before the loop. The pad gives you all the speed you need.'},
- {ch:9,r:'tide',m:'time',name:'Midnight Tide',tip:'The spiral drops ten metres. Stay on the inside and let the bank carry you.'},
- {ch:9,r:'neon',m:'drift',name:'Neon Slide',tip:'The three swerves near the end of the lap link into one long drift.'},
- {ch:9,r:'tide',m:'race',n:5,k:.92,name:'Black Water',tip:'Keep the car straight over the jump. The corkscrew starts soon after you land.'},
- {ch:9,r:'neon',m:'clock',name:'Lights Out',tip:'Drift the esses for extra seconds before the long jump.'}];
+ {id:0,ch:0,r:'cedar',m:'time',name:'First Drive',tip:'Brake before the hairpins, then use full throttle once the car points at the exit.'},
+ {id:34,ch:0,r:'works',m:'time',name:'Ramp School',tip:'The side ramps sit on the outside of the corners. Run wide on the way out and you are already lined up.'},
+ {id:2,ch:0,r:'twins',m:'race',n:3,k:.80,name:'Loop the Loop',tip:'Stay on the boost pads before each loop and hold the throttle all the way round.'},
+ {id:3,ch:1,r:'cedar',m:'drift',name:'Side On',tip:'Turn, then hold Space to slide. Steer to change the line, let go of Space to straighten up.'},
+ {id:4,ch:1,r:'docks',m:'drift',goal:[5500,13000,23000],name:'Harbor Slide',tip:'Link one corner to the next. The multiplier only grows while the chain is alive.'},
+ {id:5,ch:1,r:'works',m:'race',n:3,k:.84,name:'Shift Change',tip:'Short straights: brake late, turn once, and use nitro only when the car is straight.'},
+ {id:35,ch:2,r:'docks',m:'race',n:5,k:.86,name:'Harbor Hop',tip:'In the air, tap Space for a spin, with A or D for a roll, with S for a backflip. Each one refills nitro.'},
+ {id:36,ch:2,r:'skyline',m:'time',name:'Air Traffic',tip:'Weave through the strips in the corkscrews. Hit them all and the way out throws you forward.'},
+ {id:8,ch:2,r:'lagoon',m:'race',n:3,k:.87,name:'Three Jumps',tip:'Hit each pad straight. Land with the wheels pointing down the road.'},
+ {id:9,ch:3,r:'docks',m:'race',n:4,k:.90,name:'Dockside',tip:'The wide exits reward an early throttle.'},
+ {id:10,ch:3,r:'works',m:'drift',goal:[7500,18000,32000],name:'Pipe Dream',tip:'Seventeen corners. Swing from left to right and never let the chain drop.'},
+ {id:11,ch:3,r:'hairpin',m:'time',name:'Hairpin Run',tip:'Downhill the brakes need longer. Lift early.'},
+ {id:12,ch:4,r:'skyline',m:'race',n:4,k:.90,name:'Skyline',tip:'The esses decide this one. Give up the first corner to be straight for the last.'},
+ {id:37,ch:4,r:'pier',m:'race',n:5,k:.90,name:'Pier Pressure',tip:'Rivals stay on the road. Take the ramps, spin, and pass them with the nitro you earned.'},
+ {id:14,ch:4,r:'twins',m:'race',n:4,k:.92,name:'Twin Loops Final',tip:'Save nitro for the straight after the second loop.'},
+ {id:15,ch:5,r:'night',m:'time',name:'Night Descent',tip:'Wet leaves outside the racing line. Stay in the dry tracks.'},
+ {id:16,ch:5,r:'mountain',m:'drift',name:'Mountain Drift',tip:'Six kilometres. Bank a chain before a corner you are unsure of.'},
+ {id:17,ch:5,r:'skyline',m:'race',n:5,k:.945,name:'Frontier Final',tip:'Every rival is on the limit here. A clean run beats a wild one.'},
+ {id:18,ch:6,r:'foundry',m:'race',n:4,k:.88,name:'Foundry Drop',tip:'Brake before the tunnel ends. The road drops and turns right after it.'},
+ {id:19,ch:6,r:'pier',m:'drift',goal:[7000,17000,30000],name:'Pier After Dark',tip:'Swing through the swerves without lifting. Barrels cost nothing and give back nitro.'},
+ {id:20,ch:6,r:'crown',m:'race',n:5,k:.92,name:'Triple Crown',tip:'Hit every pad before the three loops, and stay straight over the big jump.'},
+ {id:21,ch:7,r:'docks',m:'clock',name:'Ticking Docks',tip:'Every gate adds time, but never quite enough. Drift, jump and hit barrels to earn the rest.'},
+ {id:22,ch:7,r:'foundry',m:'clock',name:'Overtime',tip:'Bank a drift before the next corner. A lost chain earns nothing.'},
+ {id:38,ch:7,r:'tide',m:'clock',name:'High Tide',tip:'Tricks and loops pay in seconds. Take every ramp you can.'},
+ {id:24,ch:7,r:'crown',m:'clock',name:'Three Loops to Go',tip:'Long flights pay well here. Use nitro on the climbs.'},
+ {id:25,ch:8,r:'twins',m:'drift',name:'Tight and Twisty',tip:'Small, slow slides count too. Keep the chain alive for the multiplier.'},
+ {id:26,ch:8,r:'lagoon',m:'drift',name:'Lagoon Slalom',tip:'Keep Space held and swing the wheel the other way: the slide swaps sides.'},
+ {id:27,ch:8,r:'skyline',m:'drift',name:'Sideways Skyline',tip:'The esses are one long drift if you never lift.'},
+ {id:28,ch:8,r:'crown',m:'drift',goal:[5000,14000,30000],name:'Crown Drifter',tip:'Save the biggest angle for the widest corners.'},
+ {id:29,ch:9,r:'neon',m:'race',n:3,k:.86,name:'City Lights',tip:'Straighten up before the loop. The pad gives you all the speed you need.'},
+ {id:30,ch:9,r:'tide',m:'time',name:'Midnight Tide',tip:'The spiral drops ten metres. Stay on the inside and let the bank carry you.'},
+ {id:31,ch:9,r:'neon',m:'drift',name:'Neon Slide',tip:'The three swerves near the end of the lap link into one long drift.'},
+ {id:32,ch:9,r:'tide',m:'race',n:5,k:.92,name:'Black Water',tip:'Keep the car straight over the jump. The corkscrew starts soon after you land.'},
+ {id:33,ch:9,r:'neon',m:'clock',name:'Lights Out',tip:'Drift the esses for extra seconds before the long jump.'}];
 // Beat the clock: metres to reach for each medal, from how fast the course is
 const clockGoals=r=>{const v=r.lap*r.laps/r.time[2];return[50,105,190].map(t=>Math.round(v*t/100)*100)};
 // eight gates a lap. Each gives a bit less time than a quick driver needs, and slightly less every time.

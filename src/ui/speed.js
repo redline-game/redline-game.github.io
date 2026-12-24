@@ -6,10 +6,10 @@ export class Speed{
  constructor(hud){const t=this.t=document.createElement('div');t.id='nfx';const l=this.l=streaks();l.id='sfx';hud.before(l,t);l.hidden=t.hidden=true;this.k=0;this.v=0;
   const n=this.n=document.createElement('div');n.className='nb';n.innerHTML='<b>Nitro</b><i><u></u></i>';hud.append(n);this.u=n.querySelector('u');this.d=hud.querySelector('.dial')}
  off(){if(!this.on)return;this.on=false;this.l.hidden=this.t.hidden=true;this.d.style.scale=''}
- frame(dt,c,moto){this.on=true;const m=S.set.motion,na=moto?0:c.na,top=moto?30:78,f=clamp((c.speed-top*.42)/(top*.58),0,1),s=clamp(f*.75+na*.5,0,1)*m;
+ frame(dt,c){this.on=true;const m=S.set.motion,na=c.na,top=78,f=clamp((c.speed-top*.42)/(top*.58),0,1),s=clamp(f*.75+na*.5,0,1)*m;
   // the wash stays on with camera motion turned down: it is how you see that nitro is burning
   this.t.hidden=na<.02;if(!this.t.hidden)this.t.style.opacity=na.toFixed(2);
   this.l.hidden=s<.03;if(!this.l.hidden){this.l.style.opacity=s.toFixed(2);this.k-=dt;if(this.k<=0){this.k=.045;const i=this.v=(this.v+1)%4;this.l.style.transform=`scale(${(i&1?-1:1)*(1+Math.random()*.16)},${(i&2?-1:1)*(1+Math.random()*.16)})`}}
   this.d.style.scale=(1+(f*.07+na*.08)*m).toFixed(3);this.d.classList.toggle('fast',f>.62||na>.1);
-  this.n.hidden=moto;if(!moto){this.u.style.transform=`scaleX(${c.nitro.toFixed(3)})`;this.n.classList.toggle('full',c.nitro>.98);this.n.classList.toggle('burn',na>.1)}}
+  this.n.hidden=false;{this.u.style.transform=`scaleX(${c.nitro.toFixed(3)})`;this.n.classList.toggle('full',c.nitro>.98);this.n.classList.toggle('burn',na>.1)}}
 }

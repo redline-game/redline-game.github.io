@@ -1,5 +1,5 @@
 // Recorded runs: 20 samples a second, packed small enough to save locally or send to a friend as a file.
-import {clamp,lerp} from '../core/util.js';import {CARS} from '../sim/car.js';import {MOTOS} from '../sim/moto.js';
+import {clamp,lerp} from '../core/util.js';import {CARS} from '../sim/car.js';
 const HZ=20,B=22;
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
 const un=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
@@ -17,6 +17,6 @@ export class Ghost{
  timeAt(p){const s=this.s;if(!s||p<=s[0])return 0;if(p>=s[this.n-1])return this.meta.time;let a=0,b=this.n-1;while(b-a>1){const m=(a+b)>>1;if(s[m]<=p)a=m;else b=m}return(a+(p-s[a])/Math.max(1e-4,s[b]-s[a]))/HZ}
 }
 // Files from friends are untrusted: check every field before using them.
-export function validGhost(g){return!!g&&g.v===1&&typeof g.data==='string'&&g.data.length<900000&&/^[A-Za-z0-9+/=]+$/.test(g.data)&&typeof g.route==='string'&&(/^d[1-5]$/.test(g.route)?g.car==='dh'&&['manual','assist'].includes(g.mode):(Object.hasOwn(CARS,g.car)||Object.hasOwn(MOTOS,g.car))&&['time','drift','race'].includes(g.mode))&&Number.isFinite(g.time)&&g.time>1&&g.time<900&&Number.isFinite(g.score??0)&&g.n>20&&g.n<20000&&atobLen(g.data)===g.n*B&&finite(g)}
+export function validGhost(g){return!!g&&g.v===1&&typeof g.data==='string'&&g.data.length<900000&&/^[A-Za-z0-9+/=]+$/.test(g.data)&&typeof g.route==='string'&&(/^d[1-5]$/.test(g.route)?g.car==='dh'&&['manual','assist'].includes(g.mode):Object.hasOwn(CARS,g.car)&&['time','drift','race'].includes(g.mode))&&Number.isFinite(g.time)&&g.time>1&&g.time<900&&Number.isFinite(g.score??0)&&g.n>20&&g.n<20000&&atobLen(g.data)===g.n*B&&finite(g)}
 const atobLen=s=>s.length/4*3-(s.endsWith('==')?2:s.endsWith('=')?1:0);
 const finite=g=>{try{return new Ghost(g).a.every(v=>Number.isFinite(v)&&Math.abs(v)<20000)}catch{return false}};
