@@ -39,6 +39,8 @@ export class CarView{
   else if(/HeadAlpha|Glass_-_Clear/.test(N)){n=P({color:0xffffff,transparent:true,opacity:.18,roughness:.05,metalness:0,envMapIntensity:1.6,depthWrite:false})}
   else{n=m.clone();if(/mirror/i.test(N)){n.metalness=1;n.roughness=.04;n.color.set(0xb0b4ba)}if(N==='LedWhite')n.emissiveIntensity=1.6;if(N==='SuperBody'){n.envMapIntensity=1.25}if(N==='GlossBlack')n.envMapIntensity=1.3;if(/Tyre/.test(N)){n.roughness=.85;n.metalness=0}if(/^Rims/.test(N)){n.metalness=.85;n.roughness=.28;n.envMapIntensity=1.3}}
   n.name=N;return this.mats[N]=n}
+ // rivals in the light renderer: the soft dark patch under the car is enough, no detailed shadow
+ plain(){if(!LITE)return;for(const o of this.cast)o.castShadow=false;this.cast=[]}
  far(b){if(b===this.isFar)return;this.isFar=b;for(const o of this.fine)o.visible=!b;if(LITE)for(const o of this.cast)o.castShadow=!b}
  paint(hex){if(this.uPaint)this.uPaint.value.set(hex)}
  sync(c,a=1,brake=0,night=0){const p=c.p,q=c.q;const pp=c.pp||p,pq=c.pq||q;const o=this.g;o.position.set(lerp(pp[0],p[0],a),lerp(pp[1],p[1],a),lerp(pp[2],p[2],a));const Q=new THREE.Quaternion(pq[0],pq[1],pq[2],pq[3]).slerp(new THREE.Quaternion(q[0],q[1],q[2],q[3]),a);o.quaternion.copy(Q);
