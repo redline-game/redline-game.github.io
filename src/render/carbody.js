@@ -79,8 +79,11 @@ if(wk>=0){if(wi<5)objectNormal=rx(objectNormal,uW[wk].x);objectNormal=mat3(uB)*r
 if(wk>=0){vec3 q=position-uA[wk];if(wi<5)q=rx(q,uW[wk].x);q=ry(q,uW[wk].y)+uA[wk];q.y+=uW[wk].z;transformed=(uB*vec4(q,1.)).xyz;}else if(wi==9)transformed=uSw+rx(rz(rx(position-uSw,.42),uL.z),-.42);else if(wi==10)transformed=vec3(0.,uWg.yz)+rx(position-vec3(0.,uWg.yz),uWg.x);`).replace('#include <fog_vertex>','#include <fog_vertex>\nif(uL.w>.5&&(wi==9||wi==11))gl_Position=vec4(2.,2.,2.,1.);');
   s.fragmentShader=FP+(glass?glassFrag(s.fragmentShader):bodyFrag(s.fragmentShader,mask,hi))};m.customProgramCacheKey=()=>kind;return m}
 const glassFrag=f=>f.replace('#include <color_fragment>','diffuseColor=vec4(vC.rgb*vC.rgb,vC.a);').replace('#include <roughnessmap_fragment>','float roughnessFactor=vK.x;').replace('#include <metalnessmap_fragment>','float metalnessFactor=0.;').replace('#include <emissivemap_fragment>','if(floor(vK.z*10.+.5)==1.)totalEmissiveRadiance+=vec3(1.,.004,.010)*uL.x*.9;')
+ // red lamp glass stays red: a full mirror of a bright sky made it look white
+ .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nif(floor(vK.z*10.+.5)==1.){reflectedLight.indirectSpecular*=.2;reflectedLight.directSpecular*=.5;}')
  // glass is clear when you look straight through it and a mirror at a flat angle
  .replace('#include <opaque_fragment>','{float g=1.-saturate(abs(dot(normal,normalize(vViewPosition))));diffuseColor.a=clamp(diffuseColor.a+(1.-diffuseColor.a)*g*g*g*.8,0.,1.);}\n#include <opaque_fragment>');
+const SKY=`float eg=mix(.2,1.,smoothstep(.04,.32,nv));float pmx=max(.02,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))),psa=1.-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b))/pmx;vec3 ptn=mix(vec3(1.),diffuseColor.rgb/pmx,.55*gP*smoothstep(.4,.85,psa));/* on strong colours the sky in the lacquer takes on some of the paint's own colour. Greys stay neutral */reflectedLight.indirectSpecular*=eg*ptn;`;
 const bodyFrag=(f,mask,hi)=>f.replace('#include <color_fragment>',`gK=floor(vK.z*10.+.5);float tx=step(.5,vK.w);vec3 bc=vC.rgb*vC.rgb;
 #ifdef USE_MAP
  vec3 pc=diffuseColor.rgb;diffuseColor.rgb=mix(bc,pc,tx);
@@ -114,13 +117,17 @@ const bodyFrag=(f,mask,hi)=>f.replace('#include <color_fragment>',`gK=floor(vK.z
  // depth of colour: metal flakes look deeper towards the edge, pearl shifts to a neighbouring colour
  if(gP>.01){vec3 dp=diffuseColor.rgb*mix(.62,1.12,nv);dp=mix(dp,mix(dp,dp.brg*1.1+vec3(.05,.04,.08),.75),uFin.w*(1.-nv)*(1.-nv)*1.4);`+(hi?'':'dp=max(vec3(0.),mix(vec3(dot(dp,vec3(.3,.59,.11))),dp,1.18))*.8;')+`diffuseColor.rgb=mix(diffuseColor.rgb,dp,gP);}`)
  .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n'+(hi?'material.clearcoat*=gP*uFin.z;':''))
- .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+(hi?'':`{float ck=gP*uFin.z;if(ck>.02){float fr=1.-nv;fr*=fr;fr=.045+.7*fr*fr;
+ .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+(hi?`{${SKY}
+#ifdef USE_CLEARCOAT
+ clearcoatSpecularIndirect*=eg*ptn;
+#endif
+}`:`{/* seen almost edge-on a panel would mirror the bare sky, although the body next to it is in the way: that made white dashes along the panel gaps */${SKY}float ck=gP*uFin.z;if(ck>.02){float fr=1.-nv;fr*=fr;fr=.045+.7*fr*fr;
 #ifdef USE_ENVMAP
  vec3 cr=getIBLRadiance(geometryViewDir,geometryNormal,.06);
 #else
  vec3 cr=vec3(0.);
 #endif
- cr/=1.+dot(cr,vec3(.33))*.7;/* a bright sky must not wash the paint out to pink */reflectedLight.indirectSpecular/=1.+dot(reflectedLight.indirectSpecular,vec3(.33))*1.2*gP;reflectedLight.directDiffuse*=1.-fr*ck;reflectedLight.indirectDiffuse*=1.-fr*ck;reflectedLight.indirectSpecular*=1.-fr*ck;reflectedLight.indirectSpecular+=cr*fr*ck;
+ cr/=1.+dot(cr,vec3(.33))*.7;/* a bright sky must not wash the paint out to pink */reflectedLight.indirectSpecular/=1.+dot(reflectedLight.indirectSpecular,vec3(.33))*1.2*gP;reflectedLight.directDiffuse*=1.-fr*ck;reflectedLight.indirectDiffuse*=1.-fr*ck;reflectedLight.indirectSpecular*=1.-fr*ck;reflectedLight.indirectSpecular+=cr*ptn*fr*eg*ck;
 #if NUM_DIR_LIGHTS>0
  float hs=saturate(dot(geometryNormal,normalize(directionalLights[0].direction+geometryViewDir)));hs*=hs;hs*=hs;hs*=hs;hs*=hs;float h2=hs*hs;h2*=h2;h2*=h2;h2*=h2;h2*=h2;reflectedLight.directSpecular+=directionalLights[0].color*(h2*1.6+hs*hs*.035)*ck;
 #endif
