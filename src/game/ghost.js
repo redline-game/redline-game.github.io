@@ -17,6 +17,6 @@ export class Ghost{
  timeAt(p){const s=this.s;if(!s||p<=s[0])return 0;if(p>=s[this.n-1])return this.meta.time;let a=0,b=this.n-1;while(b-a>1){const m=(a+b)>>1;if(s[m]<=p)a=m;else b=m}return(a+(p-s[a])/Math.max(1e-4,s[b]-s[a]))/HZ}
 }
 // Files from friends are untrusted: check every field before using them.
-export function validGhost(g){return!!g&&g.v===1&&typeof g.data==='string'&&g.data.length<900000&&/^[A-Za-z0-9+/=]+$/.test(g.data)&&typeof g.route==='string'&&(/^d[1-5]$/.test(g.route)?g.car==='dh'&&['manual','assist'].includes(g.mode):Object.hasOwn(CARS,g.car)&&['time','drift','race'].includes(g.mode))&&Number.isFinite(g.time)&&g.time>1&&g.time<900&&Number.isFinite(g.score??0)&&g.n>20&&g.n<20000&&atobLen(g.data)===g.n*B&&finite(g)}
+export function validGhost(g){return!!g&&g.v===1&&typeof g.data==='string'&&g.data.length<900000&&/^[A-Za-z0-9+/=]+$/.test(g.data)&&typeof g.route==='string'&&Object.hasOwn(CARS,g.car)&&['time','drift','race'].includes(g.mode)&&Number.isFinite(g.time)&&g.time>1&&g.time<900&&Number.isFinite(g.score??0)&&g.n>20&&g.n<20000&&atobLen(g.data)===g.n*B&&finite(g)}
 const atobLen=s=>s.length/4*3-(s.endsWith('==')?2:s.endsWith('=')?1:0);
 const finite=g=>{try{return new Ghost(g).a.every(v=>Number.isFinite(v)&&Math.abs(v)<20000)}catch{return false}};

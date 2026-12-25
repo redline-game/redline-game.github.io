@@ -1,7 +1,7 @@
 // Everything the player hears. Loops made from recordings (dsp.js) follow the car; the music lies underneath (music.js).
 // Loops that are silent are stopped, so they cost nothing. Nothing here runs more than about 30 times a second.
 import {clamp,damp} from '../core/util.js';import {S} from '../game/store.js';import {rank} from '../game/career.js';import {ECO} from '../core/quality.js';import {VOICES,BANDS} from './dsp.js';import {Music,NEED} from './music.js';
-const RAW=['engine','idle','low','squeal','skid','drift','wind','hub','crash','bump'],sm=(a,b,x)=>{const u=clamp((x-a)/(b-a),0,1);return u*u*(3-2*u)},R=(a,b)=>a+Math.random()*(b-a),any=a=>a[Math.random()*a.length|0];
+const RAW=['engine','idle','low','squeal','skid','drift','wind','crash','bump'],sm=(a,b,x)=>{const u=clamp((x-a)/(b-a),0,1);return u*u*(3-2*u)},R=(a,b)=>a+Math.random()*(b-a),any=a=>a[Math.random()*a.length|0];
 const BACK=/^(back|esc|on|quit|leave|home)$/;
 // a loop that only exists while it can be heard
 class Loop{
@@ -41,7 +41,7 @@ export class GameAudio{
   this.tone=F('lowpass',2000,.5);this.eg=G(0);this.tone.connect(this.eg).connect(this.bus);this.dt=F('lowpass',700);this.dt.connect(this.bus);this.rf=F('lowpass',240);this.rf.connect(this.bus);this.ds=0;
   // echo between the walls of a tunnel: two short delays that feed each other, only joined up inside one
   {const a=c.createDelay(.2),b=c.createDelay(.2),f=F('lowpass',2300),h=F('highpass',220),fb=G(.52);this.ec=G(0);a.delayTime.value=.043;b.delayTime.value=.071;this.ec.connect(h).connect(a);a.connect(f).connect(b);b.connect(fb).connect(a);this.eo=G(.62);if(c.createStereoPanner){const p=c.createStereoPanner(),q=c.createStereoPanner();p.pan.value=-.6;q.pan.value=.6;a.connect(p).connect(this.eo);b.connect(q).connect(this.eo)}else{a.connect(this.eo);b.connect(this.eo)}}
-  const L=(k,o=this.bus)=>new Loop(this,k,o);this.n={squeal:L('squeal'),skid:L('skid'),drift:L('drift',this.dt),wind:L('wind'),hub:L('hub'),rum:L('skid',this.rf),whis:L('fx.whis'),hum:L('fx.hum'),rush:L('fx.rush'),scrape:L('fx.scrape'),kerb:L('fx.kerb')};this.eng=[];
+  const L=(k,o=this.bus)=>new Loop(this,k,o);this.n={squeal:L('squeal'),skid:L('skid'),drift:L('drift',this.dt),wind:L('wind'),rum:L('skid',this.rf),whis:L('fx.whis'),hum:L('fx.hum'),rush:L('fx.rush'),scrape:L('fx.scrape'),kerb:L('fx.kerb')};this.eng=[];
   // two places for rivals driving past
   this.pv=[0,1].map(()=>{const f=F('lowpass',4000,.5);f.connect(this.bus);return{f,l:null,id:null}});
   this.setLevels();if(!ctx)this.tm=setInterval(()=>this.music.tick(),300);await this.fetch();for(const n of['shift','pop0','pop1','pop2','land','scrape','ignite','rush','kerb','dump','whis','hum'])this.want('fx',n,1.5);for(const n of['tick','gate','lap','last','finish','m1','m2','m3','win','level','deny'])this.want('ui',n,.8);for(const n of NEED.race)this.want('stem',n,.5);this.on=true;if(this.mk===undefined)this.mk='menu';this.music.play(this.mk)}
@@ -115,9 +115,7 @@ export class GameAudio{
  // back in the menu
  menu(){this.silence();this.st='menu';this.ft=(this.ft||0)+1;this.lv=rank().l;this.piece('menu');this.music?.hush(false);this.bank(S.car,null,1.2)}
  pause(p){if(!this.on)return;if(p)this.silence();this.music.hush(p)}
- // downhill bike: freewheel clicks when coasting, tyre rumble by surface, wind
- bike(o,I){if(!this.on)return;this.sl=false;this.inp=I||this.inp;if(o.done){if(this.st!=='done'){this.st='done';this.finish(null,null,3100)}}else if(this.st!=='bike'){this.st='bike';this.ft=(this.ft||0)+1;this.piece('bike',true)}this.set('hub',o.coast*clamp(o.v/5,0,1)*.42,.55+o.v*.055);this.set('skid',clamp(o.skid*.42,0,.42)+(o.v>.5?o.brake*o.gnd*.05:0),.75+o.v*.012);this.set('wind',clamp((o.v/17)**1.6*.7+(1-o.gnd)*.12,0,.9),.8+o.v*.03);this.set('rum',o.gnd*clamp(o.v/14,0,1)*(.25+o.rough*.75),.35);this.set('scrape',o.scr?clamp(.15+o.scr*.3,0,.45):0,.6+o.v*.02);this.inp?.hum?.(clamp(o.gnd*o.rough*o.v/14*.3+(o.scr||0)*.3,0,.6),clamp(o.gnd*o.rough*o.v/14*.35+o.skid*.3,0,.6))}
- quietBike(){this.silence();if(this.st!=='menu'){this.st='menu';this.ft=(this.ft||0)+1;this.piece('menu');this.music?.hush(false)}}
+ quiet(){this.silence();if(this.st!=='menu'){this.st='menu';this.ft=(this.ft||0)+1;this.piece('menu');this.music?.hush(false)}}
  silence(){this.inp?.hum?.(0,0);if(!this.on)return;const off=()=>{for(const k in this.n)this.n[k].off();for(const v of this.pv)v.l?.off(.08);for(const l of this.eng)l.off(.08)};this.eg.gain.setTargetAtTime(0,this.ctx.currentTime,.06);off();this.echo(false);this.music.heat(0);this.sl=true;
   // look again a little later: loops that have faded out are then really stopped
   clearTimeout(this.qt);this.qt=setTimeout(()=>{if(this.sl){off();this.echo(false)}},1900)}

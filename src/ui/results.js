@@ -1,4 +1,4 @@
-// The moment of winning: finish banner, winner's camera and the results screens. The helpers here are shared with the pause screen and the bike results.
+// The moment of winning: finish banner, winner's camera and the results screens. The helpers here are shared with the pause screen.
 import {Vector3} from 'three';
 import {RINGS,ROUTES,LEVELS,MEDALS,goals,routeOf,onRoad,dirOf} from '../game/routes.js';import {S,bestKey} from '../game/store.js';import {rank,challenges} from '../game/career.js';import {fmtTime,fmtInt,clamp} from '../core/util.js';import {badge} from './menukit.js';import {ico} from './icons.js';
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);

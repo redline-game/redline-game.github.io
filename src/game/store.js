@@ -1,4 +1,4 @@
-const K='redline.v2';const D={name:'Driver',car:'kestrel',paint:{rf180:0,strada:0,kestrel:0,solenne:0,vortex:0,ironvale:0,norden:0,arden:0},best:{},friends:{},xp:0,cr:0,up:{},st:{races:0,wins:0,dist:0,time:0,drift:0,air:0,jumps:0,falls:0,top:0},ch:{},log:[],dh:{},set:{quality:'auto',volume:.6,sfx:1,mus:.6,rumble:true,auto:true,driftAssist:true,abs:true,tc:false,units:'km/h',motion:1,steady:false,touch:'wheel',autogas:true,bikeCam:.5}};
+const K='redline.v2';const D={name:'Driver',car:'kestrel',paint:{rf180:0,strada:0,kestrel:0,solenne:0,vortex:0,ironvale:0,norden:0,arden:0},best:{},friends:{},xp:0,cr:0,up:{},st:{races:0,wins:0,dist:0,time:0,drift:0,air:0,jumps:0,falls:0,top:0},ch:{},log:[],set:{quality:'auto',volume:.6,sfx:1,mus:.6,rumble:true,auto:true,driftAssist:true,abs:true,tc:false,units:'km/h',motion:1,steady:false,touch:'wheel',autogas:true}};
 let s;try{s=JSON.parse(localStorage.getItem(K))}catch{}
 // coming from the old address of the game: its saved progress arrives after the # and is used only if nothing has been earned here yet.
 // Only plain numbers, switches and short simple words get through

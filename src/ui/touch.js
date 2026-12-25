@@ -1,7 +1,7 @@
 // Controls for fingers: a wheel that appears under the left thumb wherever it lands (or two big arrows), pedals and extras in an arc under the right.
 import {clamp} from '../core/util.js';import {S} from '../game/store.js';import {ico} from './icons.js';
 const ic=ico;
-const B={car:[['th','Gas','kg','up'],['br','Brake','kb','disc'],['hb','Drift','kd','drift'],['n','Nitro','kn','nitro']],cararena:[['hb','Power','kd','go'],['n','Nitro','kn','nitro']],carauto:[['hb','Drift','kd','drift'],['n','Nitro','kn','nitro']],bike:[['th','Pedal','kg','up'],['br','Brake','kb','brk'],['hb','Hop','kd','up'],['n','Wheelie','kn','ff']],bikeair:[['th','Front flip','kg','bf'],['br','Back flip','kb','ff']]};
+const B={car:[['th','Gas','kg','up'],['br','Brake','kb','disc'],['hb','Drift','kd','drift'],['n','Nitro','kn','nitro']],cararena:[['hb','Power','kd','go'],['n','Nitro','kn','nitro']],carauto:[['hb','Drift','kd','drift'],['n','Nitro','kn','nitro']]};
 const TOP=[['Escape','Pause'],['KeyR','Reset'],['KeyC','View'],['KeyV','Look back']];
 // drawn as what they are: a tall gas pedal, a wide brake pedal, and a bottle that empties as you use it
 const ribs=(x,w,y,n,d)=>Array.from({length:n},(_,i)=>`<path d="M${x} ${y+i*d}h${w}"/>`).join('');

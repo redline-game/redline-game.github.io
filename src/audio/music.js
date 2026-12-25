@@ -2,7 +2,6 @@
 import {BPM} from './score.js';
 const Q={
  race:[['main','bassA','padA','arpA'],['main','bassA','padA','arpA','leadA'],['main','bassB','padB','arpB','leadB'],['full','bassB','padB','arpB','leadB'],['light','padA','arpA'],['full','bassA','padA','arpA','leadA'],['full','bassB','padB','arpB','leadB'],['light','bassB','padB','leadB']],
- bike:[['light','padA','arpA'],['light','bassA','padA','arpA','leadA'],['light','bassB','padB','arpB'],['main','bassB','padB','leadB']],
  wait:[['light','padA']],
  menu:[['pad','keys1'],['pad','keys1','beat'],['pad','keys2','beat'],['pad','keys2'],['pad','beat']]};
 const file=(k,n)=>k==='menu'?'menu.'+n:'race.'+(n==='main'?'drums':n);

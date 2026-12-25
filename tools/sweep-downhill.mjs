@@ -1,3 +1,0 @@
-// Rides each course at many speeds and lists where falls happen.
-import {Course,SPOTS} from '../src/world/course.js';import {Bike,autoRide} from '../src/sim/bike.js';
-for(const id of process.argv.slice(2).length?process.argv.slice(2):Object.keys(SPOTS)){const C=new Course(id),R={};let ok=0,n=0;for(const as of[false,true])for(let k=.5;k<1.3;k+=.05){const b=new Bike(C,as);while(b.t<150&&!b.crash&&!b.done)b.step(1/240,autoRide(b,k));n++;if(b.done)ok++;else{const s=C.def[C.S[b.i]];const g=C.gaps.filter(g=>g.s0<=b.s).pop();(R[`${b.crash||'stuck'} @${b.s.toFixed(0)} ${s.k} after ${g?.id} v${(b.landed||0).toFixed(1)}`]??=[]).push((as?'a':'m')+k.toFixed(2))}}console.log(id,ok+'/'+n,Object.entries(R).map(([k,v])=>'\n   '+k+': '+v.join(' ')).join(''))}

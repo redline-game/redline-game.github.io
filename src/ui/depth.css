@@ -48,9 +48,9 @@
 #hud .hd-s .me{background:#e5142f}#hud .hd-v small{color:#b3a8cc}
 #hud .hd-q i,#hud .hd-q b{background:none}
 /* touch buttons: dark see-through discs with white signs; only the nitro tank has colour */
-#pad .bike button,#pad .bikeair button{color:#fff;--ib:#fff!important;background:rgba(17,12,31,.62)!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.34)}#pad .tb button svg{--ib:#fff}
+#pad .tb button svg{--ib:#fff}
 #pad .car .kn,#pad .carauto .kn{box-shadow:none;background:radial-gradient(circle closest-side,#17171b 0 84%,transparent 85%),conic-gradient(#8fd6ff var(--n,0deg),rgba(255,255,255,.2) 0)!important}
-#pad .bike button.on,#pad .car .kn.on,#pad .carauto .kn.on{transform:scale(.94);filter:none;background:#f4f4f6!important;color:#0c0c0f;--ib:#0c0c0f!important;box-shadow:none}#pad .tb button.on svg{--ib:#0c0c0f}
+#pad .car .kn.on,#pad .carauto .kn.on{transform:scale(.94);filter:none;background:#f4f4f6!important;color:#0c0c0f;--ib:#0c0c0f!important;box-shadow:none}#pad .tb button.on svg{--ib:#0c0c0f}
 #pad .tp button,#pad .ar button{background:rgba(17,12,31,.7);box-shadow:none;border-radius:4px;clip-path:none;--ib:#fff}#pad .tp svg{--ib:#fff}
 #pad .ar button.on,#pad .tp button.on,#pad .tp button:active{background:#f4f4f6;color:#0c0c0f}
 #pad .tw{opacity:.95}#pad .tw .r2{stroke:#18181c;stroke-width:24}#pad .tw .gr{stroke:#2c2c31;stroke-width:24}#pad .tw .mk{stroke:#e5142f;stroke-width:24}#pad .tw .sf{fill:#2c2c31}#pad .tw .r3{stroke:#3a3a40;stroke-width:2}#pad .tw .lg{fill:#e9e9ec}

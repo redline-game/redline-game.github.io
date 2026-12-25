@@ -42,7 +42,7 @@ export class Hud{
   else if(e==='nitro'){this.nq=performance.now();T.vib([25,25,60])}else if(e==='hit'){this.nq=performance.now();T.vib(clamp(12+(+d||3)*7,15,90))}}
  // weak computers: numbers, map and gauge refresh 20 times a second, only the name tags follow every picture
  frame(dt,fps){const ui=this.ui,g=ui.g,c=g.car,on=ui.screen==='drive'&&c&&g.o&&g.r;if(on)this.feel(g);if(ECO&&on){this.ea=(this.ea||0)+dt;if(this.ea<.045){this.names();return}dt=this.ea;this.ea=0}
-  if(ui.screen!=='b-ride')ui.keys.show(on&&g.state!=='done'?(g.isRing&&c.air&&c.airT>.16&&!c.stick?'carair':'car'):'');if(!on){this.fx.off();if(ui.screen!=='pause')this.teach.flush();return}
+  ui.keys.show(on&&g.state!=='done'?(g.isRing&&c.air&&c.airT>.16&&!c.stick?'carair':'car'):'');if(!on){this.fx.off();if(ui.screen!=='pause')this.teach.flush();return}
   const E=this.e,m=this.m,run=g.state==='run',done=g.state==='done',s=g.score;if(done&&g.endCam)this.fx.off();else this.fx.frame(dt,c);cl(this.n,'over',done);
   this.teach.step(dt,g,c);ui.keys.quiet=!!this.teach.id;
   this.gauge.draw(String(ui.spd(Math.abs(c.vf))),S.set.units,c.gear<0?'R':String(c.gear),Math.min(1,c.rpm/c.s.red),c.nitro,c.na);ui.touch.nitro(c.nitro);

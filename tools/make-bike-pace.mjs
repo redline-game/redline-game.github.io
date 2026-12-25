@@ -1,7 +1,0 @@
-// Records the computer pace rider for every downhill course, in both bike modes.
-import {writeFileSync} from 'node:fs';import {Course,SPOTS} from '../src/world/course.js';import {Bike,autoRide} from '../src/sim/bike.js';import {Recorder,validGhost} from '../src/game/ghost.js';
-const H=1/240,out={};const q=(p,y,l)=>{const cx=Math.cos(-p/2),sx=Math.sin(-p/2),cy=Math.cos(y/2),sy=Math.sin(y/2),cz=Math.cos(-l/2),sz=Math.sin(-l/2);return[sx*cy*cz+cx*sy*sz,cx*sy*cz-sx*cy*sz,cx*cy*sz-sx*sy*cz,cx*cy*cz+sx*sy*sz]};
-for(const id of Object.keys(SPOTS))for(const[mode,sks]of[['manual',[.7,.75,.65,.8]],['assist',[.6,.65,.7,.55]]]){let g;const C=new Course(id);for(const sk of sks){const b=new Bike(C,mode==='assist'),r=new Recorder(),sp=[];let n=0;for(let i=0;i<240;i++)b.step(H,{pedal:0,brake:1,steer:0});b.t=0;b.crash=null;while(!b.done&&!b.crash&&b.t<120){const inp=autoRide(b,sk);b.step(H,inp);if(b.t>0)r.sample(b.t,{p:[b.x,b.y-b.hc,b.z],q:q(b.pitch,b.yaw,b.lean),steer:b.steer*2},inp.brake>.1);if(n<3&&b.s>=C.splits[n]){sp.push(b.t);n++}}
- if(b.crash){console.log(id,mode,sk,b.crash);continue}g=r.pack({route:id,car:'dh',mode,time:b.t,score:0,name:'Pace rider',pace:true,date:0});g.splits=sp;g.phys=3;console.log(id,mode,sk,b.t.toFixed(2),validGhost(g));break}
- if(id==='d1')out[mode]=g;else(out[id]||(out[id]={}))[mode]=g}
-writeFileSync(new URL('../public/ghosts/bike.json',import.meta.url),JSON.stringify(out));
