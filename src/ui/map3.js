@@ -1,0 +1,8 @@
+// The course as a flat drawing: a wide road that in white on black, with the start and everyone on it.
+import {MAPS} from '../game/maps.js';import {routeOf} from '../game/routes.js';
+const memo={};
+function model(id){if(memo[id])return memo[id];const M=MAPS[id],X=M.map(p=>-p[0]),Z=M.map(p=>-p[1]),x0=Math.min(...X),x1=Math.max(...X),z0=Math.min(...Z),z1=Math.max(...Z),k=100/Math.max(x1-x0,z1-z0),f=(x,z)=>[(-x-x0)*k+7,(-z-z0)*k+7],P=M.map(p=>f(p[0],p[1])),n=P.length,ring=!!routeOf(id).ring,at=i=>P[ring?(i+n)%n:Math.max(0,Math.min(n-1,i))],q=v=>v[0].toFixed(1)+' '+v[1].toFixed(1);
+ let d='M'+q(P[0]);for(let i=0;i<(ring?n:n-1);i++){const a=at(i-1),b=at(i),c=at(i+1),e=at(i+2);d+=`C${q([b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6])} ${q([c[0]-(e[0]-b[0])/6,c[1]-(e[1]-b[1])/6])} ${q(c)}`}if(ring)d+='Z';
+ const a=Math.atan2(P[1][1]-P[0][1],P[1][0]-P[0][0])*180/Math.PI;return memo[id]={f,box:`0 0 ${((x1-x0)*k+14).toFixed(1)} ${((z1-z0)*k+14).toFixed(1)}`,svg:`<path d="${d}" stroke="#000" stroke-opacity=".55" stroke-width="6"/><path d="${d}" stroke="#e9e9ec" stroke-width="3.2"/><path d="M0-3.600V3.600" stroke="#fff" stroke-width="1.600" stroke-linecap="butt" transform="translate(${q(P[0])}) rotate(${a.toFixed(0)})"/>`}}
+// cars: [[world position, 'me'|'ot'|'it']]
+export function map3(id,cars=[],cls=''){const m=model(id);return`<svg class="map3 ${cls}" viewBox="${m.box}" role="img" aria-label="Map"><g fill="none" stroke-linejoin="round" stroke-linecap="round">${m.svg}</g>${cars.map(([p,c])=>{const[x,y]=m.f(p[0],p[2]),me=c==='me';return`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${me?4.6:3}" fill="${me?'#e5142f':c==='it'?'#e5142f':'#9a6bff'}" stroke="${me?'#fff':'#0c0c0f'}" stroke-width="${me?1.6:1}"/>`}).join('')}</svg>`}

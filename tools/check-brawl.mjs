@@ -1,0 +1,7 @@
+// whole car fights, computer against computer: how long they last, how cars are lost, which cars win, and that nothing breaks
+import {Brawl,ARENAS,POWERS} from '../src/sim/brawl.js';import {rng} from '../src/core/util.js';
+const ids=Object.keys(POWERS),N=+process.argv[2]||40,H=1/120;let bad=0;const W={},P={};
+for(const arena in ARENAS)for(const level of['easy','normal','hard']){let T=0,fall=0,self=0,wreck=0,long=0,pw=0,hits=0,first=0;for(let g=0;g<N;g++){const r=rng(g*97+arena.length*7+level.length),b=new Brawl({arena,level,lives:2,rnd:r,cars:[0,1,2,3].map(i=>({id:ids[(g*3+i*(1+g%3)*1+i)%8],name:'c'+i}))});let f0=0;while(!b.over&&b.t<260){b.step(H,null);for(const e of b.ev){if(e.t==='out'){f0||=b.t;e.how==='fall'?(e.by?fall++:self++):wreck++}if(e.t==='power')pw++;if(e.t==='hit')hits++}b.ev.length=0;for(const c of b.c)if(![c.x,c.y,c.z,c.vx,c.vz,c.yaw,c.hp].every(Number.isFinite)){bad++;b.over=true}for(const c of b.c)if(c.st==='on'&&Math.hypot(c.x,c.z)>b.A.R+1)bad++}
+  T+=b.t;first+=f0;if(b.t>209)long++;if(b.rank){W[b.rank[0].id]=(W[b.rank[0].id]||0)+1}for(const c of b.c)P[c.id]=(P[c.id]||0)+1}
+ console.log(arena.padEnd(5),level.padEnd(7),`length ${(T/N).toFixed(0)} s, first loss at ${(first/N).toFixed(0)} s, too long ${long}, pushed out ${fall}, fell alone ${self}, wrecked ${wreck}, powers ${(pw/N).toFixed(0)}, hits ${(hits/N).toFixed(0)} a fight`)}
+console.log('wins of fights:',ids.map(i=>`${i} ${(100*(W[i]||0)/P[i]).toFixed(0)}%`).join(', '),'| faults',bad);process.exit(bad?1:0);

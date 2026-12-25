@@ -1,0 +1,160 @@
+/* The look of the race screens, after the pause screens of Need for Speed Heat, Forza Motorsport and F1: the picture dimmed, near-black panels, white text,
+   on dark violet. The red and purple mix marks only what matters: what is chosen, you, and what is filling up. Loaded last. */
+.pz,.rz{--p1:rgba(17,12,31,.8);--ln:rgba(255,255,255,.1);--dimt:#b3a8cc;--hot:#e5142f}
+.pz-m,.pz-k,.cd,.rz-f>div,.rz-g li,.vv button,.rz-a button{border:0;box-shadow:none;border-radius:2px!important;background:var(--p1);clip-path:none}
+/* menu: plain rows; the chosen one is red */
+.pz-n{gap:2px}.pz-b{border:0;box-shadow:none;clip-path:none;border-radius:2px!important;background:none;color:#e9e9ec;min-height:50px;padding:0 16px;gap:16px;font-size:21px;transition:background .1s}
+.pz-b .ic,.pz-b.pri .ic,.rz-a .ic,.rz-a .pri .ic{width:20px;height:20px;color:currentColor;--ib:currentColor;opacity:.85;flex:none}
+.pz-b.pri{background:var(--hot);color:#fff;min-height:50px;font-size:21px;letter-spacing:0;padding:0 16px;gap:16px}
+.pz-n:has(.pz-b:not(.pri):hover) .pri,.pz-n:has(.pz-b:not(.pri):focus-visible) .pri{background:none}
+.pz-b:hover,.pz-b:focus-visible,.pz-b.pri:hover,.pz-b.pri:focus-visible{background:var(--hot)!important;color:#fff;transform:none}
+.pz-b:active,.rz-a button:active{filter:brightness(.85)}
+.pz :focus-visible,.rz :focus-visible{box-shadow:none}.vv button:focus-visible,.rz-a button:focus-visible{box-shadow:inset 0 0 0 2px #fff}
+.vv button{background:rgba(255,255,255,.1)}.vv button:hover{background:rgba(255,255,255,.22)}.pz-v>.ic{color:#e9e9ec;--ib:currentColor}
+.pz .rz-k .ic,.rz .rz-k .ic{color:var(--dimt);--ib:currentColor}.pz .rz-k,.rz .rz-k,.pz-c,.pz-s small,.pz-s i{color:var(--dimt)}
+/* pause: your car in the real place, glass around it */
+.scr.pz.live{background:linear-gradient(180deg,rgba(12,8,23,.6) 0,rgba(12,8,23,0) 26%),linear-gradient(90deg,rgba(12,8,23,.9) 0,rgba(12,8,23,.8) 27%,rgba(12,8,23,.34) 48%,rgba(12,8,23,.34));-webkit-backdrop-filter:none;backdrop-filter:none}
+.pz-l::before,.pz-l::after{display:none}
+.pz-l h2::after,.rz h2::after{display:none}
+.pz-r{max-width:none;justify-content:flex-start;padding:clamp(18px,4vh,34px) clamp(20px,2.6vw,40px) clamp(16px,3vh,28px) 0}
+.pz-w{align-self:flex-end}.pz-s{gap:0;background:var(--p1);padding:11px 6px}.pz-s>div{border:0;padding:0 22px;min-width:118px}.pz-s>div+div{border-left:1px solid rgba(255,255,255,.12)}.pz-s b{font-size:36px}
+.pz-m{margin-top:auto;padding:0;background:none;box-shadow:none;gap:14px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch}
+.pz-o,.pz-mp{background:var(--p1);padding:14px 16px;min-width:0}.pz-mp{display:grid;place-items:center;padding:8px 14px}
+.map3{display:block;width:100%;height:100%;overflow:visible}.pz-map{height:clamp(120px,25vh,210px);max-height:none}
+.pz h3::after{display:none}.pz-k{padding:11px 16px 12px}.pz-k h3{display:none}.pz-k ul{display:flex;flex-wrap:wrap;gap:8px 18px}
+.pz kbd{background:rgba(255,255,255,.14);border-radius:3px;padding:4px 8px}
+.pz-s{background:none;padding:0}.pz-s>div{padding:0 0 0 30px;min-width:0}.pz-s>div+div{border-left:0}
+.pz h3{color:var(--dimt);font-size:14px;letter-spacing:.06em}
+.pz-k{background:none;padding:0}.pz-k li{color:var(--dimt)}
+/* the list of drivers, in both */
+.rz-t li,.pz-m .rz-t li,.rz-t li:nth-child(even){background:none;box-shadow:none;border-radius:0;color:#d5d5da}.rz-t li+li{margin-top:0;border-top:1px solid var(--ln)}.rz-t li>i{background:none;color:var(--dimt)}
+.rz-t li.me,.pz-m .rz-t li.me{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 3px 0 0 var(--hot)}.rz-t .me>i{background:none;color:#fff}.rz-t em{background:var(--hot)}
+.vb{height:6px;gap:0;align-self:center}.vb i{border-radius:0;transform:none;background:rgba(255,255,255,.18)}.vb .on{background:#e9e9ec}
+.pz .tr,.rz .tr{height:4px;border-radius:0;background:rgba(255,255,255,.18)}.tr>i,.rz-t u u{background:#e9e9ec}
+/* results */
+.rz::before{clip-path:none;background:rgba(15,11,27,.88)}.rz h2{padding-bottom:0}
+.rz-a{border:0;background:rgba(15,11,27,.94)}.rz-a button{background:rgba(255,255,255,.09);padding:0 20px;gap:12px}.rz-a button:hover,.rz-a button:focus-visible{background:rgba(255,255,255,.2)}
+.rz-a .pri,.rz-a .pri:hover,.rz-a .pri:focus-visible{background:var(--hot);border:0;height:60px;min-width:250px;padding:0 24px}.rz-a .pri:hover{filter:brightness(1.12)}.rz-a .pri b{font-size:25px}.rz-a .pri small{font-size:14px;color:rgba(255,255,255,.85)}
+.gold,.money,.cd em{color:#fff!important}.rz-f .ic{--ib:currentColor;color:var(--dimt)}.rz-g .got{background:rgba(255,255,255,.14)}.cd.lvup{background:var(--p1);box-shadow:inset 3px 0 0 var(--hot)}.cd .bd{background:rgba(255,255,255,.14)}
+.qm .map3{width:86%;height:86%;min-height:0}
+@media(max-height:700px){.pz-s b{font-size:30px}.pz-k{display:none}}
+@media(max-height:480px) and (orientation:landscape){.pz-r{padding:12px max(14px,env(safe-area-inset-right)) 12px 0}.pz-s{padding:7px 2px}.pz-s>div{padding:0 13px;min-width:0}.pz-s b{font-size:22px}.pz-m{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);padding:0;gap:8px}.pz-o,.pz-mp{padding:8px 10px}.pz-map{height:104px}}
+@media(max-width:860px) and (orientation:portrait){.scr.pz.live{background:linear-gradient(0deg,rgba(12,8,23,.94) 45%,rgba(12,8,23,.1) 75%)}.pz-w{align-self:auto}.pz-m{grid-template-columns:minmax(0,1fr)}}
+@media(max-height:480px) and (orientation:landscape){.pz-n{gap:4px}.pz-b,.pz-b.pri{font-size:16px;min-height:46px;gap:10px;padding:0 12px}.pz-b.pri{font-size:18px}.pz-s>div{padding:0 0 0 20px}.rz-a .pri{height:48px;min-width:190px}.rz-a .pri b{font-size:19px}}
+/* race display: black and white, red for you, light blue for nitro */
+#hud{--ink:rgba(17,12,31,.8);--ink2:rgba(17,12,31,.72)}
+#hud .hd-a,#hud .hd-p,#hud .hd-v,#hud .hd-f div,#hud .hd-t::before,#hud .hd-d::before,#hud .hd-h,#hud .hd-c{background:rgba(17,12,31,.8)}
+#hud .hd-a::before,#hud .hd-f svg,#hud .hd-f .ic{--ib:currentColor}#hud .hd-s div>i,#hud .hd-s div>b:first-child{background:none}
+#hud .hd-s .me{background:#e5142f}#hud .hd-v small{color:#b3a8cc}
+#hud .hd-q i,#hud .hd-q b{background:none}
+/* touch buttons: dark see-through discs with white signs; only the nitro tank has colour */
+#pad .bike button,#pad .bikeair button{color:#fff;--ib:#fff!important;background:rgba(17,12,31,.62)!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.34)}#pad .tb button svg{--ib:#fff}
+#pad .car .kn,#pad .carauto .kn{box-shadow:none;background:radial-gradient(circle closest-side,#17171b 0 84%,transparent 85%),conic-gradient(#8fd6ff var(--n,0deg),rgba(255,255,255,.2) 0)!important}
+#pad .bike button.on,#pad .car .kn.on,#pad .carauto .kn.on{transform:scale(.94);filter:none;background:#f4f4f6!important;color:#0c0c0f;--ib:#0c0c0f!important;box-shadow:none}#pad .tb button.on svg{--ib:#0c0c0f}
+#pad .tp button,#pad .ar button{background:rgba(17,12,31,.7);box-shadow:none;border-radius:4px;clip-path:none;--ib:#fff}#pad .tp svg{--ib:#fff}
+#pad .ar button.on,#pad .tp button.on,#pad .tp button:active{background:#f4f4f6;color:#0c0c0f}
+#pad .tw{opacity:.95}#pad .tw .r2{stroke:#18181c;stroke-width:24}#pad .tw .gr{stroke:#2c2c31;stroke-width:24}#pad .tw .mk{stroke:#e5142f;stroke-width:24}#pad .tw .sf{fill:#2c2c31}#pad .tw .r3{stroke:#3a3a40;stroke-width:2}#pad .tw .lg{fill:#e9e9ec}
+#pad .tw path:not(.gr):not(.mk),#pad .tw circle:not(.r2):not(.r3){stroke:none}
+@media(max-height:480px) and (orientation:landscape){.scr.pz.live{background:linear-gradient(180deg,rgba(12,8,23,.72) 0,rgba(12,8,23,0) 34%),linear-gradient(90deg,rgba(12,8,23,.9) 0,rgba(12,8,23,.84) 36%,rgba(12,8,23,.34) 56%)}}
+/* the colours of the game: violet and red, mixed only where it matters */
+.pz,.rz,#hud{--mix:linear-gradient(100deg,#6226e0,#7a1c86 42%,#c0143c 76%,#e5142f)}
+.pz-b.pri,.pz-b.pri:hover,.pz-b.pri:focus-visible,.pz-b:hover,.pz-b:focus-visible,.rz-a .pri,.rz-a .pri:hover,.rz-a .pri:focus-visible{background:var(--mix)!important}
+.pz-n:has(.pz-b:not(.pri):hover) .pri:not(:hover),.pz-n:has(.pz-b:not(.pri):focus-visible) .pri:not(:hover){background:none!important}
+.pz-b:not(.pri):not(:hover):not(:focus-visible) .ic,.pz-v>.ic,.rz-a button:not(.pri) .ic,.rz-f .ic,.pz .rz-k .ic,.rz .rz-k .ic{color:#a57bff;--ib:#ff3a52;opacity:1}
+.pz-l h2::after,.rz h2::after{display:block;transform:skewX(-24deg);border-radius:0;width:84px;height:4px;background:linear-gradient(90deg,#7c3cff 0 48%,transparent 48% 54%,#e5142f 54%)}.rz h2{padding-bottom:10px}
+.rz-t li.me,.pz-m .rz-t li.me{background:linear-gradient(90deg,rgba(108,48,232,.6),rgba(108,48,232,.22))}
+.vb .on{background:#8a52ff}.tr>i,.rz-t u u{background:var(--mix)}.pz kbd{background:rgba(132,84,255,.3)}.vv button{background:rgba(132,84,255,.24)}.vv button:hover{background:rgba(132,84,255,.45)}
+.rz-a button:not(.pri){background:rgba(132,84,255,.18)}.rz-a button:not(.pri):hover,.rz-a button:not(.pri):focus-visible{background:rgba(132,84,255,.4)}
+#hud .hd-c{background:#5a26cc}#hud .hd-s .me{background:var(--mix)}#hud .hd-s div:not(.me)>b:first-child,#hud .hd-q b{background:rgba(108,48,232,.7)}
+#hud .hd-t::before{background:linear-gradient(90deg,#7c3cff 0 50%,#e5142f 50%) 0 100%/100% 3px no-repeat,rgba(17,12,31,.85)}
+#pad .tb .kd{background:rgba(84,34,196,.82)!important}
+#pad .tw .r2{stroke:#17112a}#pad .tw .gr{stroke:#5a26cc}#pad .tw .sf{fill:#2b2343}#pad .tw .r3{stroke:#3b2f5e}
+/* touch controls you can see the road through: glass wheel, real pedals, a bottle that empties */
+#pad .tb.car,#pad .tb.carauto{width:calc(336px*var(--u));height:calc(272px*var(--u));perspective:600px}
+#pad .tb.car .kg,#pad .tb.car .kb,#pad .tb.carauto .kb{background:none!important;box-shadow:none!important}
+#pad .car button,#pad .carauto button{background:none!important;box-shadow:none!important;color:#fff;text-shadow:0 1px 3px rgba(8,5,16,.9);--ib:#fff!important}
+#pad .car .kg{right:0;bottom:0;width:calc(94px*var(--u));height:calc(160px*var(--u));border-radius:12px}
+#pad .car .kb{right:calc(106px*var(--u));bottom:0;width:calc(116px*var(--u));height:calc(104px*var(--u));border-radius:12px}
+#pad .car .kd{right:calc(114px*var(--u));bottom:calc(118px*var(--u));width:calc(98px*var(--u));height:calc(98px*var(--u))}
+#pad .car .kn{right:calc(234px*var(--u));bottom:0;width:calc(100px*var(--u));height:calc(100px*var(--u))}
+#pad .carauto .kb{right:calc(146px*var(--u));bottom:0;width:calc(116px*var(--u));height:calc(104px*var(--u));border-radius:12px}
+#pad .tb svg.pd{position:absolute;inset:0;width:100%;height:100%}
+#pad .pd .plt{fill:rgba(17,12,31,.4);stroke:rgba(255,255,255,.62);stroke-width:2;transition:fill .08s}#pad .pd .rb{stroke:rgba(255,255,255,.5);stroke-width:5;stroke-linecap:round;fill:none}
+#pad .kg span,#pad .car .kb span,#pad .carauto .kb span{position:absolute;left:0;right:0;bottom:12%;text-align:center}
+#pad .car .kg,#pad .car .kb,#pad .carauto .kb{transform-origin:50% 100%}
+#pad .car .kg.on,#pad .car .kb.on,#pad .carauto .kb.on{transform:rotateX(24deg) scale(.97);color:#fff}
+#pad .kg.on .plt{fill:rgba(108,48,232,.78);stroke:#fff}#pad .kb.on .plt{fill:rgba(229,20,47,.78);stroke:#fff}#pad .on .rb{stroke:rgba(255,255,255,.85)}
+#pad .car .kd,#pad .carauto .kd{background:rgba(17,12,31,.4)!important;box-shadow:inset 0 0 0 2px rgba(165,123,255,.85)!important}#pad .car .kd.on,#pad .carauto .kd.on{background:rgba(108,48,232,.78)!important;box-shadow:inset 0 0 0 2px #fff!important;color:#fff;--ib:#fff!important}#pad .car .kd.on svg,#pad .carauto .kd.on svg{--ib:#fff}
+/* nitro: ring of three tanks, bottle inside */
+#pad .car .kn,#pad .carauto .kn{background:rgba(17,12,31,.4)!important}
+#pad .ng{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#8fd6ff var(--n,0deg),rgba(255,255,255,.24) 0);-webkit-mask:radial-gradient(closest-side,transparent 87%,#000 88.5%),repeating-conic-gradient(#000 0 116deg,transparent 116deg 120deg);-webkit-mask-composite:source-in;mask:radial-gradient(closest-side,transparent 87%,#000 88.5%),repeating-conic-gradient(#000 0 116deg,transparent 116deg 120deg);mask-composite:intersect}
+#pad .tb svg.nbt{width:38%;height:50%}#pad .nbt .n0{fill:rgba(143,214,255,.12);stroke:none}#pad .nbt .n1{fill:#5fbcf5;stroke:none;transform-origin:0 100%;transform:scaleY(var(--f,0))}#pad .nbt .n2{fill:none;stroke:#fff;stroke-width:2.6;stroke-linejoin:round}#pad .nbt .n3{fill:#fff;stroke:none}
+#pad .kn.full .ng{background:#b4e5ff}#pad .car .kn.on,#pad .carauto .kn.on{background:rgba(63,159,240,.62)!important;color:#fff;transform:scale(.95)}
+/* wheel */
+#pad .tw{opacity:1}#pad .tw .r2{stroke:rgba(17,12,31,.46);stroke-width:24}#pad .tw .gr{stroke:rgba(108,48,232,.62);stroke-width:24}#pad .tw .mk{stroke:#e5142f;stroke-width:24}#pad .tw .sf{fill:rgba(17,12,31,.5)}#pad .tw .r0{fill:none;stroke:rgba(255,255,255,.55)!important;stroke-width:1.6}#pad .tw .r3{fill:none;stroke:rgba(255,255,255,.4);stroke-width:1.4}
+#pad .tp button{background:rgba(17,12,31,.45);box-shadow:inset 0 0 0 1.500px rgba(255,255,255,.35)}
+.touch #hud .hd-a,.touch #hud .hd-t::before,.touch #hud .hd-v{background-color:rgba(17,12,31,.58)}.touch #hud .hd-c{background:rgba(90,38,204,.72)}
+/* nitro sits above the gas pedal, so nothing covers the car in the middle */
+#pad .tb.car{width:calc(224px*var(--u));height:calc(246px*var(--u))}
+#pad .car .kg{height:calc(148px*var(--u))}#pad .car .kn{right:calc(1px*var(--u));bottom:calc(155px*var(--u));width:calc(91px*var(--u));height:calc(91px*var(--u))}
+#pad .car .kd{bottom:calc(116px*var(--u))}#pad .car .kn span{font-size:.92em}
+/* phones: small controls, big road */
+@media(max-height:500px) and (orientation:landscape){
+#pad,.touch{--u:.76}.touch #hud{font-size:11.5px}
+#pad .tw{width:126px;height:126px}
+#pad .tp button{width:38px!important;height:38px!important}#pad .tp svg{width:20px;height:20px}.touch .hd-l{left:calc(var(--sl) + 90px);height:38px}.touch .hd-a b{font-size:2.6em}.touch .hd-c b{font-size:1.7em}
+.touch .hd-m{top:calc(var(--st) + 46px);width:74px;height:74px}
+.touch .hd-g{width:84px;height:84px}
+.touch .hd-h{font-size:11px;top:calc(var(--st) + 44px);max-width:300px;padding:.4em 1.4em .45em}
+#pad .tb button{font-size:11px}
+}
+@media(max-height:500px) and (max-width:700px) and (orientation:landscape){#pad,.touch{--u:.7}#pad .tw{width:116px;height:116px}}
+/* tablets */
+@media(min-width:1000px) and (min-height:600px){#pad,.touch{--u:.95}.touch .hd-m{width:130px;height:130px}.touch .hd-g{width:7em;height:7em}}
+/* driving screen in greys: red only marks you, light blue only nitro */
+#hud{--ink:rgba(28,28,32,.8);--ink2:rgba(28,28,32,.7)}
+#hud .hd-a,#hud .hd-p,#hud .hd-v,#hud .hd-f div,#hud .hd-d::before,#hud .hd-h{background:rgba(28,28,32,.8)}
+#hud .hd-t::before{background:rgba(28,28,32,.8)}#hud .hd-c,.touch #hud .hd-c{background:rgba(92,92,100,.78)}
+#hud .hd-s div:not(.me)>b:first-child,#hud .hd-q b{background:rgba(110,110,118,.6)}#hud .hd-s .me{background:#c4182e}#hud .hd-v small,#hud .hd-a small,#hud .hd-t span{color:#b4b4bc}
+.touch #hud .hd-a,.touch #hud .hd-t::before,.touch #hud .hd-v{background:rgba(28,28,32,.52)}
+#pad .tp button{background:rgba(28,28,32,.45);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)}
+#pad .car .kd,#pad .carauto .kd{background:rgba(28,28,32,.42)!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)!important}
+#pad .car .kd.on,#pad .carauto .kd.on{background:rgba(214,214,220,.55)!important}
+#pad .car .kn,#pad .carauto .kn{background:rgba(28,28,32,.42)!important}#pad .car .kn.on,#pad .carauto .kn.on{background:rgba(120,170,205,.5)!important}
+#pad .ng{background:conic-gradient(#a9cfe6 var(--n,0deg),rgba(255,255,255,.2) 0)}#pad .kn.full .ng{background:#bfdcec}#pad .nbt .n1{fill:#86b4d0}
+#pad .pd .plt{fill:rgba(28,28,32,.42)}#pad .kg.on .plt,#pad .kb.on .plt{fill:rgba(214,214,220,.55)}
+#pad .tw .r2{stroke:rgba(28,28,32,.48)}#pad .tw .gr{stroke:rgba(150,150,158,.55)}#pad .tw .sf{fill:rgba(28,28,32,.52)}#pad .tw .mk{stroke:#c4182e}
+#pad .ar button{width:calc(100px*var(--u));height:calc(100px*var(--u));background:rgba(28,28,32,.42);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5);border-radius:14px}#pad .ar button.on{background:rgba(214,214,220,.55);color:#fff}
+/* two buttons on the right: Drift under the thumb, Nitro above it */
+#pad .tb.carauto{width:calc(130px*var(--u));height:calc(240px*var(--u))}#pad .carauto .kd{right:0;bottom:0;width:calc(122px*var(--u));height:calc(122px*var(--u))}#pad .carauto .kn{right:calc(11px*var(--u));bottom:calc(136px*var(--u));width:calc(100px*var(--u));height:calc(100px*var(--u))}
+/* pause on phones: Wheel or Arrows */
+.pz-st{display:flex;align-items:center;gap:6px;margin-top:auto;position:relative;z-index:1}.pz-st span{flex:1;font-weight:600;font-size:15px;color:#dcd8e6}.pz-st button{height:40px;padding:0 14px;font-weight:700;font-size:15px;background:rgba(255,255,255,.1);color:#d5d5da;border-radius:2px}.pz-st button[aria-pressed=true]{background:#e9e9ec;color:#17112a}
+/* ---- phone or tablet held sideways: speed arc left, map and pause right, time bar on top, round buttons ---- */
+.dash #hud::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--st) + 27px);background:rgba(24,24,28,.42)}
+.dash #hud .hd-t{top:0;height:calc(var(--st) + 27px);margin-left:-6em;width:12em}.dash #hud .hd-t::before{display:none}.dash .hd-t p{padding:0;height:100%;align-items:center}.dash .hd-t b{font-size:27px;font-style:italic}.dash .hd-t p span{font-size:17px;align-self:center;padding-top:7px}
+.dash .hd-t small,.dash .hd-e{top:calc(var(--st) + 31px)}
+.dash #hud .hd-l{left:var(--sl);top:0;height:calc(var(--st) + 27px);align-items:center}.dash #hud .hd-a,.dash #hud .hd-c{background:none;clip-path:none;border:0;box-shadow:none;height:100%;padding:0 14px 0 0;min-width:0}.dash #hud .hd-a::before,.dash #hud .hd-c::before{display:none}.dash #hud .hd-a b{font-size:25px}.dash #hud .hd-c b{font-size:19px}
+.dash #hud .hd-g{left:var(--sl);right:auto;top:calc(var(--st) + 34px);bottom:auto;width:min(125px,31vh);height:auto;aspect-ratio:170/245;background:none;border-radius:0}.dash .hd-g canvas{width:100%;height:100%}
+.dash #hud .hd-m{left:auto;right:calc(var(--sr) + 48px);top:var(--st);width:min(118px,24vh);height:min(118px,24vh)}
+.dash #hud .hd-p{left:calc(var(--sl) + 150px);top:calc(var(--st) + 34px)}.dash #hud .hd-f{right:calc(var(--sr) + 180px);top:calc(var(--st) + 34px)}.dash #hud .hd-h{top:calc(var(--st) + 36px)}
+.dash #hud .hd-s{top:calc(var(--st) + 270px)}
+.dash #pad .tp button{position:fixed;width:40px!important;height:40px!important;border-radius:50%;right:var(--sr);top:var(--st)}
+.dash #pad .tp [data-p=KeyR]{top:calc(var(--st) + 48px)}.dash #pad .tp [data-p=KeyC]{display:grid!important;place-items:center;right:auto;top:auto;left:calc(50% - 20px);bottom:var(--sb)}
+/* round glass buttons with two thin rings */
+.dash #pad .tp button,.dash #pad .ar button,.dash #pad .tb .kd{background:rgba(28,28,32,.42)!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.72),inset 0 0 0 5px rgba(28,28,32,.3),inset 0 0 0 6.5px rgba(255,255,255,.2)!important}
+.dash #pad .tp button.on,.dash #pad .tp button:active,.dash #pad .ar button.on,.dash #pad .tb .kd.on{background:rgba(214,214,220,.55)!important}
+.dash #pad .ar{gap:16px}.dash #pad .ar button{border-radius:50%;width:calc(98px*var(--u));height:calc(98px*var(--u))}
+.dash #pad .ar svg{width:52%;height:52%}.dash #pad .ar svg path{fill:#fff;stroke:#fff;stroke-width:2;stroke-linejoin:round}.dash #pad .ar button:first-child path{d:path("M16 5L6 12l10 7z")}.dash #pad .ar button:last-child path{d:path("M8 5l10 7-10 7z")}
+/* rivals: just their place, on a thin line to the car */
+.dash #hud .hd-q p{bottom:1.5em;left:1.3em;transform:none;height:1.35em;font-size:14px;background:linear-gradient(90deg,rgba(24,24,28,.6),rgba(24,24,28,.1));border-bottom:1.5px solid rgba(255,255,255,.75)}
+.dash #hud .hd-q p::after{left:0;top:100%;margin:0;border:0;width:2.05em;height:1.5px;background:rgba(255,255,255,.75);transform-origin:0 0;transform:rotate(130deg)}
+.dash #hud .hd-q b{background:none;font-style:italic;font-weight:700;padding:0 .45em}.dash #hud .hd-q span:empty{display:none}.dash #hud .hd-q.it b{color:#ff5a6e}
+.dash #hud .hd-a,.dash #hud .hd-c{display:flex;align-items:baseline;gap:5px;padding:0 20px 0 0;height:auto}.dash #hud .hd-a p{display:flex;align-items:baseline;gap:7px;margin:0}.dash #hud .hd-a span{font-size:15px}.dash #hud .hd-a small,.dash #hud .hd-c small{font-size:13px;position:static;color:#dcdce2;margin:0}.dash #hud .hd-l{align-items:center;gap:0}
+.dash #hud .hd-a,.dash #hud .hd-a p,.dash #hud .hd-c{flex-direction:row!important;align-items:baseline;line-height:1;transform:none}.dash #hud .hd-l b,.dash #hud .hd-l span,.dash #hud .hd-l small{line-height:1;padding:0;margin:0;white-space:nowrap}
+/* ---- one kind of button in the whole game: sharp corners, leaning capitals, violet to red for the main one, dark for the others. Only the driving controls stay round ---- */
+#ui button,#ui .btn,#ui .seg,#ui .swt,#ui .swt *,#ui .qn,#ui .kb,#ui .kb kbd,#ui input[type=text],.flyk{border-radius:0!important}
+#ui .btn,#ui .ced-p button,#ui .pz-st button,#ui .kb{font-style:italic;text-transform:uppercase;letter-spacing:.01em}
+#ui .btn:not(.pri):not(.go):not(:disabled){background:linear-gradient(180deg,#2a2350,#1c1838);color:#fff;border:1.5px solid rgba(190,185,230,.42);box-shadow:none}#ui .btn:not(.pri):not(.go):not(:disabled):hover{background:#3a2f70;border-color:#fff}
+#ui .btn.pri:not(:disabled),#ui .btn.go:not(:disabled){background:linear-gradient(100deg,#6a24e8,#7d1a60 34%,#e8173a 78%);color:#fff;border:1.5px solid #ff4056;box-shadow:none;--ib:#1b1038}#ui .btn.pri:not(:disabled):hover,#ui .btn.go:not(:disabled):hover{filter:brightness(1.14)}
+#ui .btn:disabled{background:#1a1730;color:#8d88a8;border:1.5px solid rgba(190,185,230,.2)}#ui .btn .ic{color:currentColor}
+#ui .fgo,#ui .k-go{background:linear-gradient(100deg,#6a24e8,#7d1a60 34%,#e8173a 78%)!important}#ui kbd{border-radius:0!important}.ced header p{text-shadow:0 1px 4px #000,0 0 10px rgba(0,0,0,.7)}

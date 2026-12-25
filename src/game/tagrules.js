@@ -1,5 +1,5 @@
 // The rules of Tag, shared by the game and the room server. Times are milliseconds since the start signal.
-export const TAG_ROUTES=['works','docks','pier','twins','neon'],TAG_MINS=[2,3,5];
+export const TAG_ROUTES=['works','docks','pier'],TAG_MINS=[2,3,5];
 export const HEAD=5000,GRACE=3000; // head start at the beginning, and after every tag
 export class TagRound{
  constructor(ids,dur,it=ids[Math.random()*ids.length|0]){this.sum=new Map(ids.map(i=>[i,0]));this.dur=dur;this.it=it;this.since=0;this.free=HEAD;this.last=null}

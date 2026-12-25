@@ -1,6 +1,6 @@
 // Room relay for racing friends. Holds no accounts and stores nothing on disk.
 import {WebSocketServer} from 'ws';import {TagRound,TAG_ROUTES,TAG_MINS} from '../src/game/tagrules.js';
-const MAX=8,rooms=new Map();const ROUTES=['skyline','lagoon','twins','docks','works','crown','pier','foundry','neon','tide','cedar','hairpin','mountain','night'],CARS=['kestrel','solenne','vortex','strada','ironvale','rf180'],WX=['golden','day','overcast','rain','dusk','night','neon'];
+const MAX=8,rooms=new Map();const ROUTES=['skyline','lagoon','twins','docks','works','crown','pier','foundry','neon','tide','canyon','frost','caldera','cloud','cedar','hairpin','mountain','night'],CARS=['kestrel','solenne','vortex','strada','ironvale','rf180','norden','arden'],WX=['golden','day','overcast','rain','dusk','night','neon','desert','snow','ember','cloud'];
 const code=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ';let c;do c=Array.from({length:4},()=>a[Math.random()*a.length|0]).join('');while(rooms.has(c));return c};
 const num=(v,a,b)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):0;
 const clean=s=>String(s??'').replace(/[^\p{L}\p{N} _.\-]/gu,'').trim().slice(0,16)||'Driver';

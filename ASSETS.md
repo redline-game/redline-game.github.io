@@ -7,22 +7,23 @@
 - Generic Sport Coupé Car, mmcworks, CC BY 4.0, https://sketchfab.com/3d-models/820a13c4831c41959ce75e6c2014e882 (modified)
 - 1992 Nissan Silvia S13, lstance, CC BY 4.0, https://sketchfab.com/3d-models/6fa8f1948f954e3b980b5e96f203815a (modified, badges removed)
 - Afterburner Downhill Mountainbike, Mattnugent, CC BY 4.0, https://sketchfab.com/3d-models/e3cd36c670cd4d19ab630a8468906667 (reduced, split into moving parts, lettering removed, recoloured)
+- Full Face MTB Helmet, chett33, CC BY 4.0, https://sketchfab.com/3d-models/2b0bb690bbca4453b6d385e4ee0f3294 (reduced, prints removed, recoloured)
 - Enduro bicycle DH, Res1n, CC BY 4.0, https://sketchfab.com/3d-models/79dfd2109aee44c8a0ec27dfb1d41c04 (modified)
 - First Person arms, bumstrum, CC BY 4.0, https://sketchfab.com/3d-models/e3c42c05b22944e5839deb8e003f0987 (modified)
 - Shutter 2, laurieannis, CC BY 4.0, https://sketchfab.com/3d-models/10b18e66783e47c08c1f1be5247a0eb9 (modified)
+- Rally car and electric GT (Norden and Arden in game): tevy.dev, CC0 1.0, https://tevy.dev (cut down)
 - Trees, plants, rocks, lamp, textures and skies: Poly Haven, CC0
 ## Sounds (OpenGameArt)
 - Car Engine Loop 96kHz, 4s; Car tire squeal skid loop; Car Tire Skid Squealing: qubodup, CC BY 3.0 (edited; public/snd/drift.flac is made from them and from Strong Wind Blowing)
 - Strong Wind Blowing: Flixberry Entertainment, CC BY 4.0 (edited)
 - racing car engine sound loops: domasx2, CC0. Crash Collision: qubodup, CC0. Car Sound Effects Pack: GGBotNet, CC0
+- The six engine sounds, turbo, electric motor, nitro, gear change, exhaust pops, landing, metal scrape and kerb are built while the game runs from the recordings above (src/audio/dsp.js), so the same licences apply
+- Music and menu sounds: made for this game as code (src/audio/score.js, src/audio/dsp.js), no outside material
 ## Downhill bike mode
 - XX century italian house, yarogor, CC BY 4.0, https://sketchfab.com/3d-models/4c0c8c1244b84e3b97288867f47f5f04 (windows and doors used, reduced)
 - Old wooden door (Low poly), DOMNIN, CC BY 4.0, https://sketchfab.com/3d-models/42dc92d448b14bb09a01d48ebcc9e6b3 (reduced)
 - Wooden Barrels 01, Wooden Crate 02: Poly Haven, CC0
 - Roue libre Campagnolo, Ludovic Péron, Wikimedia Commons, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Roue_libre_Campagnolo.oga (public/snd/hub.flac is an edited version under the same licence)
-## Rider (Sketchfab, CC BY 4.0, modified)
-- Car racer driver, T pose, Chenzoss, https://sketchfab.com/3d-models/938a6ebaa28e46f380240b43a8c2a008 (reduced, given a skeleton, recoloured as a downhill rider)
-
 ## Docks and industrial circuits (Sketchfab, CC BY 4.0, modified)
 - Port crane Sokol, Domender, https://sketchfab.com/3d-models/4964eaa7634e47c9bac4c2a74fa91c20
 - Shipping containers, jeandiz, https://sketchfab.com/3d-models/cc3f7136710f4905905eae1d10ac50b7 (company names removed)

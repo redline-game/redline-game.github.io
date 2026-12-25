@@ -1,0 +1,91 @@
+// The driving display for every car mode: place, lap, timer, medal pace, running order, drift score, big moments, name tags, map and gauge.
+// Numbers are written only when they change, sizes are never read while driving, and everything that moves is a transform or an opacity.
+import {ECO} from '../core/quality.js';import {Gauge} from './hud-gauge.js';import {Teach} from './hud-teach.js';import {Speed} from './speed.js';import {MiniMap} from './minimap.js';import {Feats} from './feats.js';
+import {LEVELS,routeOf,lenOf,goals,onRoad,progress,MEDALS} from '../game/routes.js';import {Ghost} from '../game/ghost.js';import {S,bestKey} from '../game/store.js';import {fmtTime,fmtInt,clamp} from '../core/util.js';import {Vector3} from 'three';
+const SUF=n=>['','st','nd','rd'][n]||'th',tx=(e,v)=>{if(e._t!==v)e.textContent=e._t=v},cl=(e,c,on)=>{on=!!on;const k='_'+c;if(e[k]!==on){e[k]=on;e.classList.toggle(c,on)}},st=(e,p,v)=>{const k='$'+p;if(e[k]!==v)e.style[p]=e[k]=v};
+const clock=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=Math.floor(t%60);return[`${m}:${s<10?'0':''}${s}`,'.'+Math.floor(t*10%10)]},km=v=>(v/1000).toFixed(2),lapT=t=>fmtTime(t).replace(/\d$/,''),sg=(d,n=1)=>`${d<=0?'−':'+'}${Math.abs(d).toFixed(n)}`;
+// play a CSS animation again without making the page measure itself: swap between two copies of it
+const again=e=>{e._f=!e._f;e.classList.toggle('x1',e._f);e.classList.toggle('x2',!e._f)};
+const ROWS=5,ROW=1.72,VIEWS=['Behind','Far behind','Bonnet','First person'];
+export class Hud{
+ constructor(ui){this.ui=ui;const n=this.n=ui.hud;n.innerHTML=`<div class="hd-l"><div class="hd-a"><b></b><p><span></span><small></small></p></div><div class="hd-c"><small></small><b></b></div></div>
+<div class="hd-p"><p><span class="hd-md"></span><span></span></p><div><div></div></div></div><div class="hd-s"></div>
+<div class="hd-t"><p><b></b><span></span></p><small></small><div class="hd-e"></div></div>
+<div class="hd-d"><p><b></b><span></span></p><small></small><div><div></div></div></div>
+<div class="hd-m"></div><div class="hd-g"></div>
+<div class="hd-w" role="alert"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg><b>Wrong way</b></div>
+<div class="hd-n" role="status"><b></b><span></span></div><div class="hd-v"><small></small><b></b></div><div class="hd-o"></div>`;const q=s=>n.querySelector(s);
+  this.e={a:q('.hd-a'),big:q('.hd-a b'),suf:q('.hd-a span'),of:q('.hd-a small'),c:q('.hd-c'),cs:q('.hd-c small'),cb:q('.hd-c b'),p:q('.hd-p'),md:q('.hd-md'),pt:q('.hd-md+span'),pf:q('.hd-p div div'),s:q('.hd-s'),t:q('.hd-t'),tb:q('.hd-t b'),td:q('.hd-t span'),tu:q('.hd-t small'),te:q('.hd-e'),d:q('.hd-d'),db:q('.hd-d b'),dx:q('.hd-d span'),dw:q('.hd-d small'),df:q('.hd-d div div'),w:q('.hd-w'),n:q('.hd-n'),nb:q('.hd-n b'),ns:q('.hd-n span'),v:q('.hd-v'),vs:q('.hd-v small'),vb:q('.hd-v b'),o:q('.hd-o')};
+  this.map=new MiniMap(q('.hd-m'));this.map.box.addEventListener('pointerdown',e=>{e.preventDefault();ui.toast(this.map.toggle(),'',900)});this.gauge=new Gauge(q('.hd-g'));this.feats=new Feats(n);this.teach=new Teach(ui,n);this.fx=new Speed(n);this.rows=new Map();this.tags=new Map();this.near=new Map();this.v3=new Vector3();
+  const size=()=>{this.W=innerWidth;this.Hh=innerHeight};size();addEventListener('resize',size);
+  if(ui.touch)ui.touch.turned=()=>this.teach.redo();const K=ui.keys,t=K.toggle.bind(K);K.toggle=()=>this.teach.id?this.teach.skip():t()}
+ // a new race: the map, the marks on it, and what a steady lap looks like
+ begin(){const g=this.ui.g,r=g.r,W=g.world,P=[],M=[];if(r.ring){for(let s=0;s<W.len;s+=5){const p=W.at(s).p;P.push([p[0],p[2]])}for(const f of W.feat)if(/jump|table|double|loop|roll|kick/.test(f.t)){const p=W.at(f.lip||(f.s0+f.s1)/2).p;M.push([p[0],p[2],'jump'])}for(const b of W.pads||[]){const p=W.at(b.s0+10).p;M.push([p[0],p[2],'pad'])}const A=W.at(W.s0);M.push([A.p[0],A.p[2],'end',Math.atan2(A.T[0],A.T[2])])}else{const d=r.s1>r.s0?1:-1;for(let s=Math.max(4,Math.min(g.T.len-4,r.s0-d*40));d*(r.s1+d*40-s)>0&&s>2&&s<g.T.len-2;s+=d*5){const a=g.T.at(s);P.push([a.x,a.z])}const e=onRoad(g.T,r.s1,d,0);M.push([e.x,e.z,'end',e.h])}this.map.path(P,!!r.ring,M);
+  const m=this.m=g.tag?'tag':g.o.mode;this.L=lenOf(r);this.G=m==='race'||m==='tag'||g.o.net&&m!=='clock'?null:goals(r.id,m,LEVELS[g.o.level]);this.line=null;if(m==='time'&&this.G){try{const T=g.pace?.[bestKey(r.id,'time')]||{},o=Object.values(T).find(p=>p.data);this.line=g.ghost||(o?r.ring?g.ringGhost(o):new Ghost(o).index(g.T,s=>progress(r,s)):null)}catch{}}
+  this.n.className='is-'+m+(r.ring?'':' road');for(const e of this.rows.values())e.n.remove();this.rows.clear();this.clear()}
+ clear(){clearTimeout(this.nt);clearTimeout(this.vt);this.q=null;this.np=0;cl(this.e.n,'on',false);cl(this.n,'mom',false);cl(this.e.v,'on',false);cl(this.e.w,'on',false);cl(this.e.d,'on',false);cl(this.n,'over',false);this.feats.clear();this.near.clear();this.ds=0;this.cn=0;this.pos=0;this.pp=0;this.pn=0;this.tick=0;this.sh=0;this.dr=false;this.ea=1;this.teach.begin();this.ui.keys.begin(9000)}
+ // a big moment in the upper middle. Only one at a time: a more important one takes over, a smaller one waits its turn.
+ moment(t,sub='',c='',ms=1500,pr=1){const now=performance.now(),e=this.e;if(this.np>pr&&this.nend>now+200){this.q=[t,sub,c,ms,pr,now];return}this.np=pr;this.nend=now+ms;tx(e.nb,t);tx(e.ns,sub);e.n.className='hd-n on '+c+(sub?'':' solo');e.n._on=true;again(e.n);cl(this.n,'mom',true);clearTimeout(this.nt);this.nt=setTimeout(()=>{this.np=0;cl(e.n,'on',false);cl(this.n,'mom',false);const q=this.q;this.q=null;if(q&&performance.now()-q[5]<1800)this.moment(...q)},ms)}
+ // small notes: the view, the map, somebody left
+ note(t,ms=1100){const e=this.e,i=VIEWS.indexOf(t);tx(e.vs,i>=0?'View':/map/i.test(t)?'Map':'');tx(e.vb,/map/i.test(t)?(/whole/i.test(t)?'Whole course':'Follows you'):t);cl(e.v,'on',true);clearTimeout(this.vt);this.vt=setTimeout(()=>cl(e.v,'on',false),ms)}
+ toast(t,c='',ms=1600){if(/^\d$/.test(t))return this.moment(t,'','num',ms,3);if(!c)return this.note(t,ms);if(/big/.test(c))return this.moment(t,'',/dn/.test(c)?'dn':'win',ms,4);this.moment(t,'',c,ms,1)}
+ pop(t,c='up'){const e=this.e.te;tx(e,t);e.className='hd-e '+c;again(e)}
+ ev(e,d){const g=this.ui.g,F=this.feats,T=this.ui.touch;if(e==='gate')this.pop(`+${d.toFixed(1)} s`);else if(e==='bonus')this.pop(`${{drift:'Drift',jump:'Big air',trick:'Trick',barrel:'Barrel',loop:'Loop'}[d.why]} +${d.s.toFixed(1)} s`);
+  else if(e==='split'){if(d.d!=null&&this.m!=='race')this.moment(sg(d.d,2),`Split ${d.n}, ${d.d<=0?'ahead of':'behind'} the ghost`,d.d<=0?'up':'dn',1500)}
+  else if(e==='tag'){const me=g.meId;if(d.it===me){this.moment('You’re it','Touch another car to pass it on','win',1700,3);g.audio.beep(330,.25);T.vib([60,40,60])}else if(d.by===me){this.moment('Tagged',`${g.tagName(d.it)} is it now`,'up',1500,3);g.audio.beep(760,.18);T.vib(40)}else this.moment(`${g.tagName(d.it)} is it`,'','',1200)}
+  else if(e==='ready'){tx(this.e.ns,d===2?'Boost ready':'Small boost ready');cl(this.e.n,'solo',false);this.e.n.classList.remove('solo');T.vib(d===2?[20,30,40]:20)}
+  else if(e==='go'){const t=g.tag;if(d){if(d===2){S.st.pst=(S.st.pst||0)+1}}if(!t)this.moment('Go',d===2?'Perfect start':d?'Good start':'','num go',d?1100:800,3);else t.it===g.meId?this.moment('You’re it','Touch another car to pass it on','win',1700,3):this.moment('Go',`${g.tagName(t.it)} is it, keep away`,'win',1500,3);T.vib(35);this.ui.keys.begin(3500)}
+  else if(e==='reset')this.clear();
+  else if(e==='lap'){const n=routeOf(g.o.route).laps,last=d.n===n&&this.m!=='clock',b=g.lapBest;this.moment(last?'Final lap':`Lap ${d.n}`,b&&d.t<b?`${lapT(d.t)}, best lap so far`:`Last lap ${lapT(d.t)}${b?`, ${sg(d.t-b,2)}`:''}`,last?'win':'',2300,3);again(this.e.c);T.vib(last?[30,50,30]:25)}
+  else if(e==='trick')this.moment(d.clean?'Clean '+d.n[0].toLowerCase()+d.n.slice(1):d.n,`+${fmtInt(d.pts)}`,'up',1500);else if(e==='fall')this.moment(d,'','dn',1500,2);else if(e==='back')this.note('Back on the track');
+  else if(e==='stunt'){this.teach.done('air');this.moment(d,'Nitro refill','up',1300);T.vib([15,40,25])}else if(e==='smash')F.add('barrel','Barrel','smashed');else if(e==='boost')F.add('boost','Boost pad');else if(e==='strip')F.run('strip',true,'line',d.n>=d.of?'Perfect line':'Clean line',`${d.n} of ${d.of}`);else if(e==='sling')F.add('loop','Slingshot',d.n?`x${d.n}`:'');else if(e==='can')F.run('can',true,'nitro','Nitro bottle',`x${d}`);
+  else if(e==='nitro'){this.nq=performance.now();T.vib([25,25,60])}else if(e==='hit'){this.nq=performance.now();T.vib(clamp(12+(+d||3)*7,15,90))}}
+ // weak computers: numbers, map and gauge refresh 20 times a second, only the name tags follow every picture
+ frame(dt,fps){const ui=this.ui,g=ui.g,c=g.car,on=ui.screen==='drive'&&c&&g.o&&g.r;if(on)this.feel(g);if(ECO&&on){this.ea=(this.ea||0)+dt;if(this.ea<.045){this.names();return}dt=this.ea;this.ea=0}
+  if(ui.screen!=='b-ride')ui.keys.show(on&&g.state!=='done'?(g.isRing&&c.air&&c.airT>.16&&!c.stick?'carair':'car'):'');if(!on){this.fx.off();if(ui.screen!=='pause')this.teach.flush();return}
+  const E=this.e,m=this.m,run=g.state==='run',done=g.state==='done',s=g.score;if(done&&g.endCam)this.fx.off();else this.fx.frame(dt,c);cl(this.n,'over',done);
+  this.teach.step(dt,g,c);ui.keys.quiet=!!this.teach.id;
+  this.gauge.draw(String(ui.spd(Math.abs(c.vf))),S.set.units,c.gear<0?'R':String(c.gear),Math.min(1,c.rpm/c.s.red),c.nitro,c.na);ui.touch.nitro(c.nitro);
+  {const f=c.fwd,O=[];if(g.ghost&&!g.gp.gone)O.push([g.gp.p[0],g.gp.p[2],'#b7a4ee',5.5,1]);for(const[id,r]of g.remote){const it=g.tag?.it===id;O.push([r.p.p[0],r.p.p[2],it?'#ff4056':r.ai?'#aab4e6':'#8fe0c0',it?6:4.6,!r.ai||it])}this.map.draw(dt,c.p[0],c.p[2],Math.atan2(f[0],f[2]),c.speed,O)}
+  this.calls(dt,g,c,run);this.drift(dt,g,s,run);
+  if(g.state==='count'){const n=Math.ceil(g.count);if(this.cn!==n&&n>0){this.cn=n;n<=3?this.moment(String(n),!g.stb&&n>1&&(S.st.pst||0)<4?this.ui.touch.on?'Nitro on 2 for a boost':`${g.input.label('nitro')} on 2 for a boost`:g.stb===2?'Boost ready':'','num',950,3):this.note('Get ready')}}else this.cn=0;
+  const T=g.tag,now=T?Math.max(0,g.tagNow()):0,left=T?Math.max(0,T.dur-now)/1000:g.left,down=T||m==='clock';{const[a,b]=clock(down?left:g.t);tx(E.tb,a);tx(E.td,b);cl(E.t,'low',down&&run&&left<6)}
+  cl(E.w,'on',run&&g.wrong>1);
+  if((this.tick-=dt)<=0){this.tick=.2;this.slow(g,c,run,T,now)}
+  this.names();cl(E.o,'on',ui.fps);if(ui.fps)tx(E.o,`${Math.round(fps)} fps`)}
+ // knocks and landings as short vibration: every sudden jump of the camera shake is one
+ feel(g){const s=g.shake||0,d=s-(this.sh||0);this.sh=s;if(d>.13&&g.state==='run'&&performance.now()-(this.nq||0)>250)this.ui.touch.vib(clamp(d*130,18,90))}
+ // jumps, nitro and close passes
+ calls(dt,g,c,run){const F=this.feats;F.run('air',run&&c.air&&c.airT>.35&&!c.fell,'air','Air time',`${c.airT.toFixed(1)} s`);if(run&&c.speed>22)for(const[id,r]of g.remote){const d=Math.hypot(r.p.p[0]-c.p[0],r.p.p[2]-c.p[2]),k=this.near;if(d<2.9&&!k.get(id)){k.set(id,1);const dv=Math.abs(c.speed-Math.hypot(r.p.v?.[0]||0,r.p.v?.[2]||0));if(!c.hit&&dv>2){F.add('near','Close pass',`${Math.max(.1,d-1.9).toFixed(1)} m`);c.nitro=Math.min(1,c.nitro+.06)}}else if(d>9)k.delete(id)}F.step(dt)}
+ // the drift score: only there while a slide counts, then a moment longer to show what was won or lost
+ drift(dt,g,s,run){const E=this.e;if(run&&s.active&&!this.dr&&s.time>.15){this.dr=true;this.ui.touch.vib(18)}else if(!s.active)this.dr=false;
+  if(s.ev){const[k,v]=s.ev;s.ev=null;if(v>60&&run){const w=k==='bank';this.ds=1.3;tx(E.db,(w?'+':'')+fmtInt(v));tx(E.dw,w?(this.m==='drift'?'Added to your score':v>3000?'Huge drift':v>1200?'Great drift':'Nice drift'):'Lost, you hit something');cl(E.d,'won',w);cl(E.d,'lost',!w);cl(E.d,'on',true);again(E.d);this.dm=0;return}}
+  if(run&&s.chain>25&&!(this.ds>0&&!s.active)){this.ds=0;const v=Math.floor(s.chain/10)*10,l=s.chain>6000?3:s.chain>2500?2:s.chain>800?1:0;tx(E.db,fmtInt(v));tx(E.dx,'x'+s.mult);tx(E.dw,!s.active?'Slide again to keep it':s.angle>38?'Huge angle':s.angle>24?'Great angle':'Drift');cl(E.d,'won',false);cl(E.d,'lost',false);cl(E.d,'on',true);cl(E.d,'cold',!s.active);if(this.dl!==l){this.dl=l;for(let i=1;i<4;i++)cl(E.d,'l'+i,i===l)}if(this.dm!==s.mult){if(s.mult>(this.dm||1)){again(E.dx);this.ui.touch.vib(12)}this.dm=s.mult}st(E.df,'transform',`scaleX(${(s.active?s.mult>4?1:s.time%2/2:Math.max(0,s.grace/2)).toFixed(2)})`);return}
+  if(this.ds>0&&(this.ds-=dt)>0)return;cl(E.d,'on',false)}
+ // five times a second: place, lap, medal pace and the running order
+ slow(g,c,run,T,now){const E=this.e,m=this.m,n=g.remote.size+1,R=g.r,race=n>1&&!T;
+  if(T){const me=T.it===g.meId,fr=Math.ceil((T.free-now)/1000);tx(E.big,me?'You’re it':`${g.tagName(T.it)} is it`);tx(E.suf,'');tx(E.of,me?(fr>0?`Go in ${fr}`:'Touch another car'):'Keep away');cl(E.a,'me',me);this.order(T.table(now).map(p=>({id:p.id,name:g.tagName(p.id),me:p.id===g.meId,hot:p.id===T.it,v:(p.ms/1000).toFixed(1)+' s'})));return}
+  const lap=R.ring?`${Math.min(g.lap||1,R.laps)}/${R.laps}`:'',L=this.L;
+  if(race){const p=g.pos||1;if(p!==this.pos){tx(E.big,String(p));tx(E.suf,SUF(p));for(let i=1;i<4;i++)cl(E.a,'p'+i,p===i);if(this.pos)again(E.big);this.pos=p}tx(E.of,`of ${n}`)}
+  else if(m==='drift'){tx(E.big,fmtInt(g.score.total));tx(E.suf,'');tx(E.of,'points')}else if(m==='clock'){tx(E.big,km(Math.max(0,g.max)));tx(E.suf,'');tx(E.of,'km')}else if(R.ring){tx(E.big,String(Math.min(g.lap||1,R.laps)));tx(E.suf,'Lap');tx(E.of,`of ${R.laps}`)}else{tx(E.big,(Math.max(0,L-Math.max(0,g.prog))/1000).toFixed(1));tx(E.suf,'km');tx(E.of,'to go')}
+  const two=race||m==='drift';cl(E.c,'on',two||m==='clock');if(two||m==='clock'){tx(E.cs,R.ring?'Lap':'To go');tx(E.cb,m==='clock'?String(g.lap||1):lap||((L-Math.max(0,g.prog))/1000).toFixed(1)+' km')}
+  // medal pace
+  const G=this.G;cl(E.p,'on',!!G);if(G){let md=0,f=0,t='';if(m==='time'){f=clamp(g.prog/L,0,1);const q=this.line?this.line.timeAt(Math.max(0,g.prog))/this.line.meta.time:f;if(!run||q<.06)t=`Gold: under ${fmtTime(G[2]).replace(/\.?0+$/,'')}`;else{for(let k=0;k<3;k++)if(g.t<=G[k]*q+.05)md=k+1;const d=G[md?md-1:0]*q-g.t;t=md?`On for ${MEDALS[md-1].toLowerCase()}, ${Math.max(0,d).toFixed(1)} s to spare`:`${(-d).toFixed(1)} s behind bronze`}}
+   else{const v=m==='drift'?g.score.score:Math.max(0,g.max);for(let k=0;k<3;k++)if(v>=G[k])md=k+1;const lo=md?G[md-1]:0,hi=G[Math.min(2,md)];f=md>2?1:clamp((v-lo)/(hi-lo),0,1);t=md>2?'Gold medal reached':`${MEDALS[md]} at ${m==='drift'?fmtInt(hi):km(hi)+' km'}`;if(run&&this.md!=null&&md>this.md)this.moment(`${MEDALS[md-1]} reached`,md<3?`${MEDALS[md]} at ${m==='drift'?fmtInt(hi):km(hi)+' km'}`:'The best medal is yours','gold',1700,2)}
+   this.md=md;tx(E.pt,t);st(E.pf,'transform',`scaleX(${f.toFixed(3)})`);for(let i=1;i<4;i++)cl(E.md,'m'+i,md===i)}
+  // under the clock: the gap to the ghost, or the best lap
+  if(g.ghost&&run&&g.prog>2){const d=g.t-g.ghost.timeAt(g.prog);tx(E.tu,`${sg(d)} to ${g.ghost.meta.pace?'pace car':'ghost'}`);cl(E.tu,'up',d<=0);cl(E.tu,'dn',d>0)}else{tx(E.tu,g.lapBest?`Best lap ${lapT(g.lapBest)}`:m==='clock'?'Time left':'');cl(E.tu,'up',false);cl(E.tu,'dn',false)}
+  if(race){const P=g.places(),me=P.findIndex(p=>p.me),v=Math.max(9,c.speed);this.rank=P;this.order(P.map((p,i)=>{const d=p.prog-g.prog;return{id:p.id,name:p.name,me:p.me,v:i===me||!run?'':`${d>0?'−':'+'}${Math.min(99,Math.abs(d)/v).toFixed(1)}`}}),me);if(run)this.passed(P,me,g)}}
+ // rows slide to their new place when the order changes
+ order(L,me=L.findIndex(p=>p.me)){const a=clamp(me-2,0,Math.max(0,L.length-ROWS)),R=this.rows;L.forEach((p,i)=>{let r=R.get(p.id);if(!r){const n=document.createElement('div');n.innerHTML='<b></b><span></span><small></small>';this.e.s.append(n);R.set(p.id,r={n,a:n.children[0],b:n.children[1],c:n.children[2]})}const k=i-a,v=k>=0&&k<ROWS;tx(r.a,String(i+1));tx(r.b,p.name);tx(r.c,p.v);cl(r.n,'me',p.me);cl(r.n,'hot',p.hot);st(r.n,'transform',`translateY(${(clamp(k,-1,ROWS)*ROW).toFixed(2)}em)`);st(r.n,'opacity',v?'1':'0')});if(R.size>L.length)for(const[id,r]of R)if(!L.some(p=>p.id===id)){r.n.remove();R.delete(id)}}
+ // a change of place counts once it has lasted a moment, so two cars side by side do not flicker
+ passed(P,me,g){const id=P.slice(0,me).map(p=>p.id);if(!this.ah||g.t<2){this.ah=id;return}if(id.length===this.ah.length&&id.every(i=>this.ah.includes(i))){this.pn=0;return}if(++this.pn<2)return;this.pn=0;const won=this.ah.filter(i=>!id.includes(i)),lost=id.filter(i=>!this.ah.includes(i)),nm=i=>P.find(p=>p.id===i)?.name;const up=id.length<this.ah.length,k=me+1;this.ah=id;
+  if(up){this.moment(k+SUF(k),won.length>1?`${won.length} cars passed`:`Passed ${nm(won[0])||'a rival'}`,k===1?'win':'win pass',1500,2);this.ui.touch.vib(k===1?[20,40,40]:22)}else if(lost.length)this.moment(k+SUF(k),`${lost.length>1?lost.length+' cars':nm(lost[0])} passed you`,'dn',1200,1)}
+ // names above the other drivers, only the near ones
+ names(){const g=this.ui.g,dash=document.body.classList.contains('dash'),T=g.tag,V=this.v3,PL=this.pl||(this.pl=[]),W=this.W,H=this.Hh,done=g.state==='done';PL.length=0;for(const[id,r]of g.remote){let e=this.tags.get(id);if(!e){e=document.createElement('div');e.className='hd-q';e.innerHTML='<p><b></b><span></span></p>';e.b=e.firstChild.firstChild;e.s=e.firstChild.lastChild;this.n.prepend(e);this.tags.set(id,e)}
+   V.copy(r.v.g.position);V.y+=1.7;const d=V.distanceTo(g.gfx.cam.position);V.project(g.gfx.cam);let on=!done&&r.seen&&V.z<1&&Math.abs(V.x)<1.05&&(T?(T.it===id||T.it===g.meId?d<600:d<90)&&d>5:d<(r.ai&&!dash?60:140)&&d>7);const x=(V.x*.5+.5)*W,y=(.5-V.y*.5)*H;
+   if(on)for(const p of PL)if(Math.abs(p[1]-x)<130&&Math.abs(p[2]-y)<28){if(p[0]<=d){on=false;break}st(p[3],'opacity','0')}
+   st(e,'opacity',on?'1':'0');if(!on)continue;PL.push([d,x,y,e]);if(T){const it=T.it===id;cl(e,'it',it);tx(e.b,it?'It':'');tx(e.s,r.name+((it||T.it===g.meId)&&d>25?`  ${Math.round(d/5)*5} m`:''))}else{const k=this.rank?this.rank.findIndex(p=>p.id===id)+1:0;tx(e.b,k?dash?k+SUF(k):String(k):'');tx(e.s,dash&&r.ai?'':r.name)}
+   st(e,'transform',`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`)}
+  for(const[id,e]of this.tags)if(!g.remote.has(id)){e.remove();this.tags.delete(id)}}
+}

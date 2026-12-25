@@ -1,3 +1,3 @@
-// Writes the circuit lines and valley floors that tools/ring_blender.py turns into models.
-import {writeFileSync} from 'node:fs';import {Ring,CIRCUITS} from '../src/world/ring.js';const f=(a,k=1e4)=>Array.from(a,v=>Math.round(v*k)/k);
-for(const d of CIRCUITS){const r=new Ring(d);writeFileSync(`tools/raw/ring/${d.id}.json`,JSON.stringify({id:d.id,neon:d.neon?1:0,n:r.n,C:f(r.C),T:f(r.T),N:f(r.N),L:f(r.L),F:[...r.F],K:f(r.K,1e6),kn:f(r.kn,1e6),pads:r.pads,feat:r.feat,s0:r.s0,len:r.len,gx:r.gx,gz:r.gz,gs:r.gs,x0:r.x0,z0:r.z0,H:f(r.H,100)}))}
+// Writes the circuit lines and valley floors that tools/ring_blender.py turns into models. node tools/ring-data.mjs [ids,comma]
+import {writeFileSync} from 'node:fs';import {Ring,CIRCUITS} from '../src/world/ring.js';const f=(a,k=1e4)=>Array.from(a,v=>Math.round(v*k)/k),ids=process.argv[2]?.split(',');
+for(const d of CIRCUITS){if(ids&&!ids.includes(d.id))continue;const r=new Ring(d);writeFileSync(`tools/raw/ring/${d.id}.json`,JSON.stringify({id:d.id,neon:d.neon?1:0,theme:d.theme||'',cols:d.cols||'',masts:d.masts?1:0,decks:r.decks,n:r.n,C:f(r.C),T:f(r.T),N:f(r.N),L:f(r.L),F:[...r.F],K:f(r.K,1e6),kn:f(r.kn,1e6),pads:r.pads,feat:r.feat,s0:r.s0,len:r.len,gx:r.gx,gz:r.gz,gs:r.gs,x0:r.x0,z0:r.z0,H:f(r.H,100)}))}

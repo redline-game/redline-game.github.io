@@ -67,7 +67,7 @@ const D5=[...S0,
  P(24,-76,2.4,3.4),P(16,0,2.0,2.3),P(24,58,2.4,3.0,'o','t'),W(14,0,1.0,1.7,{L:'o',R:'o',hi:4}),W(14,0,1.8,3.0,{hi:4}),K(9,.60,4.0),J(13,3.4,'Skyfall'),V(34,0,15.4,5.4,{land:1,R:'w'}),
  V(24,-44,1.6,5.0),V(12,0,1.0,4.2),K(7,.40,3.6),J(9.5,3.2,'Last call'),V(26,0,9.2,5.2,{land:1}),V(34,0,.6,8.6,{R:'w'})];
 export const SPOTS={
- d1:{name:'Harbour Steps',text:'Stairs, alleys and three jumps down to the water.',def:D1,h0:2.4,top:74,time:[54,47,42],wx:'golden'},
+ d1:{name:'Harbor Steps',text:'Stairs, alleys and three jumps down to the water.',def:D1,h0:2.4,top:74,time:[54,47,42],wx:'golden'},
  d2:{name:'Rooftop Run',text:'Narrow wooden decks over the roofs. Some have no rail.',def:D2,h0:.7,top:92,time:[56, 48, 43],wx:'day'},
  d3:{name:'Ramp Street',text:'Five tall ramps with long landings. Made for flips.',def:D3,h0:3.4,top:118,time:[62, 55, 49],wx:'golden'},
  d4:{name:'Cliff Path',text:'A dirt track barely wider than the bike, with a wall on one side and a drop on the other.',def:D4,h0:1.4,top:88,time:[58, 49, 43.5],wx:'overcast'},

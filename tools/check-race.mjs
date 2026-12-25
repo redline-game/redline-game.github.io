@@ -1,5 +1,8 @@
-// Drives the real mountain road without graphics: lap, drift run, ghost round-trip.
+// Without graphics. node tools/check-race.mjs : the mountain roads (lap, drift run, ghost round-trip)
+// node tools/check-race.mjs rivals <circuit> [rivals 4] [pace .88] [driver skill .6,.9,1.2] [repeat 1] : a race against computer rivals. Nobody may move before Go,
+// drive through a ramp, a barrier or each other, or jump; and somebody should be near the player most of the time.
 import {Car,CARS} from '../src/sim/car.js';import {Pass} from '../src/world/pass.js';import {ROUTES,Driver,gridSlot,progress,lenOf,dirOf} from '../src/game/routes.js';import {DriftScore} from '../src/game/drift.js';import {Recorder,Ghost,validGhost} from '../src/game/ghost.js';
+if(process.argv[2]==='rivals'){await (await import('./race-sim.mjs')).default(process.argv.slice(3));process.exit(process.exitCode||0)}
 const P=new Pass();P.prep();const only=process.argv[2];
 for(const r of ROUTES){if(only&&r.id!==only)continue;for(const id in CARS)for(const dr of[0,1]){const c=new Car(CARS[id]);c.as.drift=true;const g=gridSlot(P.track,r,0);c.place(g.x,g.y,g.z,g.h,g.pitch);const D=new Driver(P.track,r,c),S=new DriftScore(),R=new Recorder();let t=0,i=0,h=-1,pr=0,hits=0,mx=0,spin=0,stuck=0;
  while(t<420){const n=D.input(c,dr);c.hit=0;c.step(1/240,n,P);S.step(1/240,c,true);if(c.hit>3.2)hits++;mx=Math.max(mx,Math.abs(c.beta)*57);if(Math.abs(c.beta)>1.6)spin++;R.sample(t,c,n.brake);t+=1/240;if(++i%24===0){const o=P.track.project(c.p[0],c.p[2],h);h=o.i;pr=progress(r,o.s);stuck=c.speed<1&&t>5?stuck+1:0;if(pr>=lenOf(r)||stuck>40)break}}S.bank();

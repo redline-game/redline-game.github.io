@@ -1,58 +1,83 @@
-import {STEP} from '../world/track.js';import {clamp} from '../core/util.js';import {CIRCUITS} from '../world/ring.js';
+import {STEP} from '../world/track.js';import {clamp} from '../core/util.js';import {CIRCUITS} from '../world/ring.js';import {S,save} from './store.js';
 // s0/s1 are metres along the pass; a route with s1<s0 is driven downhill.
 export const ROUTES=[
- {id:'cedar',name:'Cedar Climb',s0:60,s1:1560,weather:'golden',text:'Two hairpins and a fast run through the trees.',drift:[2500,7000,14000],time:[58,50,46]},
- {id:'hairpin',name:'Hairpin Run',s0:3000,s1:1000,weather:'day',text:'Downhill. Brake early, the corners tighten.',drift:[5000,13000,26000],time:[76,66,60]},
- {id:'mountain',name:'Mountain Drift',s0:60,s1:5860,weather:'golden',text:'The whole pass, bottom to top.',drift:[10000,26000,50000],time:[220,191,174]},
- {id:'night',name:'Night Descent',s0:5900,s1:3400,weather:'night',text:'Headlights, wet leaves and no second chances.',drift:[7000,18000,36000],time:[94,81,74]}
+ {id:'cedar',name:'Cedar Climb',s0:60,s1:1560,weather:'golden',text:'Two hairpins and a fast run through the trees.'},
+ {id:'hairpin',name:'Hairpin Run',s0:3000,s1:1000,weather:'day',text:'Downhill. Brake early, the corners tighten.'},
+ {id:'mountain',name:'Mountain Drift',s0:60,s1:5860,weather:'golden',text:'The whole pass, bottom to top.'},
+ {id:'night',name:'Night Descent',s0:5900,s1:3400,weather:'night',text:'Headlights, wet leaves and no second chances.'}
 ];
 // stunt circuits: closed laps, len is one lap in metres
-const RL={neon:[3050,'neon',[209,181,165]],tide:[3752,'neon',[247,214,195]],crown:[4678,'day',[299,259,236]],pier:[2284,'night',[274,237,217]],foundry:[2862,'overcast',[200,173,158]],skyline:[4274,'dusk',[291,252,230]],lagoon:[3524,'golden',[219,190,174]],twins:[2540,'day',[281,243,222]],docks:[2282,'golden',[183,159,145]],works:[2096,'dusk',[275,238,218]]};
-export const RINGS=CIRCUITS.map(c=>({id:c.id,name:c.name,ring:true,laps:c.laps,lap:RL[c.id][0],weather:RL[c.id][1],text:c.text,drift:[4000,11000,24000],time:RL[c.id][2]}));
+const RL={neon:[3540,'neon',162],tide:[3868,'neon',193],crown:[4544,'day',232],pier:[3030,'night',213],foundry:[3166,'overcast',155],skyline:[4632,'dusk',226],lagoon:[3690,'golden',171],twins:[3260,'day',218],docks:[3080,'golden',143],works:[2592,'dusk',214],canyon:[4316,'desert',185],frost:[4172,'snow',182],caldera:[3936,'ember',181],cloud:[4980,'cloud',199]};
+// ---- Medal goals. They all come from the recorded computer laps (public/ghosts/index.json, filled into PACE when the game loads), so they stay right when a road
+// changes and the laps are recorded again. tools/check-goals.mjs drives a clumsy, a medium and a good driver to check them.
+//  time:  recorded Kestrel time x 1.60 (bronze), x 1.27 (silver), x 1.07 (gold). Mountain roads have no stunts that carry you along: x 1.76, 1.35, 1.13
+//  clock: metres = average speed of the recorded laps x 25 s, 55 s, 140 s
+//  drift: roads: recorded drift score x .10, .42, .80. Circuits: slideScore() below, the score of made-up drivers who slide through the bends that are tight enough for them.
+//         It follows the simulated drivers of the check tool closely; the goals ask for about three quarters of what those reach, bronze for a fifth of silver.
+export const PACE={};
+const REC={cedar:45.3,hairpin:60.4,mountain:172.9,night:73.7},DRE={cedar:3340,hairpin:6890,mountain:16200,night:7040};
+const TF=[1.6,1.27,1.07],TR=[1.76,1.35,1.13],CF=[25,55,140],DF=[.1,.42,.8],nice=v=>{const q=v<2000?100:v<10000?250:1000;return Math.max(q,Math.round(v/q)*q)};
+// seconds the computer needs for the whole event
+export const recorded=r=>PACE[r.id+'|time']?.kestrel?.time||(r.ring?RL[r.id][2]:REC[r.id]);
+// a: angle in degrees. part: how much of a bend is a slide, falling from full at radius r0 to nothing at r1 (wide bends are too quick to slide). The chain grows as in drift.js
+function slideScore(c,laps,{a,part,r0,r1}){const P=c.c,n=P.length,B=P.map((b,i)=>{const p=P[(i+n-1)%n],q=P[(i+1)%n],h=Math.atan2(b[0]-p[0],b[1]-p[1]),g=Math.atan2(q[0]-b[0],q[1]-b[1]),t=Math.abs(Math.atan2(Math.sin(g-h),Math.cos(g-h)));return{r:b[2],m:t*b[2],k:b[2]*Math.tan(Math.min(1.4,t/2)),d:Math.hypot(b[0]-p[0],b[1]-p[1])}});let sum=0,run=0,gap=9;
+ for(let l=0;l<laps;l++)for(let j=0;j<n;j++){const b=B[j],v=Math.min(34,Math.sqrt(11*b.r)),w=part*clamp((r1-b.r)/(r1-r0),0,1);gap+=Math.max(0,b.d-b.k-B[(j+n-1)%n].k)/38;if(w<=.02){gap+=b.m/v;continue}if(gap>2)run=0;let t=b.m*w/v;gap=b.m*(1-w)/v;for(;t>0;t-=.05){sum+=v*3.6*a*.12*Math.min(5,1+Math.floor(run/2))*Math.min(.05,t);run+=.05}}return sum}
+const MID={a:14,part:.8,r0:30,r1:65},GOOD={a:21,part:1.2,r0:20,r1:80};
+const times=r=>(r.ring?TF:TR).map(f=>{const t=recorded(r)*f;return Math.round(t)}),drifts=r=>r.ring?(c=>{const m=slideScore(c,r.laps,MID);return[nice(m*.2),nice(m),nice(Math.max(m*1.8,slideScore(c,r.laps,GOOD)))]})(CIRCUITS.find(c=>c.id===r.id)):DF.map(f=>nice((PACE[r.id+'|drift']?.kestrel?.score||DRE[r.id])*f));
+const goalsOf=r=>Object.defineProperties(r,{time:{get(){return times(r)}},drift:{get(){return drifts(r)}}});
+ROUTES.forEach(goalsOf);
+export const RINGS=CIRCUITS.map(c=>goalsOf({id:c.id,name:c.name,ring:true,laps:c.laps,lap:RL[c.id][0],weather:RL[c.id][1],text:c.text}));
 export const ALL=[...RINGS,...ROUTES];
 export const routeOf=id=>ALL.find(r=>r.id===id)||ROUTES[0];
-// The career. id never changes, because saved race results use it. Every level states one clear goal; k is the pace of the quickest rival (1 = the computer's best lap).
+// The career. Every level states one clear goal; k is the pace of the quickest rival (1 = the computer's best lap).
 // Later levels in a chapter raise the pace or add rivals, and each chapter opens with an easier one in a new skill.
-export const CHAPTERS=['First laps','Finding grip','Ramps and air','Street circuits','Big stunts','The pass at night','New ground','Beat the clock','Drift school','Neon nights'];
+export const CHAPTERS=['First laps','Finding grip','Air time','Street circuits','Big stunts','The pass at night','New ground','Beat the clock','Drift school','Neon nights','Far places'];
+// laps: fewer laps than usual. lvRoute(level) is the road with the right number of laps
 export const LEVELS=[
- {id:0,ch:0,r:'cedar',m:'time',name:'First Drive',tip:'Brake before the hairpins, then use full throttle once the car points at the exit.'},
- {id:34,ch:0,r:'works',m:'time',name:'Ramp School',tip:'The side ramps sit on the outside of the corners. Run wide on the way out and you are already lined up.'},
- {id:2,ch:0,r:'twins',m:'race',n:3,k:.80,name:'Loop the Loop',tip:'Stay on the boost pads before each loop and hold the throttle all the way round.'},
- {id:3,ch:1,r:'cedar',m:'drift',name:'Side On',tip:'Turn, then hold Space to slide. Steer to change the line, let go of Space to straighten up.'},
- {id:4,ch:1,r:'docks',m:'drift',goal:[5500,13000,23000],name:'Harbor Slide',tip:'Link one corner to the next. The multiplier only grows while the chain is alive.'},
- {id:5,ch:1,r:'works',m:'race',n:3,k:.84,name:'Shift Change',tip:'Short straights: brake late, turn once, and use nitro only when the car is straight.'},
- {id:35,ch:2,r:'docks',m:'race',n:5,k:.86,name:'Harbor Hop',tip:'In the air, tap Space for a spin, with A or D for a roll, with S for a backflip. Each one refills nitro.'},
- {id:36,ch:2,r:'skyline',m:'time',name:'Air Traffic',tip:'Weave through the strips in the corkscrews. Hit them all and the way out throws you forward.'},
- {id:8,ch:2,r:'lagoon',m:'race',n:3,k:.87,name:'Three Jumps',tip:'Hit each pad straight. Land with the wheels pointing down the road.'},
- {id:9,ch:3,r:'docks',m:'race',n:4,k:.90,name:'Dockside',tip:'The wide exits reward an early throttle.'},
- {id:10,ch:3,r:'works',m:'drift',goal:[7500,18000,32000],name:'Pipe Dream',tip:'Seventeen corners. Swing from left to right and never let the chain drop.'},
- {id:11,ch:3,r:'hairpin',m:'time',name:'Hairpin Run',tip:'Downhill the brakes need longer. Lift early.'},
- {id:12,ch:4,r:'skyline',m:'race',n:4,k:.90,name:'Skyline',tip:'The esses decide this one. Give up the first corner to be straight for the last.'},
- {id:37,ch:4,r:'pier',m:'race',n:5,k:.90,name:'Pier Pressure',tip:'Rivals stay on the road. Take the ramps, spin, and pass them with the nitro you earned.'},
- {id:14,ch:4,r:'twins',m:'race',n:4,k:.92,name:'Twin Loops Final',tip:'Save nitro for the straight after the second loop.'},
- {id:15,ch:5,r:'night',m:'time',name:'Night Descent',tip:'Wet leaves outside the racing line. Stay in the dry tracks.'},
- {id:16,ch:5,r:'mountain',m:'drift',name:'Mountain Drift',tip:'Six kilometres. Bank a chain before a corner you are unsure of.'},
- {id:17,ch:5,r:'skyline',m:'race',n:5,k:.945,name:'Frontier Final',tip:'Every rival is on the limit here. A clean run beats a wild one.'},
- {id:18,ch:6,r:'foundry',m:'race',n:4,k:.88,name:'Foundry Drop',tip:'Brake before the tunnel ends. The road drops and turns right after it.'},
- {id:19,ch:6,r:'pier',m:'drift',goal:[7000,17000,30000],name:'Pier After Dark',tip:'Swing through the swerves without lifting. Barrels cost nothing and give back nitro.'},
- {id:20,ch:6,r:'crown',m:'race',n:5,k:.92,name:'Triple Crown',tip:'Hit every pad before the three loops, and stay straight over the big jump.'},
- {id:21,ch:7,r:'docks',m:'clock',name:'Ticking Docks',tip:'Every gate adds time, but never quite enough. Drift, jump and hit barrels to earn the rest.'},
- {id:22,ch:7,r:'foundry',m:'clock',name:'Overtime',tip:'Bank a drift before the next corner. A lost chain earns nothing.'},
- {id:38,ch:7,r:'tide',m:'clock',name:'High Tide',tip:'Tricks and loops pay in seconds. Take every ramp you can.'},
- {id:24,ch:7,r:'crown',m:'clock',name:'Three Loops to Go',tip:'Long flights pay well here. Use nitro on the climbs.'},
- {id:25,ch:8,r:'twins',m:'drift',name:'Tight and Twisty',tip:'Small, slow slides count too. Keep the chain alive for the multiplier.'},
- {id:26,ch:8,r:'lagoon',m:'drift',name:'Lagoon Slalom',tip:'Keep Space held and swing the wheel the other way: the slide swaps sides.'},
- {id:27,ch:8,r:'skyline',m:'drift',name:'Sideways Skyline',tip:'The esses are one long drift if you never lift.'},
- {id:28,ch:8,r:'crown',m:'drift',goal:[5000,14000,30000],name:'Crown Drifter',tip:'Save the biggest angle for the widest corners.'},
- {id:29,ch:9,r:'neon',m:'race',n:3,k:.86,name:'City Lights',tip:'Straighten up before the loop. The pad gives you all the speed you need.'},
- {id:30,ch:9,r:'tide',m:'time',name:'Midnight Tide',tip:'The spiral drops ten metres. Stay on the inside and let the bank carry you.'},
- {id:31,ch:9,r:'neon',m:'drift',name:'Neon Slide',tip:'The three swerves near the end of the lap link into one long drift.'},
- {id:32,ch:9,r:'tide',m:'race',n:5,k:.92,name:'Black Water',tip:'Keep the car straight over the jump. The corkscrew starts soon after you land.'},
- {id:33,ch:9,r:'neon',m:'clock',name:'Lights Out',tip:'Drift the esses for extra seconds before the long jump.'}];
-// Beat the clock: metres to reach for each medal, from how fast the course is
-const clockGoals=r=>{const v=r.lap*r.laps/r.time[2];return[50,105,190].map(t=>Math.round(v*t/100)*100)};
+ {ch:0,r:'neon',m:'race',laps:1,n:3,k:.74,name:'First Night',tip:'Hold the gas and stay in the race. The road carries you through the loop by itself.'},
+ {ch:0,r:'cedar',m:'time',name:'First Drive',tip:'Brake before the hairpins, then use full throttle once the car points at the exit.'},
+ {ch:0,r:'twins',m:'race',n:3,k:.80,name:'Loop the Loop',tip:'Stay on the boost pads before each loop and hold the throttle all the way round.'},
+ {ch:1,r:'cedar',m:'drift',name:'Side On',tip:'Turn, then hold Space to slide. Steer to change the line, let go of Space to straighten up.'},
+ {ch:1,r:'docks',m:'drift',name:'Harbor Slide',tip:'Link one corner to the next. The multiplier only grows while the chain is alive.'},
+ {ch:1,r:'works',m:'race',n:3,k:.84,name:'Shift Change',tip:'Short straights: brake late, turn once, and use nitro only when the car is straight.'},
+ {ch:2,r:'lagoon',m:'race',n:3,k:.87,name:'Island Hop',tip:'Hit each pad straight. Land with the wheels pointing down the road.'},
+ {ch:3,r:'docks',m:'race',n:4,k:.90,name:'Dockside',tip:'The wide exits reward an early throttle.'},
+ {ch:3,r:'works',m:'drift',name:'Pipe Dream',tip:'Short corners all the way. Swing from left to right and never let the chain drop.'},
+ {ch:3,r:'hairpin',m:'time',name:'Hairpin Run',tip:'Downhill the brakes need longer. Lift early.'},
+ {ch:4,r:'skyline',m:'race',n:4,k:.90,name:'Skyline',tip:'Stay high on the spiral. Leave it straight and the ridge is yours.'},
+ {ch:4,r:'twins',m:'race',n:4,k:.92,name:'Twin Loops Final',tip:'Save nitro for the straight after the second loop.'},
+ {ch:5,r:'night',m:'time',name:'Night Descent',tip:'Wet leaves outside the racing line. Stay in the dry tracks.'},
+ {ch:5,r:'mountain',m:'drift',name:'Mountain Drift',tip:'Six kilometres. Bank a chain before a corner you are unsure of.'},
+ {ch:5,r:'skyline',m:'race',n:5,k:.945,name:'Frontier Final',tip:'Every rival is on the limit here. A clean run beats a wild one.'},
+ {ch:6,r:'foundry',m:'race',n:4,k:.88,name:'Foundry Drop',tip:'The road falls away at the top. Keep it straight, the tunnel starts at the bottom.'},
+ {ch:6,r:'pier',m:'drift',name:'Pier After Dark',tip:'Swing over the waves without lifting. Barrels cost nothing and give back nitro.'},
+ {ch:6,r:'crown',m:'race',n:5,k:.92,name:'Triple Crown',tip:'Hit every pad before the three loops, and stay straight over the big jump.'},
+ {ch:7,r:'docks',m:'clock',name:'Ticking Docks',tip:'Every gate adds time, but never quite enough. Drift, jump and hit barrels to earn the rest.'},
+ {ch:7,r:'foundry',m:'clock',name:'Overtime',tip:'Bank a drift before the next corner. A lost chain earns nothing.'},
+ {ch:7,r:'crown',m:'clock',name:'Three Loops to Go',tip:'Long flights pay well here. Use nitro on the climbs.'},
+ {ch:8,r:'twins',m:'drift',name:'Tight and Twisty',tip:'Small, slow slides count too. Keep the chain alive for the multiplier.'},
+ {ch:8,r:'lagoon',m:'drift',name:'Lagoon Slalom',tip:'Keep Space held and swing the wheel the other way: the slide swaps sides.'},
+ {ch:8,r:'skyline',m:'drift',name:'Sideways Skyline',tip:'The spiral is one long drift if you never lift.'},
+ {ch:8,r:'crown',m:'drift',name:'Crown Drifter',tip:'Save the biggest angle for the widest corners.'},
+ {ch:9,r:'neon',m:'race',n:3,k:.86,name:'City Lights',tip:'Straighten up before the loop. The pad gives you all the speed you need.'},
+ {ch:9,r:'tide',m:'time',name:'Midnight Tide',tip:'The spiral goes round twice on the way down. Stay on the inside and let the bank carry you.'},
+ {ch:9,r:'neon',m:'drift',name:'Neon Slide',tip:'The swerves near the end of the lap link into one long drift.'},
+ {ch:9,r:'tide',m:'race',n:5,k:.92,name:'Black Water',tip:'Keep the car straight over the jump. The corkscrew starts soon after you land.'},
+ {ch:9,r:'neon',m:'clock',name:'Lights Out',tip:'Jump far, then drift the swerves for extra seconds.'},
+ {ch:10,r:'canyon',m:'race',n:3,k:.84,name:'Red Rock Run',tip:'Hold the throttle on the canyon wall. Speed is what keeps you up there.'},
+ {ch:10,r:'frost',m:'time',name:'Cold Start',tip:'The pale patches are ice. Turn before them, never on them.'},
+ {ch:10,r:'caldera',m:'race',n:4,k:.88,name:'Rim of Fire',tip:'The road tips toward the crater. Let it carry you round.'},
+ {ch:10,r:'cloud',m:'race',n:4,k:.88,name:'Head in the Clouds',tip:'Take both boost pads before the long jump and keep the car straight.'},
+ {ch:10,r:'canyon',m:'drift',name:'Dust Devil',tip:'The wide bowls hold one slide from entry to exit.'},
+ {ch:10,r:'frost',m:'race',n:5,k:.92,name:'Avalanche',tip:'Rivals slow down for the ice too. Pass them on the climb after it.'},
+ {ch:10,r:'cloud',m:'clock',name:'Falling Sky',tip:'Bottles in the upside-down stretch pay for the next jump.'},
+ {ch:10,r:'caldera',m:'race',n:5,k:.945,name:'Last One Out',tip:'Everything you have learned, on one lap. No mistakes.'}];
+export const lvRoute=l=>{const r=routeOf(l.r);return l.laps?{...r,laps:l.laps}:r};
+// The race for new players became the first event, so every later event moved up by one. Results of older saved games move along once.
+if(S.ord!==1){for(const n of['best','friends','old']){const B=S[n];if(!B)continue;const N={};for(const k in B){const m=/^(\w+\|race\|)(\d+)$/.exec(k);N[m?m[1]+(+m[2]+1):k]=B[k]}S[n]=N}S.ord=1;save()}
+const speedOf=r=>r.lap*r.laps/recorded(r),clockGoals=r=>CF.map(t=>Math.round(speedOf(r)*t/100)*100);
 // eight gates a lap. Each gives a bit less time than a quick driver needs, and slightly less every time.
-export const CLOCK={start:25,gates:8,add:(r,n)=>r.lap/8/(r.lap*r.laps/r.time[2])*Math.max(.45,.95-.012*n)};
+export const CLOCK={start:25,gates:8,add:(r,n)=>r.lap/8/speedOf(r)*1.017*Math.max(.45,.95-.012*n)};
 export const MEDALS=['Bronze','Silver','Gold'];
 export const goals=(id,mode,lv)=>lv?.goal||(mode==='race'?[3,2,1]:mode==='clock'?clockGoals(routeOf(id)):routeOf(id)[mode]);
 export const medal=(id,mode,run,lv)=>{if(!run)return 0;const t=goals(id,mode,lv);return t.filter(v=>mode==='drift'?run.score>=v:mode==='clock'?run.far>=v:mode==='race'?run.pos<=v:run.time<=v).length};
