@@ -27,7 +27,9 @@ export const POWERS={
  kestrel:{k:'ram',n:'Ram',d:'A burst forward that hits almost twice as hard'},rf180:{k:'whirl',n:'Tail whip',d:'One fast turn on the spot that throws everyone close'},
  norden:{k:'slam',n:'Slam',d:'Jump, and land with a shock wave'},ironvale:{k:'shield',n:'Iron body',d:'For a few seconds nobody can push you'},
  strada:{k:'magnet',n:'Magnet',d:'Pulls rivals in, then throws them away'},arden:{k:'shock',n:'Shock',d:'Cuts the engines of everyone near'},
- vortex:{k:'over',n:'Overdrive',d:'Three seconds of far more speed'},solenne:{k:'blast',n:'Blast',d:'A wave that pushes everyone away'}};
+ vortex:{k:'over',n:'Overdrive',d:'Three seconds of far more speed'},solenne:{k:'blast',n:'Blast',d:'A wave that pushes everyone away'},
+ // these three share a power with an older car
+ marlow:{k:'whirl',n:'Tail whip',d:'One fast turn on the spot that throws everyone close'},corvane:{k:'ram',n:'Ram',d:'A burst forward that hits almost twice as hard'},halden:{k:'over',n:'Overdrive',d:'Three seconds of far more speed'}};
 const loc=(b,x,z)=>{const s=Math.sin(b.a||0),k=Math.cos(b.a||0),X=x-b.x,Z=z-b.z;return[X*k-Z*s,X*s+Z*k]};
 export const LEVEL={easy:{see:.42,aim:.5,hit:.62,pw:.35},normal:{see:.22,aim:.24,hit:.85,pw:.7},hard:{see:.12,aim:.1,hit:1,pw:1}};
 export class Brawl{

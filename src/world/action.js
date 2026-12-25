@@ -19,7 +19,7 @@ export class Action{
      E.quad(at(sa,L,ha-.10),at(sa,L,ha+.03),at(sb,L,hb+.03),at(sb,L,hb-.10));E.quad(at(sa,R,ha+.03),at(sa,R,ha-.10),at(sb,R,hb-.10),at(sb,R,hb+.03));
      S.quad(at(sa,L-.05,-.05),at(sa,L-.05,ha-.06),at(sb,L-.05,hb-.06),at(sb,L-.05,-.05),[sa,0],[sa,ha],[sb,hb],[sb,0]);S.quad(at(sa,R+.05,ha-.06),at(sa,R+.05,-.05),at(sb,R+.05,-.05),at(sb,R+.05,hb-.06),[sa,ha],[sa,0],[sb,0],[sb,hb])}
     const e=r.s0+r.len,h=H(1),L=r.t+r.hw,R=r.t-r.hw;S.quad(at(e,L-.05,-.05),at(e,L-.05,h),at(e,R+.05,h),at(e,R+.05,-.05),[0,0],[0,h],[4,h],[4,0]);E.quad(at(e+.01,L,h-.16),at(e+.01,L,h+.05),at(e+.01,R,h+.05),at(e+.01,R,h-.16));
-    for(let s=r.s0+2.5;s<e-1.6;s+=3)chev(s,r.t,1.25,x=>H((x-r.s0)/r.len)+.07)}
+    for(let s=r.s0+2.5;s<e-1.6;s+=3)chev(s,r.t,1.25,x=>H((x-r.s0)/r.len)+.03)}
   const plate=pbr('concrete',{color:neon?0x2b2c44:0x4a4d63,roughness:.55,metalness:.35}),edge=shiny({color:0xd9d3e6,roughness:.5}),side=shiny({color:neon?0x191a2b:0x2c2f45,roughness:.6,metalness:.4,side:THREE.DoubleSide});
   if(neon){edge.emissive.set(0x58c4ff);edge.emissiveIntensity=LITE?.8:1.3}
   const add=(g,m,cast)=>{if(!g.p.length)return;const o=new THREE.Mesh(g.done(),m);o.castShadow=cast&&!LITE;o.receiveShadow=true;o.frustumCulled=false;this.g.add(o)};add(D,plate,true);add(E,edge,false);add(S,side,true);add(P,pad,false);

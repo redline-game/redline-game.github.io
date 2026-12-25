@@ -1,9 +1,10 @@
 // Room relay for racing friends. Holds no accounts and stores nothing on disk.
-import {WebSocketServer} from 'ws';import {TagRound,TAG_ROUTES,TAG_MINS} from '../src/game/tagrules.js';
-const MAX=8,rooms=new Map();const ROUTES=['skyline','lagoon','twins','docks','works','crown','pier','foundry','neon','tide','canyon','frost','caldera','cloud','cedar','hairpin','mountain','night'],CARS=['kestrel','solenne','vortex','strada','ironvale','rf180','norden','arden'],WX=['golden','day','overcast','rain','dusk','night','neon','desert','snow','ember','cloud'];
+import {WebSocketServer} from 'ws';import {TagRound,TAG_ROUTES,TAG_MINS} from '../src/game/tagrules.js';import {safeName,uniqueName} from '../src/core/names.js';
+const MAX=8,rooms=new Map();const ROUTES=['skyline','lagoon','twins','docks','works','crown','pier','foundry','neon','tide','canyon','frost','caldera','cloud','cedar','hairpin','mountain','night'],CARS=['kestrel','solenne','vortex','strada','ironvale','rf180','norden','arden','marlow','corvane','halden'],WX=['golden','day','overcast','rain','dusk','night','neon','desert','snow','ember','cloud'];
 const code=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ';let c;do c=Array.from({length:4},()=>a[Math.random()*a.length|0]).join('');while(rooms.has(c));return c};
 const num=(v,a,b)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):0;
-const clean=s=>String(s??'').replace(/[^\p{L}\p{N} _.\-]/gu,'').trim().slice(0,16)||'Driver';
+// a name that breaks the rules becomes "Driver 12", a name somebody in the room already has gets a number
+const clean=(s,r,id)=>uniqueName(safeName(s,'Driver '+id),r.players.map(p=>p.name));
 export function attach(server){
  const wss=new WebSocketServer({noServer:true,maxPayload:4096});
  server.on('upgrade',(q,sock,head)=>{if(new URL(q.url,'http://x').pathname!=='/room')return;wss.handleUpgrade(q,sock,head,w=>wss.emit('connection',w))});
@@ -17,7 +18,7 @@ export function attach(server){
   ws.on('message',d=>{const now=Date.now();tok=Math.min(80,tok+(now-last)*.06);last=now;if(--tok<0)return;let m;try{m=JSON.parse(d)}catch{return}if(!m||typeof m!=='object')return;
    if(m.t==='ping')return send(ws,{t:'pong',c:num(m.c,0,1e15),s:now});
    if(m.t==='join'){if(room)return;let r;if(m.code){r=rooms.get(String(m.code).toUpperCase());if(!r)return send(ws,{t:'err',m:'No room with that code.'});if(r.players.length>=MAX)return send(ws,{t:'err',m:'That room is full.'})}else{if(rooms.size>200)return send(ws,{t:'err',m:'Too many rooms are open.'});r={code:code(),players:[],state:'lobby',cfg:{route:'skyline',mode:'time',weather:'dusk',contact:true,mins:3},next:1};rooms.set(r.code,r)}
-    room=r;me={id:r.next++,ws,name:clean(m.name),car:CARS.includes(m.car)?m.car:'kestrel',paint:num(m.paint,0,15)|0,ready:false,racing:false,slot:0};r.players.push(me);send(ws,{t:'you',id:me.id});return roster(r)}
+    room=r;const id=r.next++;me={id,ws,name:clean(m.name,r,id),car:CARS.includes(m.car)?m.car:'kestrel',paint:num(m.paint,0,15)|0,ready:false,racing:false,slot:0};r.players.push(me);send(ws,{t:'you',id:me.id});return roster(r)}
    if(!room)return;const host=room.players[0]===me;
    if(m.t==='me'){if(room.state!=='lobby')return;if(CARS.includes(m.car))me.car=m.car;me.paint=num(m.paint,0,15)|0;me.ready=!!m.ready;roster(room)}
    else if(m.t==='cfg'&&host&&room.state==='lobby'){const c=room.cfg;if(ROUTES.includes(m.route))c.route=m.route;if(['time','drift','tag'].includes(m.mode))c.mode=m.mode;if(c.mode==='tag'&&!TAG_ROUTES.includes(c.route))c.route='works';if(TAG_MINS.includes(m.mins))c.mins=m.mins;if(WX.includes(m.weather))c.weather=m.weather;c.contact=!!m.contact;roster(room)}

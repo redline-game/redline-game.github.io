@@ -1,7 +1,8 @@
 // Experience, credits, challenges and records. Everything is kept in this browser only.
 import {S,save,bestKey} from './store.js';import {LEVELS,CHAPTERS,medal,routeOf} from './routes.js';import {fmtInt} from '../core/util.js';
 export const lvKey=i=>{const l=LEVELS[i];return bestKey(l.r,l.m)+(l.m==='race'?'|'+i:'')};
-export const lvMedal=i=>{const l=LEVELS[i];return medal(l.r,l.m,S.best[lvKey(i)],l)};
+// results from before a road was rebuilt still count for the career
+export const lvMedal=i=>{const l=LEVELS[i],k=lvKey(i),o=S.old?.[k],m=medal(l.r,l.m,S.best[k],l);return o?Math.max(m,medal(l.r,l.m,o,l)):m};
 const need=l=>300+(l-1)*120;
 export function rank(xp=S.xp){let l=1;while(xp>=need(l)&&l<99){xp-=need(l);l++}return{l,xp,need:need(l)}}
 // challenges are counted from a snapshot of the lifetime totals taken when they were handed out
@@ -32,7 +33,7 @@ export const medals=()=>LEVELS.reduce((a,_,i)=>a+lvMedal(i),0);
 export const chNeed=c=>NEED[c]||0;
 export const evOpen=(i,n=medals())=>n>=chNeed(LEVELS[i].ch)||!!S.best[lvKey(i)]||i>0&&!!S.best[lvKey(i-1)];
 // Cars are bought with credits. The Kestrel is free, and every car can be tried in a quick race before you buy it.
-export const COST={kestrel:0,rf180:1500,norden:2500,ironvale:3500,strada:5000,arden:8500,vortex:12000,solenne:16000};
+export const COST={kestrel:0,rf180:1500,marlow:2000,norden:2500,ironvale:3500,strada:5000,arden:8500,corvane:10000,vortex:12000,solenne:16000,halden:20000};
 // a saved game from before cars had a price keeps every car it ever used
 if(!Array.isArray(S.own)){const o=new Set(['kestrel',S.car]);for(const k in S.up)if(Object.values(S.up[k]||{}).some(Boolean))o.add(k);for(const k in S.paint)if(S.paint[k])o.add(k);for(const l of S.log)o.add(l.c);for(const k in S.best)o.add(S.best[k]?.car);S.own=[...o].filter(k=>k in COST);save()}
 export const owned=id=>S.own.includes(id);

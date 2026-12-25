@@ -26,10 +26,19 @@ export const CARS={
   desc:'Turbocharged and short, with drive to all four wheels. Soft springs that love jumps.'},
  arden:{id:'arden',name:'Arden E-GT',cls:'Electric GT',model:'egt',ev:true,box:[2.34,2.34,.94],drive:'AWD',rear:.62,m:1890,power:640,wb:[1.41,1.44],track:[.8,.8],R:.35,cg:.36,I:[620,2900,3100],
   kS:[70000,70000],cS:[6500,6500],arb:[17000,12000],travel:.12,mu:[1.36,1.38],tq:[[900,520],[5000,520],[8600,505],[10500,430],[13000,345],[15600,285],[16400,100]],red:15800,idle:700,gears:[1.95,1.08],fd:6.7,shift:.05,brake:[6600,4300],hb:5400,lsd:1700,steer:.76,cd:.3,cl:[.8,1.1],ie:.1,
-  desc:'Silent until you press the gas, then all its power at once. Heavy, but planted.'}
+  desc:'Silent until you press the gas, then all its power at once. Heavy, but planted.'},
+ marlow:{id:'marlow',name:'Marlow GT 71',cls:'Classic coupe',model:'tourer',box:[2.3,2.28,.9],drive:'RWD',m:1190,power:300,wb:[1.45,1.17],track:[.735,.735],R:.305,cg:.47,I:[420,1750,1880],
+  kS:[34000,33000],cS:[3300,3250],arb:[13000,6500],travel:.17,mu:[1.1,1.08],tq:[[800,230],[2000,320],[3200,390],[4600,410],[5800,385],[6700,320],[7200,140]],red:6800,idle:850,gears:[3.2,2.0,1.42,1.1,.86],fd:3.9,shift:.12,brake:[3500,2000],hb:3600,lsd:1100,steer:.8,cd:.37,cl:[.25,.4],ie:.18,
+  desc:'A seventies grand tourer. Soft, smooth, and happy to slide.'},
+ corvane:{id:'corvane',name:'Corvane V12',cls:'Supercar',super:true,model:'wedge',box:[2.25,2.35,1.03],drive:'AWD',rear:.74,m:1510,power:860,wb:[1.31,1.39],track:[.86,.85],R:.342,cg:.39,I:[500,2050,2180],
+  kS:[76000,79000],cS:[6700,6800],arb:[13000,8500],travel:.11,mu:[1.55,1.62],tq:[[900,430],[2500,600],[4500,730],[6500,770],[7800,740],[8700,650],[9200,300]],red:8700,idle:950,gears:[2.95,2.05,1.56,1.25,1.02,.84,.69],fd:3.6,shift:.045,brake:[6500,3950],hb:5400,lsd:1900,steer:.77,cd:.365,cl:[1.2,1.65],ie:.17,
+  desc:'Sharp edges and twelve cylinders behind your head. Pulls hard out of every corner.'},
+ halden:{id:'halden',name:'Halden R9',cls:'Formula car',super:true,model:'apex',box:[2.75,2.72,.97],drive:'RWD',m:820,power:760,wb:[1.8,1.8],track:[.833,.803],R:.36,cg:.32,I:[300,1350,1450],
+  kS:[46000,47000],cS:[4000,4050],arb:[8500,6000],travel:.1,mu:[1.66,1.74],tq:[[900,260],[2500,370],[4500,450],[7000,480],[9500,470],[11200,430],[12000,180]],red:11400,idle:1400,gears:[2.9,2.12,1.66,1.35,1.12,.94,.79],fd:4.9,shift:.03,brake:[4300,2700],hb:3400,lsd:1300,steer:.66,cd:.46,cl:[1.9,2.4],ie:.1,
+  desc:'Open wheels, big wings and hardly any weight. It turns at once and forgives nothing.'}
 };
 // how each car answers the wheel. g: the most the tyres can hold sideways (in g), quick: how fast that force builds, lead: how far the nose points into the bend (radians), lean: share of the cornering force that leans the body, slide: how far it hangs out in a drift
-const FEEL={kestrel:[2.9,1.12,.036,.85,1],solenne:[2.95,1.05,.03,.8,.82],vortex:[2.95,1.2,.036,.8,1.05],strada:[2.55,1.05,.04,.8,.92],ironvale:[2.15,.95,.05,.8,.96],norden:[2.45,1.22,.046,.78,1.02],arden:[2.7,1.02,.032,.62,.88],rf180:[2.2,1.1,.048,.72,.92]};
+const FEEL={kestrel:[2.9,1.12,.036,.85,1],solenne:[2.95,1.05,.03,.8,.82],vortex:[2.95,1.2,.036,.8,1.05],strada:[2.55,1.05,.04,.8,.92],ironvale:[2.15,.95,.05,.8,.96],norden:[2.45,1.22,.046,.78,1.02],arden:[2.7,1.02,.032,.62,.88],rf180:[2.2,1.1,.048,.72,.92],marlow:[2.2,1,.048,.85,1],corvane:[2.93,1.14,.036,.8,1],halden:[3.05,1.26,.028,.45,.8]};
 for(const k in CARS){const[g,quick,lead,lean,slide]=FEEL[k];CARS[k].feel={g,quick,lead,lean,slide}}
 const EVEN={g:2.4,quick:1,lead:.04,lean:.5,slide:1};
 // every car: a fifth more engine, longer gearing and less drag, so they pull harder and keep pulling
@@ -40,10 +49,13 @@ const MFP=(()=>{let b=0,bi=0;for(let r=.2;r<4;r+=.01){const v=mf(r);if(v>b){b=v;
 const grip=r=>mf(r*MFP[1])/MFP[0]*(r>1?lerp(1,1.06,clamp((r-1)/4,0,1)):1);
 // slip (as a share of the best slip) that gives a wanted share of the full grip
 const SLIP=(()=>{const T=[];let x=0;for(let i=0;i<=64;i++){while(x<1&&grip(x)<i/64*.995)x+=.0005;T.push(x)}return u=>{const a=Math.min(1,Math.abs(u))*64,i=Math.min(63,a|0);return Math.sign(u)*lerp(T[i],T[i+1],a-i)}})();
+// close to a jump gap the barrier brakes far less, so one touch of the wall does not drop the car into the hole
+const soft=(W,i,sp)=>{if(!W.F||!(i>=0))return 1;const n=W.F.length;let g=W.gapIn;if(!g){g=W.gapIn=new Uint16Array(n).fill(9999);let d=9999;for(let k=2*n-1;k>=0;k--){d=W.F[k%n]===1?0:Math.min(9999,d+1);g[k%n]=d}}const m=g[i|0]*2;return m>260?1:m<200?(sp<46?0:.25):sp<46?(m-200)/60:1};
+const RUB=26; // measured on all 14 circuits: a car that never steers must lose to a rough driver
 export class Car{
  constructor(spec,setup={}){this.s={...spec,...setup};this.p=[0,0,0];this.q=[0,0,0,1];this.v=[0,0,0];this.w=[0,0,0];
   this.wh=[0,1,2,3].map(i=>({f:i<2,l:i%2===0,om:0,x:0,px:0,fz:0,al:0,ka:0,slip:0,rot:0,fx:0,fy:0,g:0,c:[0,0,0],hint:-1,surf:0,on:false}));
-  this.gear=1;this.oe=100;this.steer=0;this.sh=0;this.cl=1;this.u=this.ur=this.uy=this.gm=0;this.nitro=0;this.na=0;this.dr=0;this.ds=1;this.da=0;this.ns=0;this.nt=0;this.ht=0;this.ft=0;this.rl=0;this.co=0;this.wc=0;this.dax=0;this.day=0;this.daz=0;this.stick=false;this.airT=0;this.hit=0;this.rpm=900;this.beta=0;this.auto=true;this.as={abs:true,tc:false,stab:false,steer:true};this.thr=0;this.R=new Float64Array(9);this.surf={y:0,nx:0,ny:1,nz:0,mu:1,rr:0,k:0};this.time=0}
+  this.gear=1;this.oe=100;this.steer=0;this.sh=0;this.cl=1;this.u=this.ur=this.uy=this.gm=0;this.nitro=0;this.nx=0;this.rubT=0;this.na=0;this.dr=0;this.ds=1;this.da=0;this.ns=0;this.nt=0;this.ht=0;this.ft=0;this.rl=0;this.co=0;this.wc=0;this.dax=0;this.day=0;this.daz=0;this.stick=false;this.airT=0;this.hit=0;this.rpm=900;this.beta=0;this.auto=true;this.as={abs:true,tc:false,stab:false,steer:true};this.thr=0;this.R=new Float64Array(9);this.surf={y:0,nx:0,ny:1,nz:0,mu:1,rr:0,k:0};this.time=0}
  place(x,y,z,h,pitch=0){this.p=[x,y+this.s.cg+.02,z];const c=Math.cos(h/2),s=Math.sin(h/2),cp=Math.cos(-pitch/2),sp=Math.sin(-pitch/2);this.q=[c*sp,s*cp,-s*sp,c*cp];this.v=[0,0,0];this.w=[0,0,0];this.gear=1;this.oe=100;this.steer=0;this.sh=0;this.u=this.ur=this.uy=this.gm=this.dr=this.na=this.wc=this.dax=this.day=this.daz=0;this.stick=false;this.airT=0;this.ti=-1;this.launch=0;this.push=0;for(const w of this.wh){w.om=0;w.x=w.px=.06;w.hint=-1}this.rot()}
  rot(){const[x,y,z,w]=this.q,R=this.R;R[0]=1-2*(y*y+z*z);R[1]=2*(x*y-z*w);R[2]=2*(x*z+y*w);R[3]=2*(x*y+z*w);R[4]=1-2*(x*x+z*z);R[5]=2*(y*z-x*w);R[6]=2*(x*z-y*w);R[7]=2*(y*z+x*w);R[8]=1-2*(x*x+y*y)}
  get fwd(){return[this.R[2],this.R[5],this.R[8]]}
@@ -75,7 +87,7 @@ export class Car{
   const hbk=!inp.hb?0:inp.throttle>.3?(this.dr?clamp(1.35-this.ht*2.6,0,1):sp<7?.12:1):1;
   if(sp>3){const c=((v[2]*this.dax-v[0]*this.daz)*ay+(v[1]*this.daz-v[2]*this.day)*ax+(v[0]*this.day-v[1]*this.dax)*az)/(sp*sp);this.wc+=(clamp(c,-2.5,2.5)-this.wc)*Math.min(1,dt*14)}else this.wc=0;
   // nitro: a tank that sliding refills quickly and time refills slowly
-  /* a start boost is nitro for free: it pushes by itself and leaves the tank alone */const lb=this.launch>0;if(lb)this.launch-=dt;const nb=lb||inp.nitro&&this.nitro>0&&inp.throttle>.2&&this.gear>0;this.na=damp(this.na,nb?1:0,nb?9:6,dt);if(nb){this.nk=Math.max(0,(this.nk??1)-dt/.32);this.nr=0}else{this.nr=(this.nr||0)+dt;if(this.nr>1.2)this.nk=1}if(lb);else if(nb)this.nitro=Math.max(0,this.nitro-dt/(3.4*(S.tank||1)));else this.nitro=Math.min(1,this.nitro+dt*(.05+(this.dr&&Math.abs(an)>.2?.26*Math.min(1,sp/25):0)));
+  /* a start boost is nitro for free: it pushes by itself and leaves the tank alone */const lb=this.launch>0;if(lb)this.launch-=dt;/* an empty tank stays shut until the button is let go and a little is back, so holding it down is not endless nitro. Rubbing a barrier shuts it too */if(this.nitro<=0)this.nx=1;else if(!inp.nitro&&this.nitro>.12)this.nx=0;const nb=lb||inp.nitro&&!this.nx&&!(this.rubT>.22)&&this.nitro>0&&inp.throttle>.2&&this.gear>0;this.na=damp(this.na,nb?1:0,nb?9:6,dt);if(nb){this.nk=Math.max(0,(this.nk??1)-dt/.32);this.nr=0}else{this.nr=(this.nr||0)+dt;if(this.nr>1.2)this.nk=1}if(lb);else if(nb)this.nitro=Math.max(0,this.nitro-dt/(3.4*(S.tank||1)));else this.nitro=Math.min(1,this.nitro+dt*(.05+(this.dr&&Math.abs(an)>.2?.26*Math.min(1,sp/25):0)));
   // steering: limited by speed, with castor that turns the wheels towards the direction of travel
   const lim=this.as.steer?Math.min(this.dr?S.steer:.38+.14*clamp((sp-9)/7,0,1),Math.atan((S.wb[0]+S.wb[1])*13/Math.max(sp*sp,9))+.2):lerp(S.steer,.13,clamp((sp-4)/46,0,1)**.62);
   const ab=Math.abs(this.beta),into=inp.steer*this.beta<0;let tgt=inp.steer*lim*(this.as.steer&&into&&vf>3?1-clamp((ab-.42)/.3,0,1)*1.5:1);if(this.as.steer&&vf>3)tgt+=clamp(this.beta*.92-wy_*.10,-.78,.78)*clamp((sp-3)/6,0,1); // self-aligning
@@ -92,7 +104,10 @@ export class Car{
   let eng=1-clamp((9.549*this.oe-S.red)/120,0,1);let Te=this.torque(this.oe*9.549)*th*eng*(1+.4*this.na)-(14+this.oe*.045)*(1-th);if(this.oe*9.549<S.idle)Te+=(S.idle-this.oe*9.549)*.6;
   const eg=(inp.clutch||this.sh>0)?0:clamp((this.oe*9.549-600)/1100,0,1);const cap=Math.max(...S.tq.map(a=>a[1]))*2.3*eg;let Tc=clamp((this.oe-ot)*70/(1+70*dt*(1/S.ie+ratio*ratio/(1.7*dr.length))),-cap,cap);
   // traction: full launch control on the supercars, looser while drifting so the wheels can spin
-  let ks=0;for(const i of dr)ks=Math.max(ks,this.wh[i].ka);if(Tc>0){const lim=this.as.tc&&!this.dr?.11:this.as.drift?(this.dr?.34:.12):9;if(ks>lim)Tc*=clamp(1-(ks-lim)*9,.12,1);if(this.dr&&S.super&&!inp.nitro)Tc*=1-(S.rear?.62:.45)*clamp((sp-22)/14,0,1)*clamp(Math.abs(an)/.35,0,1)}
+  let ks=0;for(const i of dr)ks=Math.max(ks,this.wh[i].ka);
+  /* at walking pace on a steep bank the tyres simply hold the car (see bk below), and wheel spin is judged over a few steps, so the power does not switch on and off and leave it standing */
+  const bi=D3?Math.max(0,this.ti|0)*3:0,bl=D3&&!this.air&&!this.stick&&!this.dr&&world.N[bi+1]>.2?world.L[bi+1]:0,bk=bl?clamp((Math.abs(bl)-.24)/.1,0,1)*clamp((12-sp)/4,0,1):0;this.kf=(this.kf||0)+(ks-(this.kf||0))*Math.min(1,dt*25);if(bk>0)ks=lerp(ks,this.kf,bk);
+  if(Tc>0){const lim=this.as.tc&&!this.dr?.11:this.as.drift?(this.dr?.34:.12):9;if(ks>lim)Tc*=clamp(1-(ks-lim)*9,.12,1);if(this.dr&&S.super&&!inp.nitro)Tc*=1-(S.rear?.62:.45)*clamp((sp-22)/14,0,1)*clamp(Math.abs(an)/.35,0,1)}
   // outside a drift the driven wheels never get more torque than the tyres can hold, so the car launches straight instead of spinning up
   if(this.as.drift&&!this.dr&&Tc>0&&ratio){let hold=0;for(const i of dr){const W=this.wh[i],e=W.f?0:1;hold+=Math.max(W.fz,S.m*1.6)*S.mu[e]*S.R}if(S.rear){let r=0;for(const i of[2,3])r+=Math.max(this.wh[i].fz,S.m*1.6)*S.mu[1]*S.R;hold=Math.min(hold,r/S.rear)}Tc=Math.min(Tc,hold*1.02/(Math.abs(ratio)*.92)*clamp(1-(ks-.1)*8,.1,1))}
   this.dbg=[Te,Tc];this.oe=Math.max(40,this.oe+(Te-Tc)/S.ie*dt);this.rpm=this.oe*9.549;this.thr=th;
@@ -100,7 +115,7 @@ export class Car{
   // forces
   // one pull for the whole flight, set when the wheels leave the road: the same arc for a slow and a fast car
   if(!this.air||this.stick)this.pull=FALL*clamp((sp/54)**2,1,1.65);
-  let Fx=0,Fy=-(D3?this.air&&!this.stick?this.pull:FALL:this.air?FALL:9.81)*S.m,Fz=0,Tx=0,Ty=0,Tz=0;const sf=this.surf;let load=0;
+  let Fx=0,Fy=-(D3?this.air&&!this.stick?this.pull:FALL:this.air?FALL:9.81)*S.m,Fz=0,Tx=0,Ty=0,Tz=0;const sf=this.surf;let load=0;if(bk>0){const g=FALL*S.m*bl*bk;Fx+=world.L[bi]*g;Fy+=bl*g;Fz+=world.L[bi+2]*g}
   const q=.5*1.2*sp*sp;const dg=q*S.cd*2.0;if(sp>.1){Fx-=dg*v[0]/sp;Fy-=dg*v[1]/sp;Fz-=dg*v[2]/sp}
   if(this.dr&&!S.super&&inp.throttle>.3&&sp>4){const t=S.m*1.7/sp;Fx+=v[0]*t;Fy+=v[1]*t;Fz+=v[2]*t}
   if(this.na>.01&&vf>0){const t=S.m*(8.5+(this.launch>0?this.push:0))*this.na*(1+1.1*(this.nk||0))*clamp((112-vf)/30,0,1);Fx+=fx*t;Fy+=fy*t;Fz+=fz*t}
@@ -112,7 +127,7 @@ export class Car{
    const x0=(D3?S.R-sf.h:(sf.y+S.R-(p[1]+wy))*clamp(sf.ny*uy+sf.nx*ux+sf.nz*uz,.3,1))+S.m*9.81*.25/S.kS[e],ex=(G0-9.81)*S.m*.25/S.kS[e];W.x=clamp(x0,-.02,S.travel+.08);W.dp=x0-S.travel-.03;W.sx=sf.nx;W.sy=sf.ny;W.sz=sf.nz;
    if(x0+ex<=0||D3&&(sf.h<-.7||sf.nx*ux+sf.ny*uy+sf.nz*uz<.35)){W.on=false;W.fz=0;W.slip=0;W.px=0;W.om+=(dr.includes(i)?TD[e]/1.6*dt:0);if(inp.hb&&!W.f)W.om*=.8;if(br>0)W.om*=1-br*.1;W.om*=.9995;continue}W.on=true;this.air=false;
    const o=this.wh[i^1];let N=S.kS[e]*(x0+ex)+S.cS[e]*clamp((x0-W.px)/dt,-4,4)*(x0>W.px?.8:1.15)+S.arb[e]*(x0-Math.max(0,o.x));W.px=x0;const tv=D3?Math.max(S.travel*.62,S.m*9.81*.25/S.kS[e]+.035):S.travel;if(x0>tv)N+=(x0-tv)*(D3?650000:180000)*(D3&&x0<W.lx?.12:1);W.lx=x0;if(D3&&x0<W.x1)N*=1-.45*clamp((W.x1-x0)/dt/.6,0,1);W.x1=x0;N=clamp(N,0,D3?70000:26000);
-   N+=q*S.cl[e]*.9;W.fz=N;load+=N;
+   /* air presses the car onto its tyres: more grip, but the springs do not stretch or sink */const dn_=q*S.cl[e]*.9;N+=dn_;W.fz=N;load+=N;
    // contact patch velocity
    const cx=D3?wx-sf.nx*S.R:wx,cz=D3?wz-sf.nz*S.R:wz,cy=D3?wy-sf.ny*S.R:wy-S.R,vx=v[0]+w[1]*cz-w[2]*cy,vy=v[1]+w[2]*cx-w[0]*cz,vz=v[2]+w[0]*cy-w[1]*cx;
    const dl=W.f?st:rs,cs=Math.cos(dl),sn=Math.sin(dl);let hx=fx*cs+rx*sn,hyy=fy*cs+ry*sn,hz=fz*cs+rz*sn;let dn=hx*sf.nx+hyy*sf.ny+hz*sf.nz;hx-=sf.nx*dn;hyy-=sf.ny*dn;hz-=sf.nz*dn;let l=1/Math.hypot(hx,hyy,hz);hx*=l;hyy*=l;hz*=l;
@@ -125,7 +140,7 @@ export class Car{
    const kp=.095,ap=Math.tan(.128);
    const calc=o2=>{const k=(o2*S.R-vlo)/den,a1=k/kp,a2=Math.tan(W.al)/ap,r=Math.hypot(a1,a2)+1e-6,g=mu*N*grip(r);if(gm<.001)return[g*a1/r,-g*a2/r,k,r];const a3=Math.tan(W.al)/Math.tan(ap2),r3=Math.hypot(a1*.3,a3)+1e-6;return[lerp(g*a1/r,mu*N*grip(Math.abs(a1))*Math.sign(a1)*Math.sqrt(1-.35*Math.min(1,a3*a3)),gm),lerp(-g*a2/r,-LC*grip(r3)*a3/r3,gm),k,lerp(r,Math.max(Math.abs(a1),Math.abs(a3)*.8),gm)]};
    const Tw=TD[e];let T=dr.includes(i)?Tw:0;
-   if(dr.includes(i)){const o3=this.wh[i^1];T-=clamp((W.om-o3.om)*S.lsd*.12,-S.lsd*.5-Math.abs(Tw)*.35,S.lsd*.5+Math.abs(Tw)*.35)}
+   if(dr.includes(i)){const o3=this.wh[i^1];T-=clamp((W.om-o3.om)*S.lsd*.12*(1-.9*bk),-S.lsd*.5-Math.abs(Tw)*.35,S.lsd*.5+Math.abs(Tw)*.35)}
    const c0=calc(W.om),c1=calc(W.om+.4);const dF=Math.max(0,(c1[0]-c0[0])/.4);const Iw=(dr.includes(i)?1.7:1.15);
    let no=W.om+dt*(T-c0[0]*S.R)/(Iw+dt*dF*S.R);
    let bt=br*S.brake[e];if(this.as.abs&&br>0&&c0[2]<-.11&&sp>4)bt*=.25;if(!W.f&&inp.hb)bt+=S.hb*hbk;
@@ -134,7 +149,7 @@ export class Car{
    const c=calc(no);let flo=c[0],fla=c[1];W.ka=c[2];W.fx=flo;W.fy=fla;W.slip=Math.max(0,c[3]-.9)*clamp(sp/4+Math.abs(no*S.R)/8,0,1);if(W.slip>maxS)maxS=W.slip;
    flo-=vlo*sf.rr*N*.02;
    // forces act along ground axes
-   const gx=hx*flo+sx*fla+sf.nx*N,gy=hyy*flo+sy*fla+sf.ny*N,gz=hz*flo+sz*fla+sf.nz*N;
+   const Nb=N-dn_,gx=hx*flo+sx*fla+sf.nx*Nb,gy=hyy*flo+sy*fla+sf.ny*Nb,gz=hz*flo+sz*fla+sf.nz*Nb;
    Fx+=gx;Fy+=gy;Fz+=gz;W.c[0]=p[0]+cx;W.c[1]=D3?p[1]+cy:sf.y;W.c[2]=p[2]+cz;
    Tx+=cy*gz-cz*gy;Ty+=cz*gx-cx*gz;Tz+=cx*gy-cy*gx;
    /* the suspension carries part of the sideways force straight into the body, so it leans but never tips */{const h=S.cg*(1-lsh)*gm*fla,ex=sx*h,ey=sy*h,ez=sz*h;Tx+=uy*ez-uz*ey;Ty+=uz*ex-ux*ez;Tz+=ux*ey-uy*ex}
@@ -158,17 +173,28 @@ export class Car{
   if(sp<.35&&th<.05&&!this.air){v[0]*=.96;v[2]*=.96;w[1]*=.95}
   p[0]+=v[0]*dt;p[1]+=v[1]*dt;p[2]+=v[2]*dt;
   const Q=this.q,h=dt*.5,x=Q[0],y=Q[1],z=Q[2],W=Q[3];Q[0]+=h*(w[0]*W+w[1]*z-w[2]*y);Q[1]+=h*(w[1]*W+w[2]*x-w[0]*z);Q[2]+=h*(w[2]*W+w[0]*y-w[1]*x);Q[3]+=h*(-w[0]*x-w[1]*y-w[2]*z);const n=1/Math.hypot(...Q);for(let i=0;i<4;i++)Q[i]*=n;
-  this.rot();D3?world.walls(this,dt):this.walls(world,dt);this.slideOff(dt);if(D3)world.hold(this,dt)}
+  this.rot();D3?world.walls(this,dt):this.walls(world,dt);this.slideOff(dt);this.rub(dt,world);this.free(world,dt,inp);if(D3)world.hold(this,dt)}
  // What the driver asks of the tyres, as a share of the sideways limit. On a straight the key sets how fast the car crosses the road, and letting go
  // points it along the road again; in a bend the key sets the cornering force. It builds and fades over about a tenth of a second.
  demand(dt,inp,world,sp,vf,D3,AG,B){const on=this.as.steer&&!this.dr&&vf>0&&!this.air;const g1=on?smooth(4,9,sp):0;this.gm=(this.gm||0)+clamp(g1-(this.gm||0),-dt*14,dt*8);if(this.air){this.u=this.ur=this.uy=0;this.gm=0;return}if(!on){this.u=this.ur=this.uy=0;return}
   const v=this.v,s=inp.steer;let a=s*AG;if(this.stick)a=clamp(this.al||0,-AG,AG);else{let lx=0,ly=0,lz=0,kr=0;if(D3){const i=Math.max(0,this.ti|0)*3;lx=world.L[i];ly=world.L[i+1];lz=world.L[i+2];kr=world.K[i/3]}else if(world.track?.H){const i=Math.max(0,this.wh[0].hint|0),h=world.track.H[i];lx=Math.cos(h);lz=-Math.sin(h);kr=world.track.K[i]}
-   const R=this.R,sd=lx*R[0]+ly*R[3]+lz*R[6]<0?-1:1,side=(v[0]*lx+v[1]*ly+v[2]*lz)*sd,st=clamp(1-Math.abs(kr)/.006,0,1)*clamp((sp-9)/8,0,1);kr*=D3?1:sd;
+   const R=this.R,sd=lx*R[0]+ly*R[3]+lz*R[6]<0?-1:1,side=(v[0]*lx+v[1]*ly+v[2]*lz)*sd,st=clamp(1-Math.abs(kr)/.006,0,1)*clamp((sp-9)/8,0,1);kr*=sd;
    // side speed as it will be when the tyres have answered, so the car stops on the spot instead of swinging past
    const cap=Math.min(sp*.3,AG*.29),pr=side+this.u*AG*.045;const b=clamp((s*cap-pr)*13+kr*sp*sp,-AG,AG);a=lerp(a,b,st)}
   const want=clamp(a/AG,-1,1),m=dt/.075*B.quick*(want*this.u<0?1.6:Math.abs(want)<Math.abs(this.u)?1.35:1);this.u=(this.u||0)+clamp(want-(this.u||0),-m,m);this.ur=(this.ur||0)+(this.u-(this.ur||0))*Math.min(1,dt*45);this.uy=(this.uy||0)+(this.u-(this.uy||0))*Math.min(1,dt*34)}
  // nose against a barrier with the gas down: the car is turned until it slides along the wall instead of standing in it
  slideOff(dt){if(!this.wn||this.wallT<=0||this.thr<.2||this.gear<0||this.stick)return;const[nx,ny,nz,tx,ty,tz]=this.wn;const R=this.R,w=this.w,f=R[2]*nx+R[5]*ny+R[8]*nz,l=R[0]*nx+R[3]*ny+R[6]*nz;if(f>-.03)return;const d=f<-.85?Math.sign(R[0]*tx+R[3]*ty+R[6]*tz)||1:Math.sign(l)||1,yr=w[0]*R[1]+w[1]*R[4]+w[2]*R[7],want=d*Math.min(2.1,.4+2.4*-f),m=this.speed<9?1:Math.min(1,dt*30),a=(want-yr)*m;w[0]+=R[1]*a;w[1]+=R[4]*a;w[2]+=R[7]*a}
+ // full gas and still standing (leaning on a barrier, or across a slope): after half a second the car is eased back along the road and off the wall
+ free(world,dt,inp){const v=this.v,sp=Math.hypot(v[0],v[1],v[2]),D3=!!world.T,go=inp.throttle>.5&&!(inp.brake>.1)&&this.gear>0&&!this.stick&&sp<4&&this.load>0;this.slow=go&&(sp<1.6||this.slow>.5)?Math.min(1.5,(this.slow||0)+dt):0;if(this.slow<.5)return;
+  const R=this.R,w=this.w,k=Math.min(1,(this.slow-.5)/.4);let T,U,L=null,off=0;
+  if(D3){const i=Math.max(0,this.ti|0)*3;T=[world.T[i],world.T[i+1],world.T[i+2]];U=[world.N[i],world.N[i+1],world.N[i+2]];L=[world.L[i],world.L[i+1],world.L[i+2]];const g=R[2]*T[0]+R[5]*T[1]+R[8]*T[2]<-.25?-1:1;T=T.map(a=>a*g);const t=this.tq?.t||0;off=this.wallT>0?-Math.sign(t)*.5:0}
+  else{T=[R[2],0,R[8]];U=[0,1,0];if(this.wallT>0&&this.wn){const f=T[0]*this.wn[0]+T[2]*this.wn[2];T=f<-.3?[this.wn[0],0,this.wn[2]]:T}}
+  const a=9*k*dt;for(let j=0;j<3;j++)v[j]+=(T[j]+(L?L[j]*off:0))*a;
+  // the nose comes round to the road, and a car leaning on the barrier is set back on its wheels
+  const f=[R[2],R[5],R[8]],u=[R[1],R[4],R[7]],yw=(f[1]*T[2]-f[2]*T[1])*U[0]+(f[2]*T[0]-f[0]*T[2])*U[1]+(f[0]*T[1]-f[1]*T[0])*U[2],c=[u[1]*U[2]-u[2]*U[1],u[2]*U[0]-u[0]*U[2],u[0]*U[1]-u[1]*U[0]],m=Math.min(1,dt*10)*k,cur=w[0]*U[0]+w[1]*U[1]+w[2]*U[2],d=(1.6*yw-cur)*m;
+  for(let j=0;j<3;j++)w[j]+=U[j]*d+c[j]*14*dt*k}
+ // sliding along a barrier costs speed: a quick touch hardly anything, leaning on it a lot. So the wall never steers for free
+ rub(dt,world){const on=this.wallT>.2&&!this.stick&&!this.air;this.rubT=on?Math.min(1.2,(this.rubT||0)+dt):Math.max(0,(this.rubT||0)-dt*1.6);if(!on||this.rubT<.12)return;const v=this.v,sp=Math.hypot(v[0],v[1],v[2]);if(sp<11)return;const a=RUB*(this.s.power/this.s.m>.6?1.4:1)*Math.min(1,(this.rubT-.12)/.5)*Math.min(1,(sp-11)/16)*soft(world,this.ti,sp),k=Math.max(0,1-a*dt/sp);v[0]*=k;v[1]*=k;v[2]*=k}
  walls(world,dt){const S=this.s,R=this.R,p=this.p,v=this.v,w=this.w;this.scrape=0;this.wallT=Math.max(0,(this.wallT||0)-dt);const[bf,bb,hw]=S.box;
   for(let i=0;i<4;i++){const a=i<2?bf:-bb,b=i%2?hw:-hw;const wx=R[0]*b+R[2]*a,wz=R[6]*b+R[8]*a;const h=world.wall?.(p[0]+wx,p[2]+wz,this.wh[i]);if(!h)continue;
    const[nx,nz,d]=h,k=Math.min(d*.6,.5);p[0]+=nx*k;p[2]+=nz*k;this.wallT=.25;if(i<2){const g=world.way||1;this.wn=[nx,0,nz,h[3]*g,0,h[4]*g]}const cvx=v[0]+w[1]*wz,cvz=v[2]-w[1]*wx,vn=cvx*nx+cvz*nz;if(vn>=0)continue;

@@ -1,16 +1,16 @@
-const K='redline.v2';const D={name:'Driver',car:'kestrel',paint:{rf180:0,strada:0,kestrel:0,solenne:0,vortex:0,ironvale:0,norden:0,arden:0},best:{},friends:{},xp:0,cr:0,up:{},st:{races:0,wins:0,dist:0,time:0,drift:0,air:0,jumps:0,falls:0,top:0},ch:{},log:[],set:{quality:'auto',volume:.6,sfx:1,mus:.6,rumble:true,auto:true,driftAssist:true,abs:true,tc:false,units:'km/h',motion:1,steady:false,touch:'wheel',autogas:true}};
+import {checkName} from '../core/names.js';
+const K='redline.v2';const D={name:'Driver',car:'kestrel',paint:{rf180:0,strada:0,kestrel:0,solenne:0,vortex:0,ironvale:0,norden:0,arden:0,marlow:0,corvane:0,halden:0},best:{},friends:{},xp:0,cr:0,up:{},st:{races:0,wins:0,dist:0,time:0,drift:0,air:0,jumps:0,falls:0,top:0},ch:{},log:[],set:{quality:'auto',volume:.6,sfx:1,mus:.6,rumble:true,auto:true,driftAssist:true,abs:true,tc:false,units:'km/h',motion:1,steady:false,touch:'wheel',autogas:true}};
 let s;try{s=JSON.parse(localStorage.getItem(K))}catch{}
 // coming from the old address of the game: its saved progress arrives after the # and is used only if nothing has been earned here yet.
 // Only plain numbers, switches and short simple words get through
 const clean=(v,d=0)=>{if(typeof v==='number')return Number.isFinite(v)?v:0;if(typeof v==='boolean'||v===null)return v;if(typeof v==='string')return/^[\w |.,:#+-]{0,60}$/.test(v)?v:'';if(d>6||typeof v!=='object')return 0;if(Array.isArray(v))return v.slice(0,4000).map(x=>clean(x,d+1));const o={};for(const k in v)if(/^[\w|.:-]{1,60}$/.test(k)&&k!=='__proto__'&&k!=='constructor'&&k!=='prototype')o[k]=clean(v[k],d+1);return o};
 const mv=/^#keep=(.+)$/.exec(globalThis.location?.hash||'');if(mv){try{const q=clean(JSON.parse(decodeURIComponent(escape(atob(mv[1])))));if(q&&typeof q==='object'&&!Array.isArray(q)&&!(s&&(s.xp>0||s.cr>0))){s=q;localStorage.setItem(K,JSON.stringify(q))}}catch{}try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
 export const S={...structuredClone(D),...(s||{})};S.set={...D.set,...S.set};S.paint={...D.paint,...S.paint};S.st={...D.st,...S.st};
-// the circuits were rebuilt: ghosts from the old roads no longer fit them, so only their times are kept, in S.old
-// docks and foundry then got their true lap length, so times from the short laps are set aside too
-if(S.geo!==5){const gone=S.geo===4?/^(docks|foundry)\|/:/^(skyline|lagoon|twins|docks|works|crown|foundry)\|/;for(const n of['best','friends'])for(const k in S[n])if(gone.test(k)){if(n==='best')(S.old||(S.old={}))[k]={time:S[n][k].time,score:S[n][k].score,pos:S[n][k].pos};delete S[n][k]}S.geo=5}
+// 6: nitro along the walls no longer wins and six circuits have new loops, so circuit times and ghosts start again. The old results stay in S.old, so medals already won in the career still count (career.js)
+if(S.geo!==6){const gone=/^(skyline|lagoon|twins|docks|works|crown|pier|foundry|neon|tide|canyon|frost|caldera|cloud)\|/;for(const n of['best','friends'])for(const k in S[n])if(gone.test(k)){if(n==='best')(S.old||(S.old={}))[k]={time:S[n][k].time,score:S[n][k].score,pos:S[n][k].pos,far:S[n][k].far};delete S[n][k]}S.geo=6}
 // the floating wheel replaced the arrows as the standard way to steer by touch
 if(!S.set.tv){S.set.tv=2;S.set.touch='wheel'}
-delete S.street;if(!['kestrel','solenne','vortex','strada','ironvale','rf180','norden','arden'].includes(S.car))S.car='kestrel';
+delete S.street;if(!['kestrel','solenne','vortex','strada','ironvale','rf180','norden','arden','marlow','corvane','halden'].includes(S.car))S.car='kestrel';
 // new players get a made-up name; they can change it in Profile
 const A=['Swift','Turbo','Drifty','Lucky','Midnight','Rapid','Silver','Wild','Neon','Dusty','Royal','Sharp','Velvet','Rogue','Sunny','Loud'],B=['Falcon','Fox','Comet','Badger','Viper','Otter','Rocket','Lynx','Raven','Moose','Shark','Panda','Wolf','Gecko','Tiger','Hornet'];
 export const randomName=()=>{const r=a=>a[Math.random()*a.length|0];return`${r(A)}${r(B)}${10+(Math.random()*90|0)}`};
@@ -18,7 +18,8 @@ export const randomName=()=>{const r=a=>a[Math.random()*a.length|0];return`${r(A
 // the player's own camera behind the car: height, distance and how far it looks down. .5 is the usual place
 for(const k of['camH','camD','camT'])if(!(S.set[k]>=0&&S.set[k]<=1))S.set[k]=.5;
 if(S.set.ped!==3){S.set.ped=3;S.set.autogas=true;S.set.touch='arrows'}
-if(!S.name||S.name==='Driver'){S.name=randomName();try{localStorage.setItem(K,JSON.stringify(S))}catch{}}
+// a saved name that breaks the name rules is replaced too
+if(!S.name||S.name==='Driver'||!checkName(S.name).ok){S.name=randomName();try{localStorage.setItem(K,JSON.stringify(S))}catch{}}
 export function save(){try{localStorage.setItem(K,JSON.stringify(S));return true}catch{return false}}
 export const bestKey=(r,m)=>r+'|'+m;
 export const better=(m,a,b)=>!b||(m==='drift'?a.score>b.score:m==='clock'?a.far>b.far:m==='race'?(a.pos<b.pos||a.pos===b.pos&&a.time<b.time):a.time<b.time);

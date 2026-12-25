@@ -11,42 +11,42 @@ export const CIRCUITS=[
  {id:'lagoon',name:'Lagoon Flyer',laps:2,cols:'single',look:'coast',hill:{sea:.10},text:'Fly from island to island, cross your own road on the bridge and ride the sea wall sideways.',seed:9.4,
   c:[[0,-430,95,20,3],[0,420,85,24,4],[-300,470,80,26,6],[-340,230,70,20,14],[430,230,80,24,14],[470,-50,70,20,7],[770,-70,80,24,4],[790,-460,90,0,4]],
   on:{0:[['pad',90,55],['pad',128,58],['mega',155,40]],3:[['high',30,190,-1],['swerve',300,3,7]],6:[['pad',10,50],['wall',150,292,1]],7:[['pad',110,50],['jump',140],['pad',430,46],['kick',470]]}},
- {id:'twins',name:'Twin Loops',laps:2,look:'autumn',hill:{y:.85,a:120},text:'A small loop, then its big brother. Climb through the wood and dive back down.',seed:5.7,
+ {id:'twins',name:'Twin Loops',laps:2,look:'autumn',hill:{y:.85,a:120},text:'A small loop, then two big ones side by side without a break. Climb through the wood and dive back down.',seed:5.7,
   c:[[0,-370,70,16,4],[0,360,70,16,4],[200,440,60,14,9],[320,260,50,12,15],[240,60,46,12,21],[400,-60,50,14,25],[560,70,50,16,25],[700,-90,60,24,24],[660,-500,80,34,6],[240,-460,50,12,5]],
-  on:{0:[['pad',75,48],['loop',130,38],['pad',300,54],['loop',360,72]],4:[['kick',14]],7:[['drop',30,165]],8:[['tunnel',50,90],['pad',160,46],['kick',180]]}},
+  on:{0:[['pad',75,48],['loop',125,38],['pad',255,56],['coil',300,2,1,27],['kick',440]],4:[['kick',14]],7:[['drop',30,165]],8:[['tunnel',50,90],['pad',160,46],['kick',180]]}},
  {id:'docks',name:'Harbor Docks',laps:2,place:'docks',text:'Slide between the containers, race out round the ship and leap back over the water.',seed:2.2,quay:408,
   c:[[0,-250,30,0,2.6],[0,300,50,6,2.6],[130,310,34,0,2.6],[135,170,28,0,2.6],[250,165,28,0,2.6],[255,265,40,0,2.6],[545,265,60,12,7],[625,-250,60,14,7],[130,-250,40,0,2.6],[130,-95,30,0,2.6],[255,-90,30,0,2.6],[255,45,28,0,2.6],[62,45,28,0,2.6],[62,-250,30,0,2.6]],
   on:{0:[['high',95,170,1],['pad',330,50]],6:[['pad',20,48],['swerve',90,3,7]],7:[['pad',0,54],['jump',22,38]],8:[['kick',10]],12:[['kick',90]]}},
  {id:'works',name:'Industrial Circuit',laps:2,cols:'steel',masts:1,place:'works',text:'Corkscrew through the inside of a giant pipe, then short corners under the plant.',seed:7.9,
   c:[[0,-270,40,6,2.6],[0,340,46,6,2.6],[115,350,36,0,2.6],[130,190,28,0,2.6],[235,170,28,0,2.6],[255,335,36,4,2.6],[400,335,46,8,2.6],[400,65,34,0,2.6],[290,40,28,0,2.6],[285,-75,28,0,2.6],[405,-95,34,0,2.6],[405,-280,44,8,2.6],[205,-280,34,0,2.6],[190,-125,28,0,2.6],[95,-115,26,0,2.6],[85,-270,38,0,2.6]],
   on:{0:[['kick',74],['pad',176,54],['roll',205,2,2]],6:[['high',8,170,-1]],11:[['tunnel',14,90]],12:[['kick',2]]}},
- {id:'crown',name:'Triple Crown',laps:2,cols:'single',look:'blossom',hill:{y:.9,a:150},text:'Over the hills, a long jump, then three loops along the ridge, each one bigger than the last.',seed:7.3,
+ {id:'crown',name:'Triple Crown',laps:2,cols:'single',look:'blossom',hill:{y:.9,a:150},text:'Over the hills, a long jump, then three loops along the ridge. The last one is 140 metres tall.',seed:7.3,
   c:[[0,-430,85,22,4],[0,540,90,26,6],[260,650,70,16,12],[420,490,50,12,18],[560,630,50,12,24],[810,600,80,26,28],[810,-400,90,34,28],[530,-400,60,16,28],[480,-90,55,14,28],[240,-60,55,14,28],[185,-430,80,24,5]],
-  on:{0:[['waves',95,3],['pad',330,57],['mega',365]],5:[['pad',12,50],['loop',75,36],['pad',205,54],['loop',260,54],['pad',435,55],['loop',495,74]],8:[['kick',20]],9:[['drop',24,185]]}},
+  on:{0:[['waves',95,3],['pad',330,57],['mega',365]],5:[['pad',12,50],['loop',75,36],['pad',190,54],['loop',240,58],['pad',400,60],['loop',470,140,1]],8:[['kick',20]],9:[['drop',24,185]]}},
  {id:'pier',name:'Midnight Pier',laps:2,cols:'pile',masts:1,place:'docks',text:'Timber boards over black water. Lean on the wall of the great turn, then jump back to the quay.',seed:3.7,quay:408,
   c:[[470,-345,48,10,4],[470,330,60,14,4],[770,330,90,0,5],[770,30,44,6,5],[610,5,44,6,8],[600,-140,44,6,8],[765,-170,44,8,6],[765,-460,75,20,5],[165,-450,60,12,3],[165,-235,38,4,3],[285,-220,34,4,3],[300,-335,34,4,3]],
   on:{0:[['waves',110,3],['pad',330,50],['kick',370]],1:[['pad',6,46],['wall',74,287,1]],3:[['kick',4]],7:[['pad',116,54],['jump',148,40]]}},
  {id:'foundry',name:'Foundry Drop',laps:2,cols:'steel',place:'works',text:'Climb over the plant, fall off the top and shoot through the tunnel into a corkscrew.',seed:6.6,
   c:[[0,-390,56,12,4],[0,330,54,12,4],[170,350,42,8,11],[190,165,36,6,18],[330,150,36,6,25],[350,335,42,8,31],[530,340,60,20,38],[530,-440,60,16,5],[365,-430,50,8,5],[345,-150,40,6,5],[205,-140,40,6,5],[185,-390,56,10,4]],
   on:{0:[['pad',100,52],['jump',130],['pad',425,50],['kick',455]],6:[['drop',20,190],['tunnel',225,130],['pad',372,50],['roll',405]],8:[['high',18,150,1]]}},
- {id:'neon',name:'Neon Heights',laps:2,cols:'single',neon:'city',text:'A corkscrew and a loop between the towers, over the flyover and back down underneath it.',seed:4.1,
+ {id:'neon',name:'Neon Heights',laps:2,cols:'single',neon:'city',text:'Three loops in one go between the towers, straight into a corkscrew, then over the flyover and back underneath it.',seed:4.1,
   c:[[0,-300,60,14,4],[0,530,70,16,5],[250,530,70,16,15],[250,160,60,14,22],[640,160,70,20,22],[640,490,60,16,22],[430,490,50,16,22],[430,-300,60,14,5]],
-  on:{0:[['pad',95,55],['roll',130,2],['pad',425,54],['loop',480,54]],2:[['kick',60]],6:[['drop',20,175],['pad',330,50],['jump',362]],7:[['swerve',70,2,6]]}},
+  on:{0:[['pad',95,56],['coil',150,3,1,20],['roll',255,2],['pad',560,50]],2:[['kick',60]],6:[['drop',20,175],['pad',330,50],['jump',362]],7:[['swerve',70,2,6]]}},
  {id:'tide',name:'Midnight Tide',laps:2,cols:'single',neon:'sea',text:'Glowing road over black water. Lean through the great turn, climb, then two turns down to the waves.',seed:8.8,
   c:[[0,-370,80,18,5],[0,400,80,0,6],[570,400,80,20,28],[570,60,60,16,30],[930,60,60,16,5],[930,-370,90,30,5]],
   on:{0:[['swerve',85,3,7],['pad',380,50],['wall',540,266,-1]],1:[['kick',150]],3:[['helix',70,2,-1]],4:[['waves',24,3]],5:[['pad',50,50],['jump',80],['pad',385,52],['roll',430,2]]}},
- {id:'canyon',name:'Redrock Canyon',laps:2,theme:'desert',text:'Ride a canyon wall sideways, sweep through giant bowls and fly across the gorge.',seed:12.3,
+ {id:'canyon',name:'Redrock Canyon',laps:2,theme:'desert',text:'Ride a canyon wall sideways, sweep through giant bowls, then let a loop throw you across the gorge.',seed:12.3,
   c:[[0,-450,95,38,9],[0,450,95,42,9],[400,540,70,20,13],[560,260,60,15,18],[430,70,48,12,20],[640,-40,62,22,19],[900,470,90,42,17],[960,-500,105,46,9],[480,-540,60,12,8],[400,-280,48,10,9],[250,-270,48,10,9],[205,-480,55,14,9]],
-  on:{0:[['pad',90,52],['wall',135,220,1],['pad',425,54],['kick',480]],1:[['swerve',50,2,7]],2:[['high',20,150,-1]],6:[['pad',60,57],['mega',95]],7:[['waves',50,2]],8:[['kick',20]]}},
+  on:{0:[['pad',90,52],['wall',135,220,1],['pad',425,54],['kick',480]],1:[['swerve',50,2,7]],2:[['high',20,150,-1]],6:[['pad',62,56],['loop',100,52,1],['mega',172]],7:[['waves',50,2]],8:[['kick',20]]}},
  {id:'frost',name:'Frostbite Peak',laps:2,theme:'snow',text:'Climb the frozen switchbacks, watch for ice, then dive off the peak and jump the glacier.',seed:15.8,
   c:[[0,-650,75,24,6],[0,340,70,22,10],[170,410,45,12,16],[245,240,40,10,22],[390,250,40,10,28],[430,440,50,16,34],[640,470,72,28,40],[710,190,60,14,40],[560,50,46,12,40],[730,-70,55,18,40],[800,-760,95,45,7],[400,-790,60,14,7],[330,-550,46,10,8],[200,-540,46,10,8],[160,-690,46,12,6]],
   on:{0:[['pad',110,52],['over',155,300],['pad',520,54],['kick',580]],1:[['ice',30,60]],5:[['ice',30,70]],9:[['drop',30,200],['pad',242,54],['jump',268]],10:[['ice',90,80]],11:[['waves',20,1]]}},
- {id:'caldera',name:'Violet Caldera',laps:2,theme:'ember',text:'Lean out over the lava on the crater wall, loop high above the rim and dive through the rock.',seed:19.1,
+ {id:'caldera',name:'Violet Caldera',laps:2,theme:'ember',text:'Lean out over the lava on the crater wall, tip over into a slanted loop and dive through the rock.',seed:19.1,
   c:[[0,-430,85,32,9],[0,520,85,34,9],[290,590,72,26,14],[440,370,60,20,20],[660,410,72,28,24],[790,150,72,28,26],[620,-20,50,14,22],[800,-180,64,24,18],[760,-560,95,46,10],[390,-500,58,14,9],[310,-270,46,10,9],[175,-280,46,10,9],[150,-450,48,14,9]],
-  on:{0:[['pad',90,54],['wall',130,210,-1],['pad',400,55],['loop',465,70]],4:[['swerve',30,2,6]],7:[['tunnel',50,110],['pad',170,48]],8:[['kick',50]],9:[['swerve',10,2,6]]}},
- {id:'cloud',name:'Cloud Nine',laps:2,theme:'sky',text:'A road in the sky. The longest jump of all, a stretch upside down, then a drop through the clouds.',seed:23.5,
-  c:[[0,-540,110,48,16],[0,540,110,50,16],[440,570,92,40,21],[450,230,60,16,27],[660,170,62,18,33],[730,500,85,36,38],[1060,480,110,50,42],[1060,-600,110,50,14],[630,-600,70,22,14],[570,-330,55,14,15],[340,-310,55,14,15],[285,-570,70,22,15]],
-  on:{0:[['pad',62,54],['pad',100,58],['mega',125],['pad',545,54],['roll',590]],1:[['swerve',30,2,7]],6:[['pad',10,54],['over',50,320],['drop',420,190],['pad',640,52],['kick',690]],7:[['waves',40,2]],9:[['swerve',10,1,6]]}}];
+  on:{0:[['pad',90,54],['wall',130,210,-1],['pad',390,56],['lean',440,88,-1,45]],4:[['swerve',30,2,6]],7:[['tunnel',50,110],['pad',170,48]],8:[['kick',50]],9:[['swerve',10,2,6]]}},
+ {id:'cloud',name:'Cloud Nine',laps:2,theme:'sky',text:'A road in the sky. The longest jump of all, two loops that lean apart like wings, a stretch upside down and a drop through the clouds.',seed:23.5,
+  c:[[0,-740,110,48,16],[0,540,110,50,16],[440,570,92,40,21],[450,230,60,16,27],[660,170,62,18,33],[730,500,85,36,38],[1060,480,110,50,42],[1060,-600,110,50,14],[630,-600,70,22,14],[570,-330,55,14,15],[340,-310,55,14,15],[285,-770,70,22,15]],
+  on:{0:[['pad',62,54],['pad',100,58],['mega',125],['pad',488,56],['wings',545,62,1,42]],1:[['swerve',30,2,7]],6:[['pad',10,54],['over',50,320],['drop',420,190],['pad',640,52],['kick',690]],7:[['waves',40,2]],9:[['swerve',10,1,6]]}}];
 const hump=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 // a jump face is a curve that gets steeper up to the lip
 const lip=t=>t*t*(1.55-.55*t);
@@ -55,6 +55,23 @@ const ease=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*t*(t*(t*6-15)+10)
 export const JUMP={th:.17,up:40,hold:44,v:50,gap:30,land:128},WAVE=66,SWERVE=74,MEGA={th:.22,up:60,hold:36,v:50,gap:46,land:170},KICK={th:.11,up:28,hold:3,v:42,s:.0908,land:46},RAMP={len:15,h:1.65,hw:2.32},DECK={up:26,h:1.7,hw:2.45,t:5.85};
 // a drop: over the edge, steep, then a long soft bottom. 0..1 along it gives 0..1 of the height
 const dive=u=>{u=clamp(u,0,1);const A=.33,B=.50,q=.585;return(u<A?u*u/(2*A):u<B?A/2+u-A:A/2+B-A+(1-B)/2-(1-u)**2/(2*(1-B)))/q};
+// Shapes that are built as one piece in their own axes (x along the road, y up, z left) and then set down on the straight. Each gives points, ups and how far on it ends.
+//  loop:  an upright loop of any height with a straight way in and out.      ['loop',at,height,side]
+//  coil:  several turns side by side, like a spring lying across the road.   ['coil',at,turns,side,radius]
+//  lean:  the road rolls onto one side and the whole loop stands at a slant. ['lean',at,height,side,degrees]
+//  wings: a loop leaning one way, then over to the other side for a second.  ['wings',at,height,side,degrees]
+export const SHAPES=['loop','coil','lean','wings'];const LANE=22,AX=4.6,TIP=78;
+function shape(q){const P=[],U=[],sd=q.g||1,al=(q.h||40)*Math.PI/180;let x=0,y=0,z=0,a=0;const at=()=>[0,Math.cos(a),Math.sin(a)],put=(p,u)=>{P.push(p);U.push(u)};
+ // tip the road over about a line at roof height, so the car stays where it is
+ const tip=(b,L)=>{const a0=a,y0=y+AX*Math.cos(a),z0=z+AX*Math.sin(a);for(let j=0;j<L;j++){a=lerp(a0,b,ease(0,1,(j+1)/L));const u=at();x++;y=y0-AX*u[1];z=z0-AX*u[2];put([x,y,z],u)}};
+ // ph(j) is how far round the car is after j of m metres. Meanwhile the road moves w metres sideways, so it never meets itself
+ const turn=(m,ph,w,part)=>{const u=at(),x0=x,y0=y,z0=z;let f=0,h=0;for(let j=1;j<=m;j++){const c=ph(j-.5),e=ph(j);f+=Math.cos(c);h+=Math.sin(c);const v=part?part(j,e):ease(0,1,j/m);put([x0+f,y0+h*u[1],z0+h*u[2]+w*v],[-Math.sin(e),u[1]*Math.cos(e),u[2]*Math.cos(e)])}x=x0+f;y=y0+h*u[1];z=z0+h*u[2]+w};
+ const loop=(H,w)=>{const m=Math.round(H*3.83);turn(m,j=>Math.PI*(1-Math.cos(Math.PI*j/m)),w)};
+ if(q.t==='loop')loop(q.v,sd*LANE);
+ if(q.t==='coil'){const n=q.v,R=q.h||24,e=R*3.4,m=Math.round(2*Math.PI*n*R+e),A=[0];for(let j=0;j<m*2;j++){const c=(j+.5)/2;A.push(A[j]+.5*smooth(0,e,c)*smooth(0,e,m-c))}const k=2*Math.PI*n/A[m*2];turn(m,j=>A[Math.round(j*2)]*k,sd*n*LANE,(j,p)=>p/(2*Math.PI*n))}
+ if(q.t==='lean'){tip(sd*al,TIP);loop(q.v,sd*LANE/Math.cos(al));tip(0,TIP)}
+ if(q.t==='wings'){tip(sd*al,TIP);loop(q.v,sd*LANE/Math.cos(al));tip(-sd*al,TIP*1.7);loop(q.v,-sd*LANE/Math.cos(al));tip(0,TIP)}
+ return{P,U,x:Math.round(x),z}}
 function plan(d){ // flat outline: straights joined by arcs, 1 m samples, softened so steering never has to jump
  const n=d.c.length,P=[],B=[],Y=[],edge=[];for(let i=0;i<n;i++){const a=d.c[(i+n-1)%n],c=d.c[i],b=d.c[(i+1)%n];const u=nrm([c[0]-a[0],0,c[1]-a[1]]),v=nrm([b[0]-c[0],0,b[1]-c[1]]);const ang=Math.acos(clamp(dot(u,v),-1,1)),sg=Math.sign(u[2]*v[0]-u[0]*v[2]),R=c[2],q=R*Math.tan(ang/2);
   const s=[c[0]-u[0]*q,0,c[1]-u[2]*q],l=[u[2]*sg,0,-u[0]*sg],o=add(s,l,R),m=Math.max(2,Math.round(R*ang));for(let k=0;k<m;k++){const t=ang*k/m;P.push(add(add(o,l,-R*Math.cos(t)),u,R*Math.sin(t)));B.push(sg*c[3]*Math.PI/180);Y.push(c[4])}
@@ -66,20 +83,21 @@ function plan(d){ // flat outline: straights joined by arcs, 1 m samples, soften
  return{N,X,Z,B:soft(soft(B,14),10),Y:Ys,Y0:Y,edge}}
 export class Ring{
  constructor(d){this.def=d;this.id=d.id;this.name=d.name;const b=plan(d),N=b.N,mod=i=>((i%N)+N)%N;this.pads=[];
-  const items=[];for(const k in d.on)for(const[t,at,v,g]of d.on[k])items.push({t,i:b.edge[k].i0+at,v,g,L:b.edge[k].L-at});items.sort((a,b)=>a.i-b.i);this.items=items;
-  const off=new Float64Array(N),dy=new Float64Array(N),gap=new Uint8Array(N),bk=new Float64Array(N);const SH=HALF*2+4;
+  const items=[];for(const k in d.on)for(const[t,at,v,g,h]of d.on[k])items.push({t,i:b.edge[k].i0+at,v,g,h,at,E:b.edge[k],L:b.edge[k].L-at});items.sort((a,b)=>a.i-b.i);this.items=items;
+  const off=new Float64Array(N),dy=new Float64Array(N),gap=new Uint8Array(N),bk=new Float64Array(N);
   for(const q of items){if(q.t==='swerve'){const n=q.v,A=q.g,L=n*SWERVE;q.end=L;q.lip=0;for(let j=0;j<=L;j++){const h=Math.min(n-1,Math.floor(j/SWERVE)),e=ease(0,30,j)*(1-ease(L-30,L,j)),a=A*(h%2?-1:1)*(1-.22*((h*7+d.id.length*3)%3)/2),w=Math.PI/SWERVE;off[mod(q.i+j)]+=a*e*Math.sin(w*j-h*Math.PI);bk[mod(q.i+j)]-=a*e*Math.sin(w*j-h*Math.PI)*w*w*7}}
    if(q.t==='waves'){q.end=q.v*WAVE;q.lip=0;for(let j=0;j<=q.end;j++)dy[mod(q.i+j)]+=.85*(1-Math.cos(2*Math.PI*j/WAVE))}
    if(q.t==='kick'){/* a rounded crest without an edge: slow cars roll over it, quick ones float */const K=KICK,c=14.5/(K.v*K.v),D=(K.th+K.s)/c;q.lip=K.up+K.hold;q.end=Math.round(q.lip+D+K.land);let h=0;for(let j=0;j<=q.end;j++){dy[mod(q.i+j)]+=Math.max(0,h);h+=j<K.up?K.th*ease(0,K.up,j):j<q.lip?K.th:j<q.lip+D?K.th-c*(j-q.lip):-K.s*(1-ease(0,K.land,j-q.lip-D))}}
    if(q.t==='tunnel'||q.t==='drop'||q.t==='high'){q.end=q.v;q.lip=0}
-   if(q.t==='loop')for(let j=0;j<=75;j++){off[mod(q.i-j)]-=SH/2*(1-ease(0,75,j));}
+   // these end some lanes to the side. The whole straight runs at a slight angle to make up for it, so the way in and out is dead straight
+   if(SHAPES.includes(q.t)){const o=q.o=shape(q),L=Math.floor(q.E.L),r=60,k=o.z/(L-r);let y=0;for(let j=0;j<=L;j++){off[mod(q.E.i0+j)]+=(j>q.at+o.x/2?o.z:0)-y*k;y+=ease(0,r,j)*(1-ease(L-r,L,j))}if(q.t==='lean'||q.t==='wings')for(let j=-90;j<=o.x+90;j++)dy[mod(q.i+j)]+=5.2*ease(-90,0,j)*(1-ease(o.x,o.x+90,j))}
    if(q.t==='wall'||q.t==='over'){/* the road's edges dip while it turns over, so the whole piece stands higher */const L=q.v;for(let j=-72;j<=L+72;j++)dy[mod(q.i+j)]+=4.4*ease(-72,0,j)*(1-ease(L,L+72,j))}
    if(q.t==='jump'||q.t==='mega'){const J=q.J={...(q.t==='mega'?MEGA:JUMP),...(q.v?{gap:q.v}:{})},D=2*J.th*J.v*J.v/FALL;let h=0,sl=0;const top=J.th*(J.up/2+J.hold),flat=(top-J.th*J.land/2)/J.th;q.lip=J.up+J.hold;q.end=q.lip+D+flat+J.land;for(let j=0;j<=q.end;j++){sl=j<J.up?J.th*ease(0,J.up,j):j<q.lip?J.th:j<q.lip+D?J.th*(1-2*(j-q.lip)/D):j<q.lip+D+flat?-J.th:-J.th*(1-ease(0,J.land,j-q.lip-D-flat));dy[mod(q.i+j)]+=h;h+=sl;if(j>q.lip&&j<q.lip+J.gap)gap[mod(q.i+j)]=1}q.rest=h}}
-  // after a loop the straight continues one lane to the side; it eases back over 75 m
   const C=[],U=[],F=[],T=[];const at=(i,o=0)=>{const j=mod(i),a=mod(i-1),c=mod(i+1);const t=nrm([b.X[c]-b.X[a],0,b.Z[c]-b.Z[a]]),l=[t[2],0,-t[0]];const y=b.Y[j]+dy[j];return{p:[b.X[j]+l[0]*(off[j]+o),y,b.Z[j]+l[2]*(off[j]+o)],l,t,b:b.B[j]+bk[j]}};
   const put=(p,u,f=0)=>{C.push(p);U.push(u);F.push(f)};const plain=(i,o=0)=>{const a=at(i,o);put(a.p,add([0,Math.cos(a.b),0],a.l,Math.sin(a.b)),gap[mod(i)])};
-  let i=0,k=0,post=null;while(i<N){const q=items[k];if(q&&i>=q.i){k++;q.s=C.length;if(q.t==='pad'){q.C=C.length;continue}if(q.t==='ice'){q.C=C.length;q.end=q.v;q.lip=0;continue}if(['jump','mega','swerve','waves','tunnel','kick','drop','high'].includes(q.t)){q.C=C.length;continue}
-    const a=at(i);if(q.t==='loop'){const m=Math.round((q.v||60)*3.83),L=m;let x=0,y=0;q.C=C.length;const o0=a.p;for(let j=0;j<=m;j++){const ph=Math.PI*(1-Math.cos(Math.PI*j/m));put(add(add(add(o0,a.t,x),[0,1,0],y),a.l,SH*ease(0,1,j/m)),add([0,Math.cos(ph),0],a.t,-Math.sin(ph)),2);const pm=Math.PI*(1-Math.cos(Math.PI*(j+.5)/m));x+=Math.cos(pm)*L/m;y+=Math.sin(pm)*L/m}q.e=C.length;post={i:i+Math.round(x),s:SH/2};i=post.i+1;for(let j=0;j<=75;j++)off[mod(post.i+j)]+=SH/2*(1-ease(0,75,j));continue}
+  let i=0,k=0;while(i<N){const q=items[k];if(q&&i>=q.i){k++;q.s=C.length;if(q.t==='pad'){q.C=C.length;continue}if(q.t==='ice'){q.C=C.length;q.end=q.v;q.lip=0;continue}if(['jump','mega','swerve','waves','tunnel','kick','drop','high'].includes(q.t)){q.C=C.length;continue}
+    if(q.o){const o=q.o,a=at(i).p,b=at(i-3).p,e=at(i+o.x).p,t=nrm([a[0]-b[0],0,a[2]-b[2]]),l=[t[2],0,-t[0]],W=v=>add(add([0,v[1],0],t,v[0]),l,v[2]),m=o.P.length,rest=add(e,add(a,W(o.P[m-1])),-1);q.C=C.length;put(a,[0,1,0],2);for(let j=0;j<m;j++)put(add(add(a,W(o.P[j])),rest,ease(0,1,(j+1)/m)),W(o.U[j]),2);q.e=C.length;i+=o.x+1;continue}
+    const a=at(i);
     // roll: right round. wall: up on its side, along, and down again (g is the side). over: half a turn, along upside down, the other half
     if(q.t==='roll'||q.t==='wall'||q.t==='over'){const tn=q.v||1,L=q.t==='roll'?tn>1?265:175:q.v,r=4.6;q.C=C.length;for(let j=0;j<=L;j++){const g=at(i+j),u0=j/L,e0=.24;const f=q.t==='wall'?q.g*1.40*ease(0,.34,u0)*(1-ease(.66,1,u0)):q.t==='over'?Math.PI*(ease(0,.36,u0)+ease(.64,1,u0)):2*Math.PI*tn*(u0<e0?u0*u0/(2*e0):u0>1-e0?1-e0-(1-u0)**2/(2*e0):u0-e0/2)/(1-e0);const u=add([0,Math.cos(f),0],g.l,Math.sin(f));put(add(add(g.p,[0,1,0],r),u,-r),u,2)}q.e=C.length;i+=L+1;continue}
     if(q.t==='helix'){const y0=b.Y0[mod(q.i-1)],y1=b.Y0[mod(q.i+1)];a.p[1]=y0;const up=y1-y0,tn=q.v||1,sd=q.g||1,m=Math.round(328*tn+62),L=m,e=62/m;let x=0,z=0,h=0;const area=1-e,ks=2*Math.PI*tn/(L*area);q.C=C.length;const bank=.36;for(let j=0;j<=m;j++){const w=ease(0,e,j/m)*(1-ease(1-e,1,j/m));const f=nrm(add([0,0,0],a.t,Math.cos(h)));const l=add([a.l[0]*sd*Math.cos(h),0,a.l[2]*sd*Math.cos(h)],a.t,-Math.sin(h));put([a.p[0]+a.t[0]*x+a.l[0]*z*sd,a.p[1]+up*lerp(j/m,ease(0,1,j/m),tn>1?.25:1),a.p[2]+a.t[2]*x+a.l[2]*z*sd],add([0,Math.cos(bank*w),0],l,Math.sin(bank*w)),0);h+=w*ks*L/m;x+=Math.cos(h)*L/m;z+=Math.sin(h)*L/m}q.e=C.length;i+=Math.round(x)+1;continue}}
@@ -92,9 +110,9 @@ export class Ring{
   const g=(A,v)=>{v=((v%n)+n)%n;return[A[v*3],A[v*3+1],A[v*3+2]]};this.g=g;for(let v=0;v<n;v++){const t=nrm(add(g(this.C,v+1),g(this.C,v-1),-1));let u=g(this.N,v);u=nrm(add(u,t,-dot(u,t)));const l=cross(u,t);this.T.set(t,v*3);this.N.set(u,v*3);this.L.set(l,v*3)}
   for(let v=0;v<n;v++){const d=add(g(this.T,v+1),g(this.T,v-1),-1);this.K[v]=dot(d,g(this.L,v))/(2*STEP);this.kn[v]=dot(d,g(this.N,v))/(2*STEP)}
   for(const q of items)if(q.t==='pad')this.pads.push({s0:sOf(q.C),s1:sOf(q.C)+22,v:q.v});
-  this.ice=items.filter(q=>q.t==='ice').map(q=>({s0:sOf(q.C),s1:sOf(q.C+q.v)}));this.feat=items.filter(q=>q.t!=='pad'&&q.t!=='ice').map(q=>({t:q.t==='mega'?'jump':q.t,...(q.J?{gap:q.J.gap}:{}),...(q.g?{g:q.g}:{}),...(q.t==='helix'?{tn:q.v||1}:{}),s0:sOf(q.C),s1:q.end?sOf(q.C+Math.round(q.end)):sOf(q.e),lip:q.end?sOf(q.C+Math.round(q.lip)):0}));
+  this.ice=items.filter(q=>q.t==='ice').map(q=>({s0:sOf(q.C),s1:sOf(q.C+q.v)}));this.feat=items.filter(q=>q.t!=='pad'&&q.t!=='ice').map(q=>({t:q.t==='mega'?'jump':q.o?'loop':q.t,...(q.o?{k:q.t,tn:q.t==='coil'?q.v:1}:{}),...(q.J?{gap:q.J.gap}:{}),...(q.g?{g:q.g}:{}),...(q.t==='helix'?{tn:q.v||1}:{}),s0:sOf(q.C),s1:q.end?sOf(q.C+Math.round(q.end)):sOf(q.e),lip:q.end?sOf(q.C+Math.round(q.lip)):0}));
   // boost strips to weave between inside loops and corkscrews, side ramps on the free straights, and nitro bottles
-  this.strips=[];this.ramps=[];this.decks=[];this.rr=[];this.cans=[];this.rI=new Int8Array(n).fill(-1);{for(const f of this.feat){const l=f.s1-f.s0;if(f.t==='loop')[.16,.40,.62,.85].forEach((u,i)=>this.strips.push({s0:f.s0+l*u-8,s1:f.s0+l*u+8,t:i%2?-3.7:3.7,i,of:4}));
+  this.strips=[];this.ramps=[];this.decks=[];this.rr=[];this.cans=[];this.rI=new Int8Array(n).fill(-1);{for(const f of this.feat){const l=f.s1-f.s0;if(f.t==='loop'){const n=Math.max(4,Math.round(l/85));for(let i=0;i<n;i++){const s=f.s0+l*(.14+.72*i/(n-1));this.strips.push({s0:s-8,s1:s+8,t:i%2?-3.7:3.7,i,of:n})}}
      if(f.t==='roll'){const m=l>220?4:3;for(let i=0;i<m;i++){const s=f.s0+l*(.16+.68*i/(m-1));this.strips.push({s0:s-8,s1:s+8,t:i%2?-3.7:3.7,i,of:m})}}
      if(f.t==='wall'||f.t==='over'){const m=4;for(let i=0;i<m;i++){const s=f.s0+l*(.2+.6*i/(m-1));this.strips.push({s0:s-8,s1:s+8,t:i%2?-3.7:3.7,i,of:m})}for(let i=0;i<3;i++)this.cans.push({s:f.s0+l*(.3+.2*i),t:i%2?3.7:-3.7,h:1})}
      if(f.t==='swerve')for(let k=0;k*SWERVE<l-20;k++){const s=f.s0+k*SWERVE+37,sd=-Math.sign(this.K[Math.floor(s/STEP)%n])||1;for(let q=-1;q<2;q++)this.cans.push({s:s+q*7,t:sd*4.6,h:.95})}
@@ -112,7 +130,7 @@ export class Ring{
  rampBy(s,a,sd){for(let k=0;k<=a;k+=6){const i=this.rI[Math.floor((((s+k)%this.len)+this.len)%this.len/STEP)%this.n];if(i>=0&&this.rr[i].t*sd>0)return true}return false}
  // landing: the fall is slowed evenly over the last quarter metre and the whole spring travel, so it ends exactly when the springs are used up:
  // no stop in one picture, no body under the road, no bounce. The springs already carry their part of it
- firm(c,dt){let W=null,on=0;for(const w of c.wh){if(!(w.dp>-9)||w.dp<-1||w.sy===undefined)continue;on+=w.on?w.fz:0;if(!W||w.dp>W.dp)W=w}if(!W)return;const v=c.v,p=c.p,x=W.sx,y=W.sy,z=W.sz,vn=v[0]*x+v[1]*y+v[2]*z,rem=-W.dp;if(rem>c.s.travel+.28)return;
+ firm(c,dt){let W=null,on=0;for(const w of c.wh){if(!(w.dp>-9)||w.dp<-1||w.sy===undefined)continue;on+=w.on?w.fz:0;if(!W||w.dp>W.dp)W=w}if(!W)return;const v=c.v,p=c.p,x=W.sx,y=W.sy,z=W.sz,vn=v[0]*x+v[1]*y+v[2]*z,rem=-W.dp+Math.min(0,vn)*dt;if(rem>c.s.travel+.28)return;
   if(vn<-.05){const need=vn*vn/(2*Math.max(rem,.012)),have=Math.max(0,on/c.s.m-FALL*y),a=Math.min(need-have,900);if(need>3&&a>0){const k=Math.min(a*dt,-vn);v[0]+=x*k;v[1]+=y*k;v[2]+=z*k}}
   if(rem<0){const g=Math.min(-rem,.25);p[0]+=x*g;p[1]+=y*g;p[2]+=z*g}}
  // a car either takes a side ramp with all four wheels or passes beside it: near the edge it is eased to the side it is mostly on
@@ -180,7 +198,7 @@ export class Ring{
   c.bst=Math.max(0,(c.bst||0)-dt);if(on)for(const b of this.pads){const d=q.s-b.s0;if(d>0&&d<b.s1-b.s0&&(b.t?Math.abs(q.t-b.t)<2.4&&q.h>1.4:Math.abs(q.t)<4.4)){const vf=c.vf;if(vf>2){const a=vf<b.v?34:vf<b.v+14?9:0;F[0]+=fx*a*m;F[1]+=fy*a*m;F[2]+=fz*a*m;if(!c.bst)c.pad=1;c.bst=.5}}}
   // strips: each one shoves the car on; the way out of a loop is a slingshot, stronger with every strip hit
   if(c.stick){if(!c.wasSt){c.wasSt=1;c.sn=0;c.so=0;c.sk=null}if(c.sk&&(q.s<c.sk.s0-2||q.s>c.sk.s1+2))c.sk=null;for(const b of this.strips)if(q.s>b.s0&&q.s<b.s1&&Math.abs(q.t-b.t)<2.6&&c.sk!==b){c.sk=b;c.sn++;c.so=b.of;c.sb=.26;c.ev2=['strip',c.sn,b.of]}}
-  else if(c.wasSt){c.wasSt=0;if(on&&c.vf>20){c.sb=.3+.09*c.sn;c.ev2=['sling',c.sn,c.so]}}
+  else if(c.wasSt){c.wasSt=0;if(on&&c.vf>20){c.sb=.3+.09*Math.min(5,c.sn);c.ev2=['sling',c.sn,c.so]}}
   if(c.sb>0){c.sb-=dt;if(c.vf<100){const a=36*m;F[0]+=fx*a;F[1]+=fy*a;F[2]+=fz*a}}
   if(c.stick){for(let e=0;e<3;e++)F[e]-=N[e]*m*(c.air?16:11);{const r2=w[0]*fx+w[1]*fy+w[2]*fz;const s2=N[0]*R[0]+N[1]*R[3]+N[2]*R[6];const a=this.g(this.N,q.i+3),b=this.g(this.N,q.i),dr=(a[0]-b[0])*R[0]+(a[1]-b[1])*R[3]+(a[2]-b[2])*R[6];tor(fx,fy,fz,S.I[0]*clamp((-dr/(3*STEP)*c.vf-r2)*9-s2*40,-40,40))}// hold the nose along the track; steering still moves the car sideways
    const L=q.L,tx=q.T;{const vl=v[0]*L[0]+v[1]*L[1]+v[2]*L[2],a=(inp.steer*5.7-q.t)*(inp.steer?9:2.5)-vl*5.2;/* the tyres do it, see demand() in car.js */c.al=L[0]*R[0]+L[1]*R[3]+L[2]*R[6]<0?-a:a}const e=Math.atan2(fx*L[0]+fy*L[1]+fz*L[2],fx*tx[0]+fy*tx[1]+fz*tx[2]);const st=clamp(inp.steer*.09-clamp(q.t*.012,-.06,.06),-.12,.12),r=w[0]*ux+w[1]*uy+w[2]*uz;tor(ux,uy,uz,S.I[1]*clamp((st-e)*(Math.abs(e)>.2?70:34)-r*8,-44,44))}
@@ -194,14 +212,14 @@ export class Ring{
  // barriers on both sides of the deck
  walls(c,dt){const S=c.s,R=c.R,p=c.p,v=c.v,w=c.w;if(c.tq&&(!c.air||c.tq.h<2.2))this.rampSide(c,dt);if(c.tq&&!c.tq.f)this.firm(c,dt);c.scrape=0;c.wallT=Math.max(0,(c.wallT||0)-dt);const[bf,bb,hw]=S.box;for(let i=0;i<4;i++){const a=i<2?bf:-bb,b=i%2?hw:-hw;const rx=R[0]*b+R[2]*a,ry=R[3]*b+R[5]*a,rz=R[6]*b+R[8]*a;const o=this.project(p[0]+rx,p[1]+ry,p[2]+rz,c.wh[i].hint);if(o.h<-1.3||o.h>(c.air?90:3))continue;const E=HALF-.2,rp=this.rI[o.i]>=0&&!o.f?this.ramp(o):null;let d=Math.abs(o.t)-E,s=-Math.sign(o.t);if(rp&&rp.H>.5&&o.h<rp.H-.12&&c.wh[i].rk!==rp.k){const e=Math.abs(o.t)-(Math.abs(rp.r.t)-rp.r.hw);if(e>0&&d<=0&&o.t*rp.r.t>0){s=-Math.sign(rp.r.t);d=e}}if(d<=0||d>(c.air?40:7))continue;const nx=o.L[0]*s,ny=o.L[1]*s,nz=o.L[2]*s,k=Math.min(d*.6,.5);if(o.h<1.6&&o.f!==1){c.wallT=.25;if(i<2)c.wn=[nx,ny,nz,...o.T]}
    p[0]+=nx*k;p[1]+=ny*k;p[2]+=nz*k;const vx=v[0]+w[1]*rz-w[2]*ry,vy=v[1]+w[2]*rx-w[0]*rz,vz=v[2]+w[0]*ry-w[1]*rx,vn=vx*nx+vy*ny+vz*nz;if(vn>=0)continue;const ux=R[1],uy=R[4],uz=R[7];const cr=(x,y,z)=>(ry*z-rz*y)*ux+(rz*x-rx*z)*uy+(rx*y-ry*x)*uz;const rn=cr(nx,ny,nz),K=1/S.m+rn*rn/S.I[1],j=-1.2*vn/K;const tx=o.T[0],ty=o.T[1],tz=o.T[2],vt=vx*tx+vy*ty+vz*tz,rt=cr(tx,ty,tz),jt=clamp(-vt/(1/S.m+rt*rt/S.I[1]),-.16*j,.16*j);
-   v[0]+=(nx*j+tx*jt)/S.m;v[1]+=(ny*j+ty*jt)/S.m;v[2]+=(nz*j+tz*jt)/S.m;const q=(rn*j+rt*jt)/S.I[1];w[0]+=ux*q;w[1]+=uy*q;w[2]+=uz*q;c.scrape=Math.max(c.scrape,Math.abs(vt));if(-vn>c.hit)c.hit=-vn;(c.hp||(c.hp=[0,0,0]))[0]=p[0]+rx;c.hp[1]=p[1]+ry;c.hp[2]=p[2]+rz}}
+   v[0]+=(nx*j+tx*jt)/S.m;v[1]+=(ny*j+ty*jt)/S.m;v[2]+=(nz*j+tz*jt)/S.m;/* a hit turns the car, but never whips it round */const wy=w[0]*ux+w[1]*uy+w[2]*uz,q0=(rn*j+rt*jt)/S.I[1],q=q0>0?Math.max(0,Math.min(q0,2.8-wy)):Math.min(0,Math.max(q0,-2.8-wy));w[0]+=ux*q;w[1]+=uy*q;w[2]+=uz*q;c.scrape=Math.max(c.scrape,Math.abs(vt));if(-vn>c.hit)c.hit=-vn;(c.hp||(c.hp=[0,0,0]))[0]=p[0]+rx;c.hp[1]=p[1]+ry;c.hp[2]=p[2]+rz}}
  // stand a car on the inside of a loop or corkscrew, whichever way up the road is there
  cling(c,s,t){const a=this.stand(c,s,t),L=a.L,N=a.N,T=a.T,m=[L[0],N[0],T[0],L[1],N[1],T[1],L[2],N[2],T[2]],tr=m[0]+m[4]+m[8];let q;if(tr>0){const k=Math.sqrt(tr+1)*2;q=[(m[7]-m[5])/k,(m[2]-m[6])/k,(m[3]-m[1])/k,k/4]}else if(m[0]>m[4]&&m[0]>m[8]){const k=Math.sqrt(1+m[0]-m[4]-m[8])*2;q=[k/4,(m[1]+m[3])/k,(m[2]+m[6])/k,(m[7]-m[5])/k]}else if(m[4]>m[8]){const k=Math.sqrt(1+m[4]-m[0]-m[8])*2;q=[(m[1]+m[3])/k,k/4,(m[5]+m[7])/k,(m[2]-m[6])/k]}else{const k=Math.sqrt(1+m[8]-m[0]-m[4])*2;q=[(m[2]+m[6])/k,(m[5]+m[7])/k,k/4,(m[3]-m[1])/k]}
   const l=Math.hypot(...q);c.q=q.map(x=>x/l);const h=c.s.cg+.02;for(let e=0;e<3;e++)c.p[e]=a.p[e]+L[e]*t+N[e]*h;c.rot();c.stick=true;return a}
  // stand a car on the road at distance s, t metres left of the middle
  stand(c,s,t=0){const a=this.at(s),h=Math.atan2(a.T[0],a.T[2]);c.place(a.p[0]+a.L[0]*t,a.p[1]+a.L[1]*t,a.p[2]+a.L[2]*t,h,Math.asin(clamp(a.T[1],-1,1)));c.p[1]+=.05;for(const w of c.wh)w.hint=a.i;c.ti=a.i;return a}
  // last safe place before s: never inside a gap, a loop or a roll, and with room to build speed again
- safe(s){let r=s-6;for(const f of this.feat){const d=((s-f.s0)%this.len+this.len)%this.len;const L=f.s1-f.s0;if(!['helix','swerve','waves','tunnel','drop','high'].includes(f.t)&&d<L+4&&!(f.t==='jump'&&d>f.lip-f.s0+f.gap+8))r=f.s0-95}return((r%this.len)+this.len)%this.len}
+ safe(s){let r=s-6;/* one thing can start right behind another, so look again from the new place */for(let k=0;k<4;k++){const f=this.feat.find(f=>{const d=((r+6-f.s0)%this.len+this.len)%this.len,L=f.s1-f.s0;return!['helix','swerve','waves','tunnel','drop','high'].includes(f.t)&&d<L+4&&!(f.t==='jump'&&d>f.lip-f.s0+f.gap+8)});if(!f)break;r=f.s0-95}return((r%this.len)+this.len)%this.len}
  // where a car carries on after R or a roll: right where it is, unless that is inside a loop, a corkscrew or a gap
  spot(s,t=0){for(const f of this.feat){const d=((s-f.s0)%this.len+this.len)%this.len,L=f.s1-f.s0;if(['loop','roll','wall','over'].includes(f.t)&&d<L)return{s,t:clamp(t,-HALF+3,HALF-3),v:46,loop:1};if(f.t==='jump'){/* on the way up to a jump: same spot, with enough speed to clear it. Over the gap: the first road behind it */const a=f.lip-f.s0,u=clamp(t,-HALF+3,HALF-3);if(d<=a-1)return{s,t:u,v:Math.sqrt(Math.max(400,(f.gap>40?56:48)**2-6*(a-d))),loop:1};if(d<a+f.gap+5)return{s:f.lip+f.gap+5,t:u,v:16}}}return{s,t:clamp(t,-HALF+2.4,HALF-2.4),v:0}}
  slot(k){return this.s0-7-Math.floor(k/2)*8}

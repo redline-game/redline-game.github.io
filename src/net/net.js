@@ -1,11 +1,13 @@
 // Client side of a friend room: clock sync, lobby state and smooth remote cars.
-import {lerp} from '../core/util.js';
+import {lerp} from '../core/util.js';import {safeName} from '../core/names.js';
+// names from the server are checked again here, so a changed server cannot show bad ones
+const named=p=>{if(p&&typeof p==='object'&&p.name!=null)p.name=safeName(p.name,'Driver '+(Math.abs(p.id|0)%1000))};
 export class Net{
  constructor(on){this.on=on;this.room=null;this.id=0;this.rem=new Map();this.off=0;this.rtt=1e9;this.res=new Map()}
  join({code,name,car,paint}){this.leave();if(/\.github\.io$/.test(location.hostname))return Promise.reject(Error('Friend rooms need the game’s own server, so they don’t work on this web version yet. Everything else does.'));return new Promise((ok,no)=>{const w=this.ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/room`);let open=false;const to=setTimeout(()=>{if(!open){w.close();no(Error('The room server did not answer.'))}},6000);
   w.onopen=()=>{this.rtt=1e9;for(let i=0;i<5;i++)setTimeout(()=>this.ping(),i*120);this.iv=setInterval(()=>this.ping(),3000);this.send({t:'join',code,name,car,paint})};
   w.onerror=()=>no(Error('Could not reach the room server.'));w.onclose=()=>{clearTimeout(to);clearInterval(this.iv);if(this.ws===w){this.ws=null;const had=this.room;this.room=null;this.rem.clear();if(had)this.on('closed')}};
-  w.onmessage=e=>{const m=JSON.parse(e.data);if(m.t==='pong'){const n=Date.now(),r=n-m.c;if(r<=this.rtt+4){this.rtt=Math.min(this.rtt,r);this.off=m.s+r/2-n}this.lat=r;return}
+  w.onmessage=e=>{const m=JSON.parse(e.data);named(m);for(const l of[m.players,m.table])if(Array.isArray(l))l.forEach(named);if(m.t==='pong'){const n=Date.now(),r=n-m.c;if(r<=this.rtt+4){this.rtt=Math.min(this.rtt,r);this.off=m.s+r/2-n}this.lat=r;return}
    if(m.t==='err'){if(!open){clearTimeout(to);this.ws=null;w.close();no(Error(m.m))}else this.on('err',m.m);return}
    if(m.t==='you')this.id=m.id;else if(m.t==='room'){this.room=m;for(const k of this.rem.keys())if(!m.players.some(p=>p.id===k))this.rem.delete(k);if(!open){open=true;clearTimeout(to);ok(m)}this.on('room',m)}
    else if(m.t==='go'){this.res.clear();this.rem.clear();this.on('go',m.at,m)}else if(m.t==='fin'){this.res.set(m.id,m);this.on('fin',m)}else if(m.t==='s')this.push(m.id,m.d);else this.on(m.t,m)}})}

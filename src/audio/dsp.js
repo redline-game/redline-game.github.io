@@ -32,6 +32,10 @@ export const VOICES={
  solenne:{ord:[[3,1,'engine'],[1.5,.4,'engine'],[3,.4,'low']],lope:[[1.5,.10],[.5,.05]],drive:1.9,asym:.3,form:[[135,1,7],[520,1.4,6],[1050,1.2,-7],[2700,2,4]],lp:4400,hp:80,whis:.26,hum:.16,pop:.25},
  vortex:{ord:[[4,.8,'engine'],[2,.8,'engine'],[4,.3,'low']],lope:[[1,.2],[2,.16]],drive:2.7,asym:.2,form:[[230,1.1,7],[1450,2.4,11],[3000,1.1,-6]],lp:5600,hp:100,whis:.12,pop:.6},
  norden:{ord:[[2,1,'engine'],[4,.45,'engine'],[2,.45,'low']],lope:[[.5,.14],[1,.1]],drive:2.1,asym:.3,form:[[280,1.1,6],[1150,1.8,9],[2600,1.3,4]],lp:6000,hp:80,whis:.45,pop:1},
+ // straight six, smooth and a little hoarse
+ marlow:{ord:[[3,1,'engine'],[1.5,.45,'low'],[6,.3,'engine']],lope:[[.5,.09],[1,.06]],drive:1.6,asym:.28,form:[[240,1.1,6],[780,1.5,7],[1900,1.4,2]],lp:4600,hp:65,whis:0,pop:.55},
+ corvane:{ord:[[6,1,'engine'],[3,.7,'engine'],[3,.3,'low']],lope:[[1.5,.07]],drive:1.8,asym:.12,form:[[480,1,4],[1700,1.4,8],[3600,1.3,6]],lp:9000,hp:90,whis:0,pop:.9},
+ halden:{ord:[[3,1,'engine'],[6,.6,'engine']],lope:[[1.5,.04]],drive:1.9,asym:.1,form:[[700,1,3],[1900,1.3,9],[4000,1.2,6]],lp:9500,hp:130,whis:.3,pop:.7},
  // electric: no firing beats, only a clean, thin motor note that climbs with speed
  arden:{ord:[[1.5,1,'engine'],[3,.7,'engine']],lope:[],drive:.7,asym:.02,form:[[900,2.4,10],[1800,3,8],[260,1,-12]],lp:5200,hp:240,whis:.12,hum:.42,pop:0},
  ironvale:{ord:[[2,.8,'low'],[4,.75,'engine'],[2,.6,'engine']],lope:[[.5,.26],[1.5,.24],[1,.12]],drive:2.2,asym:.4,form:[[150,1,6],[300,1.2,5],[720,1.3,3]],lp:3300,hp:55,whis:0,pop:1}};

@@ -7,7 +7,7 @@ export const ROUTES=[
  {id:'night',name:'Night Descent',s0:5900,s1:3400,weather:'night',text:'Headlights, wet leaves and no second chances.'}
 ];
 // stunt circuits: closed laps, len is one lap in metres
-const RL={neon:[3540,'neon',162],tide:[3868,'neon',193],crown:[4544,'day',232],pier:[3030,'night',213],foundry:[3166,'overcast',155],skyline:[4632,'dusk',226],lagoon:[3690,'golden',171],twins:[3260,'day',218],docks:[3080,'golden',143],works:[2592,'dusk',214],canyon:[4316,'desert',185],frost:[4172,'snow',182],caldera:[3936,'ember',181],cloud:[4980,'cloud',199]};
+const RL={neon:[3780,'neon',162],tide:[3868,'neon',193],crown:[4726,'day',218],pier:[3030,'night',213],foundry:[3166,'overcast',155],skyline:[4632,'dusk',226],lagoon:[3690,'golden',171],twins:[3412,'day',208],docks:[3080,'golden',143],works:[2592,'dusk',214],canyon:[4456,'desert',189],frost:[4172,'snow',182],caldera:[3982,'ember',172],cloud:[5700,'cloud',220]};
 // ---- Medal goals. They all come from the recorded computer laps (public/ghosts/index.json, filled into PACE when the game loads), so they stay right when a road
 // changes and the laps are recorded again. tools/check-goals.mjs drives a clumsy, a medium and a good driver to check them.
 //  time:  recorded Kestrel time x 1.60 (bronze), x 1.27 (silver), x 1.07 (gold). Mountain roads have no stunts that carry you along: x 1.76, 1.35, 1.13
@@ -34,7 +34,7 @@ export const routeOf=id=>ALL.find(r=>r.id===id)||ROUTES[0];
 export const CHAPTERS=['First laps','Finding grip','Air time','Street circuits','Big stunts','The pass at night','New ground','Beat the clock','Drift school','Neon nights','Far places'];
 // laps: fewer laps than usual. lvRoute(level) is the road with the right number of laps
 export const LEVELS=[
- {ch:0,r:'neon',m:'race',laps:1,n:3,k:.74,name:'First Night',tip:'Hold the gas and stay in the race. The road carries you through the loop by itself.'},
+ {ch:0,r:'neon',m:'race',laps:1,n:3,k:.74,name:'First Night',tip:'Hold the gas and stay in the race. The road carries you through the loops by itself.'},
  {ch:0,r:'cedar',m:'time',name:'First Drive',tip:'Brake before the hairpins, then use full throttle once the car points at the exit.'},
  {ch:0,r:'twins',m:'race',n:3,k:.80,name:'Loop the Loop',tip:'Stay on the boost pads before each loop and hold the throttle all the way round.'},
  {ch:1,r:'cedar',m:'drift',name:'Side On',tip:'Turn, then hold Space to slide. Steer to change the line, let go of Space to straighten up.'},
@@ -45,7 +45,7 @@ export const LEVELS=[
  {ch:3,r:'works',m:'drift',name:'Pipe Dream',tip:'Short corners all the way. Swing from left to right and never let the chain drop.'},
  {ch:3,r:'hairpin',m:'time',name:'Hairpin Run',tip:'Downhill the brakes need longer. Lift early.'},
  {ch:4,r:'skyline',m:'race',n:4,k:.90,name:'Skyline',tip:'Stay high on the spiral. Leave it straight and the ridge is yours.'},
- {ch:4,r:'twins',m:'race',n:4,k:.92,name:'Twin Loops Final',tip:'Save nitro for the straight after the second loop.'},
+ {ch:4,r:'twins',m:'race',n:4,k:.92,name:'Twin Loops Final',tip:'Save nitro for the straight after the double loop.'},
  {ch:5,r:'night',m:'time',name:'Night Descent',tip:'Wet leaves outside the racing line. Stay in the dry tracks.'},
  {ch:5,r:'mountain',m:'drift',name:'Mountain Drift',tip:'Six kilometres. Bank a chain before a corner you are unsure of.'},
  {ch:5,r:'skyline',m:'race',n:5,k:.945,name:'Frontier Final',tip:'Every rival is on the limit here. A clean run beats a wild one.'},
@@ -59,7 +59,7 @@ export const LEVELS=[
  {ch:8,r:'lagoon',m:'drift',name:'Lagoon Slalom',tip:'Keep Space held and swing the wheel the other way: the slide swaps sides.'},
  {ch:8,r:'skyline',m:'drift',name:'Sideways Skyline',tip:'The spiral is one long drift if you never lift.'},
  {ch:8,r:'crown',m:'drift',name:'Crown Drifter',tip:'Save the biggest angle for the widest corners.'},
- {ch:9,r:'neon',m:'race',n:3,k:.86,name:'City Lights',tip:'Straighten up before the loop. The pad gives you all the speed you need.'},
+ {ch:9,r:'neon',m:'race',n:3,k:.86,name:'City Lights',tip:'Straighten up before the loops. The pad gives you all the speed you need.'},
  {ch:9,r:'tide',m:'time',name:'Midnight Tide',tip:'The spiral goes round twice on the way down. Stay on the inside and let the bank carry you.'},
  {ch:9,r:'neon',m:'drift',name:'Neon Slide',tip:'The swerves near the end of the lap link into one long drift.'},
  {ch:9,r:'tide',m:'race',n:5,k:.92,name:'Black Water',tip:'Keep the car straight over the jump. The corkscrew starts soon after you land.'},

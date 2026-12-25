@@ -68,11 +68,12 @@ def build(d,scene):
     def m(k,i):
         q=(k,min(P-1,int((i%n)*P/n)));return B.setdefault(q,M())
     # stations: dense where the road bends, sparse where it is straight
-    st=[];last=-99
+    st=[];last=-99;big=any(f.get('k') for f in d['feat']) # wide loops need fewer pieces than tight ones
     for i in range(n+1):
-        j=i%n;bend=max(abs(K[j]),abs(kn[j]));tw=(N[j]-N[(j+3)%n]).length;vb=max(abs(kn[(j+e)%n]) for e in range(-3,4));step=1 if F[j]==2 or vb>.006 else 2 if bend>.003 or tw>.010 or vb>.0016 else 4
+        j=i%n;bend=max(abs(K[j]),abs(kn[j]));tw=(N[j]-N[(j+3)%n]).length;vb=max(abs(kn[(j+e)%n]) for e in range(-3,4));step=(2 if big and vb<.024 and tw<.02 else 1) if F[j]==2 else 1 if vb>.006 else 2 if bend>.003 or tw>.010 or vb>.0016 else 4
         cut=i%(max(1,round(n/P)))==0 or F[j]!=F[(j-1)%n] or F[j]!=F[(j+1)%n]
         if i-last>=step or cut or i==n:st.append(i);last=i
+    fine=lambda i:big and F[i%n]!=1 and any(abs((N[(i+e+1)%n]-N[(i+e)%n]).dot(L[(i+e)%n]))>.022 for e in range(-3,4)) # only the parts that twist get the narrow strips, also right behind a loop
     runs=[]
     cur=[]
     for a in st:
@@ -80,12 +81,12 @@ def build(d,scene):
             if len(cur)>1:runs.append(cur)
             cur=[];continue
         cur.append(a)
-        if len(cur)>1 and int((a%n)*P/n)!=int(((cur[0])%n)*P/n):runs.append(cur);cur=[a]
+        if len(cur)>1 and (int((a%n)*P/n)!=int(((cur[0])%n)*P/n) or fine(a)!=fine(cur[0])):runs.append(cur);cur=[a]
     if len(cur)>1:runs.append(cur)
     prof=[(HALF+.32,.02),(HALF+.32,-.62),(4.4,-1.55),(-4.4,-1.55),(-HALF-.32,-.62),(-HALF-.32,.02)]
     for r in runs:
         k=r[len(r)//2];us=[a*2 for a in r];ts=[HALF,HALF/2,0,-HALF/2,-HALF]
-        if max((N[a%n]-N[(a+1)%n]).length for a in r)>.035 and max(abs(kn[a%n]) for a in r)<.03:ts=[HALF-HALF*q/4 for q in range(9)] # a twisted deck needs narrower strips to stay flat under the wheels
+        if fine(r[0]) or fine(r[-1]) or not big and max((N[a%n]-N[(a+1)%n]).length for a in r)>.035 and max(abs(kn[a%n]) for a in r)<.03:ts=[HALF-HALF*q/4 for q in range(9)] # a twisted deck needs narrower strips to stay flat under the wheels
         m('road',k).strip([[pt(a,t,0) for t in ts] for a in r],us,ts)
         for q in range(5):
             a0,a1=prof[q],prof[q+1];m('steel',k).strip([[pt(a,*a0),pt(a,*a1)] for a in r],us,[0,1],[pt(a,0,-.7) for a in r])
@@ -140,10 +141,10 @@ def build(d,scene):
     # under-truss that carries loops and rolls
     nocol=[]
     for f in d['feat']:
-        a,b=int(f['s0']/2),int(f['s1']/2)
+        a,b=int(f['s0']/2),int(f['s1']/2);hh=0
         if f['t'] in('loop','roll','wall','over'):
             pv=None
-            for i in range(a,b+1,4):
+            for i in range(a,b+1,6 if f.get('k') and max(kn[i%n] for i in range(a,b))<.056 else 4):
                 q=[pt(i,3.1,-1.5),pt(i,-3.1,-1.5),pt(i,0,-4.0)]
                 k=m('steel',i);k.tube(q[0],q[2],.13);k.tube(q[1],q[2],.13)
                 if pv:
@@ -159,31 +160,38 @@ def build(d,scene):
                         p=pt(i,sd*(HALF+.30),-.12);q=pt(i,sd*(HALF+(1.3 if (sd>0)==(lo_==a-22) else 3.6)),-.12);q.y=min(p.y-.5,max(floor(q.x,q.z)-.5,p.y-5.5));row.append([p,q])
                     m('conc',a).strip(row,[i*2 for i in r],[0,4],[pt(i,0,-6) for i in r])
         def blocked(e,p,i):# does a leg from foot e to p cross the space cars use anywhere on the circuit
-            near=[k for k in range(n) if (C[k].x-p.x)**2+(C[k].z-p.z)**2<6400]
+            rr=max(80,math.hypot(e.x-p.x,e.z-p.z)+25)**2;near=[k for k in range(n) if (C[k].x-p.x)**2+(C[k].z-p.z)**2<rr]
             for q in range(0,38):
                 w=e+(p-e)*(q/40)
                 for k in near:
                     if min(abs(k-i),n-abs(k-i))<3:continue
                     d=w-C[k]
-                    if abs(d.dot(T[k]))<2.6 and abs(d.dot(L[k]))<HALF+1.6 and -1.5<d.dot(N[k])<7:return True
+                    if abs(d.dot(T[k]))<(2.6 if hh<90 else 4) and abs(d.dot(L[k]))<HALF+(1.6 if hh<90 else 4.6 if q<5 else 3) and (-5 if hh>90 and q<9 else -1.5)<d.dot(N[k])<7:return True
             return False
         def foot(p,out,side,sd,i,o0,s0):# nearest foot position that keeps the leg clear of the road
             best=None
-            for sp in range(0,46,3):
-                for oq in range(-24,31,6):
+            for sp in range(0,76 if f.get('k') else 46,3):
+                for oq in range(-24,61 if f.get('k') else 31,6):
                     e=p+out*(o0+oq)+side*sd*(s0+sp);e.y=floor(e.x,e.z)-1;cost=sp+abs(oq)*.8
                     if (best is None or cost<best[0]) and not blocked(e,p,i):best=(cost,e)
             return best and best[1]
-        if f['t']=='loop':# two lattice portals: each pair of legs is tied together, stands on plinths and holds the back of the loop
-            top=max(range(a,b),key=lambda i:C[i%n].y);hh=C[top%n].y-C[a%n].y;mid=[a+(top-a)*q//100 for q in(62,86)]+[b-(b-top)*q//100 for q in(62,86)]
+        if f['t']=='loop':# lattice portals on every turn (two on each side of a single loop, one on each side of a turn in a chain): each pair of legs is tied together, stands on plinths and holds the back of the loop
+            hh=max(C[i%n].y for i in range(a,b))-C[a%n].y;tops=[i for i in range(a+9,b-8) if C[i%n].y-C[a%n].y>hh*.5 and all(C[i%n].y>=C[(i+e)%n].y for e in range(-8,9))];tops=[t for q,t in enumerate(tops) if not q or t-tops[q-1]>8];low=[a]+[min(range(x,y),key=lambda i:C[i%n].y) for x,y in zip(tops,tops[1:])]+[b]
+            if f.get('k')=='wings':low[1]=(tops[0]+tops[1])//2
+            fr=(74,) if f.get('k') in('coil','wings') else (62,86);mid=[]
+            for q,t in enumerate(tops):mid+=[low[q]+(t-low[q])*e//100 for e in fr]+[low[q+1]-(low[q+1]-t)*e//100 for e in fr]
+            def two(i):
+                p=pt(i,0,-4.0);out=-N[i%n];out.y=0
+                return out.length>.01 and all(foot(p,out.normalized(),L[i%n],sd,i,(p.y-C[a%n].y)*.30+3,9) for sd in(-1,1))
             for i in mid:
+                i=next((i+e for e in(0,4,-4,8,-8,12,-12) if two(i+e)),i) if f.get('k') else i # a little higher or lower when a leg finds no room
                 p=pt(i,0,-4.0);out=-N[i%n];out.y=0
                 if out.length<.01:continue
                 out.normalize();pr=[]
                 for sd in(-1,1):
                     e=foot(p,out,L[i%n],sd,i,(p.y-C[a%n].y)*.30+3,9)
                     if e is None:print(cid,'no foot',i,sd);continue
-                    w=.9+hh*.012;q=p+L[i%n]*sd*1.4;m('steel',i).lattice(V((e.x,e.y+2,e.z)),q,w,w*.6,.12+hh*.0008);m('conc',i).box(V((e.x,e.y+1,e.z)),V((w,0,0)),V((0,1.3,0)),V((0,0,w)));pr.append((V((e.x,e.y+2,e.z)),q))
+                    w=.9+hh*.012;q=p+L[i%n]*sd*1.4;m('steel',i).lattice(V((e.x,e.y+2,e.z)),q,w,w*.6,.12+hh*.0008,2.6 if d.get('theme')=='sky' or hh>90 else 1.4 if f.get('k') else 1.15);m('conc',i).box(V((e.x,e.y+1,e.z)),V((w,0,0)),V((0,1.3,0)),V((0,0,w)));pr.append((V((e.x,e.y+2,e.z)),q))
                 if len(pr)==2:
                     for u in(.38,.72):
                         x,y=pr[0][0].lerp(pr[0][1],u),pr[1][0].lerp(pr[1][1],u);kk=(i,x,y)
@@ -206,9 +214,9 @@ def build(d,scene):
                 if q%2==0:
                     for sd in(-1,1):
                         p=cc[q]+(lf*sd*.72-up*.69)*R;m('conc',i).tube(V((p.x+lf.x*sd*2,floor(p.x,p.z)-1,p.z+lf.z*sd*2)),p,.9,8,.6)
-        elif f['t'] in('roll','wall','over'):# curved arms, each from its own foot round to the back of the road
+        elif f['t'] in('roll','wall','over') or f.get('k') in('lean','wings'):# curved arms, each from its own foot round to the back of the road
             stp=22 if f['t']=='roll' else 26
-            for i in range(a+10,b-6,stp):
+            for i in range(a+10,b-6,stp) if f['t']!='loop' else [i for i in range(a+8,b-6,10) if abs(T[i%n].y)<.14 and .5<N[i%n].y<.975]:
                 c=pt(i,0,4.6);ax=T[i%n];lf=V((0,1,0)).cross(ax).normalized();up=ax.cross(lf);R=11.0;j=-N[i%n];th=math.atan2(j.dot(up),j.dot(lf))
                 if j.dot(up)<-.93:continue
                 sd=1 if j.dot(lf)>=0 else -1;t0=-math.pi*.25 if sd>0 else -math.pi*.75;t1=th if sd>0 else (th if th<0 else th-2*math.pi)

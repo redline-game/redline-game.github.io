@@ -1,6 +1,6 @@
 // What the menus say about each car. The numbers come from the same figures the physics use, so a longer bar really is a faster car.
 import {CARS} from '../sim/car.js';import {S} from '../game/store.js';import {fmtInt} from '../core/util.js';
-export const ORDER=['kestrel','rf180','norden','ironvale','strada','arden','vortex','solenne'];
+export const ORDER=['kestrel','rf180','marlow','norden','ironvale','strada','arden','corvane','vortex','solenne','halden'];
 const memo=new Map();
 // u: upgrade steps. The steps are worth the same as in game.js: 3.5% torque, 2% grip, 12% nitro each
 export function perf(id,u=S.up[id]||{}){const e=u.e||0,g=u.g||0,n=u.n||0,key=[id,e,g,n].join();if(memo.has(key))return memo.get(key);const s=CARS[id],kT=1+.035*e,mu=s.mu.map(v=>v*(1+.02*g));

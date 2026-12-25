@@ -38,10 +38,10 @@ export class GameAudio{
   this.master=G(0);const cp=this.cp=c.createDynamicsCompressor();cp.threshold.value=-12;cp.knee.value=10;cp.ratio.value=6;cp.attack.value=.003;cp.release.value=.18;// whatever happens at once, the sum never goes over the top
   const lim=c.createWaveShaper(),cv=new Float32Array(2049);for(let i=0;i<2049;i++){const x=(i/1024-1)*2,a=Math.abs(x);cv[i]=Math.sign(x)*(a<.7?a:.7+.28*Math.tanh((a-.7)/.28))}lim.curve=cv;const hf=G(.5);cp.connect(this.master).connect(hf).connect(lim).connect(c.destination);
   this.sfx=G();this.sfx.connect(cp);this.bus=G();this.bus.connect(this.sfx);this.uiG=G();this.uiG.connect(this.sfx);this.mg=G();this.mg.connect(cp);this.music=new Music(c,this.mg,n=>this.buf('stem.'+n));
-  this.tone=F('lowpass',2000,.5);this.eg=G(0);this.tone.connect(this.eg).connect(this.bus);this.dt=F('lowpass',700);this.dt.connect(this.bus);this.rf=F('lowpass',240);this.rf.connect(this.bus);this.ds=0;
+  this.tone=F('lowpass',2000,.5);this.eg=G(0);/* the engine goes through a gentle overdrive (growl under load) and a bass lift, so the gas can be heard and felt */const gr=c.createWaveShaper(),gc=new Float32Array(1025);for(let i=0;i<1025;i++){const x=i/512-1;gc[i]=Math.tanh(x*2.2)/1.35}gr.curve=gc;this.drv=G(.6);this.body=F('lowshelf',150);this.pres=F('peaking',1500,.8);this.tone.connect(this.drv).connect(gr).connect(this.body).connect(this.pres).connect(this.eg).connect(this.bus);this.dt=F('lowpass',700);this.dt.connect(this.bus);this.rf=F('lowpass',240);this.rf.connect(this.bus);this.ds=0;
   // echo between the walls of a tunnel: two short delays that feed each other, only joined up inside one
   {const a=c.createDelay(.2),b=c.createDelay(.2),f=F('lowpass',2300),h=F('highpass',220),fb=G(.52);this.ec=G(0);a.delayTime.value=.043;b.delayTime.value=.071;this.ec.connect(h).connect(a);a.connect(f).connect(b);b.connect(fb).connect(a);this.eo=G(.62);if(c.createStereoPanner){const p=c.createStereoPanner(),q=c.createStereoPanner();p.pan.value=-.6;q.pan.value=.6;a.connect(p).connect(this.eo);b.connect(q).connect(this.eo)}else{a.connect(this.eo);b.connect(this.eo)}}
-  const L=(k,o=this.bus)=>new Loop(this,k,o);this.n={squeal:L('squeal'),skid:L('skid'),drift:L('drift',this.dt),wind:L('wind'),rum:L('skid',this.rf),whis:L('fx.whis'),hum:L('fx.hum'),rush:L('fx.rush'),scrape:L('fx.scrape'),kerb:L('fx.kerb')};this.eng=[];
+  const L=(k,o=this.bus)=>new Loop(this,k,o);this.n={squeal:L('squeal'),squeal2:L('squeal'),spin:L('squeal'),skid:L('skid'),drift:L('drift',this.dt),wind:L('wind'),rum:L('skid',this.rf),whis:L('fx.whis'),hum:L('fx.hum'),rush:L('fx.rush'),scrape:L('fx.scrape'),kerb:L('fx.kerb')};this.eng=[];
   // two places for rivals driving past
   this.pv=[0,1].map(()=>{const f=F('lowpass',4000,.5);f.connect(this.bus);return{f,l:null,id:null}});
   this.setLevels();if(!ctx)this.tm=setInterval(()=>this.music.tick(),300);await this.fetch();for(const n of['shift','pop0','pop1','pop2','land','scrape','ignite','rush','kerb','dump','whis','hum'])this.want('fx',n,1.5);for(const n of['tick','gate','lap','last','finish','m1','m2','m3','win','level','deny'])this.want('ui',n,.8);for(const n of NEED.race)this.want('stem',n,.5);this.on=true;if(this.mk===undefined)this.mk='menu';this.music.play(this.mk)}
@@ -70,24 +70,29 @@ export class GameAudio{
  engine(c,th,dt){const t=this.ctx.currentTime,id=VOICES[c.s.id]?c.s.id:'kestrel',V=VOICES[id],red=c.s.red;if(this.eid!==id){for(const l of this.eng)l.off();this.old=this.eng;this.eid=id;this.bank(id,red,5);this.eng=BANDS.map((_,b)=>new Loop(this,'car.'+id+b,this.tone));this.gear=c.gear;this.ld=0}
   if(this.old?.length){for(const l of this.old)l.off();this.old=this.old.filter(l=>l.s)}
   const rpm=Math.max(red*.1,c.rpm),k=rpm/red,sh=c.sh>0;let i=0;while(i<3&&k>BANDS[i+1])i++;const u=sm(.12,.88,Math.log(k/BANDS[i])/Math.log(BANDS[i+1]/BANDS[i]));
-  const was=this.ld;this.ld=damp(this.ld,sh?.25:th,th>this.ld?16:11,dt);const ld=this.ld,na=c.na||0;
+  const was=this.ld;this.ld=damp(this.ld,sh?.25:th,th>this.ld?22:9,dt);const ld=this.ld,na=c.na||0;
   for(let b=0;b<5;b++){const w=b===i?Math.cos(u*Math.PI/2):b===i+1?Math.sin(u*Math.PI/2):0;this.eng[b].set(w,k/BANDS[b]*(1+na*.02),.035)}
-  this.tone.frequency.setTargetAtTime(Math.min(15000,V.lp*(.2+.6*ld+.3*k*ld+na*.4)+350),t,.04);
+  this.tone.frequency.setTargetAtTime(Math.min(15000,V.lp*(.14+.72*ld+.42*k*ld+na*.4)+320),t,.035);this.drv.gain.setTargetAtTime(.5+ld*.55+na*.25,t,.05);this.body.gain.setTargetAtTime(1.5+6*ld*(1-k*.55),t,.06);this.pres.gain.setTargetAtTime(5*ld*k,t,.06);
   // the limiter cuts the engine in quick, even bites
-  let cut=1;if(k>.985&&th>.4){this.lm=((this.lm||0)+dt*11)%1;cut=this.lm<.5?.45:1}this.eg.gain.setTargetAtTime((.30+ld*.42+k*.16)*cut*(sh?.5:1),t,cut<1||sh?.012:.03);
+  let cut=1;if(k>.985&&th>.4){this.lm=((this.lm||0)+dt*11)%1;cut=this.lm<.5?.45:1}this.eg.gain.setTargetAtTime((.22+ld*.5+k*.2)*cut*(sh?.32:1),t,cut<1||sh?.012:.03);
   // gears
-  if(c.gear!==this.gear){const up=c.gear>this.gear;this.gear=c.gear;if(this.st==='run'&&c.gear>0){this.play('fx.shift',up?.34:.24,(up?1:.86)*R(.95,1.05));if(up&&th>.6&&V.pop>.3&&k>.55)this.play(any(['fx.pop0','fx.pop1','fx.pop2']),.30*V.pop,R(1.1,1.3),{at:.03,lp:2600}).stop(t+.16);if(!up){this.eng[Math.min(4,i+1)].set(.5,k/BANDS[Math.min(4,i+1)]*1.12,.02);this.ld=Math.max(this.ld,.6)}this.shakePad(up?.28:.12,.3,up?55:35)}}
+  if(c.gear!==this.gear){const up=c.gear>this.gear;this.gear=c.gear;if(this.st==='run'&&c.gear>0){this.play('fx.shift',up?.46:.3,(up?1:.86)*R(.95,1.05));if(up&&th>.6)this.play('bump',.2+k*.22,R(.5,.6),{lp:420});if(up&&th>.6&&V.pop>.3&&k>.55)this.play(any(['fx.pop0','fx.pop1','fx.pop2']),.30*V.pop,R(1.1,1.3),{at:.03,lp:2600}).stop(t+.16);if(!up){this.eng[Math.min(4,i+1)].set(.5,k/BANDS[Math.min(4,i+1)]*1.12,.02);this.ld=Math.max(this.ld,.6)}this.shakePad(up?.28:.12,.3,up?55:35)}}
   // gas released at high speed: the exhaust pops, the turbo lets go
   if(th<.15&&was>.6&&!sh)this.lift=k;if(this.lift&&ld<.35){if(this.lift>.5&&V.pop&&this.st==='run'){this.play(any(['fx.pop0','fx.pop1']),V.pop*(.25+.6*this.lift),R(.85,1.1),{pan:R(-.2,.2)});this.pn=V.pop>.7?2:V.pop>.4?1:0;this.pt=R(.45,.8)}if((this.bo||0)>.5&&V.whis>.2)this.play('fx.dump',.5*this.bo,R(.92,1.08));this.lift=0}
   if(this.pn>0&&th<.15){this.pt-=dt;if(this.pt<0){this.pn--;this.pt=R(.4,.9);if(k>.35)this.play('fx.pop2',V.pop*R(.25,.5),R(.85,1.2),{pan:R(-.3,.3)})}}else if(th>.3)this.pn=0;
-  this.bo=damp(this.bo||0,th*sm(.25,.75,k),th>.3?2.6:9,dt);this.set('whis',V.whis*this.bo*this.bo,.62+.55*this.bo+k*.12);this.set('hum',V.hum?V.hum*sm(1,9,c.speed)*(.55+.45*ld):0,.45+c.speed/52)}
+  this.bo=damp(this.bo||0,th*sm(.25,.75,k),th>.3?2.6:9,dt);this.set('whis',V.whis*1.5*this.bo*this.bo,.62+.55*this.bo+k*.12);this.set('hum',V.hum?V.hum*sm(1,9,c.speed)*(.55+.45*ld):0,.45+c.speed/52)}
  // called for every picture while driving; does its work about 30 times a second
  frame(G,dt,c,inp){if(!this.on)return;this.inp=G.input;this.ac=(this.ac||0)+dt;if(this.ac<.032)return;dt=this.ac;this.ac=0;this.sl=false;const st=G.state,t=this.ctx.currentTime;if(st!==this.st){const w=this.st;this.st=st;this.change(G,st,w)}
   let sl=0,lock=false;for(const w of c.wh){if(w.on&&w.slip>sl)sl=w.slip;if(w.on&&inp.brake>.3&&Math.abs(w.om)*c.s.R<c.speed*.4&&c.speed>4)lock=true}const run=st==='run',off=!G.isRing&&Math.abs(G.off)>4.9,d=off?.12:1,sp=c.speed,na=c.na||0,air=c.air,W=G.world;
   this.engine(c,c.thr,dt);
   // drift: a deep rubber growl that swells, opens up and climbs a little the longer the slide is held, with only a hint of squeal on top
-  const dr=!air&&run&&(!!c.dr||Math.abs(c.beta)>.22&&sp>8),sd=sl>.35?clamp((Math.max(.12,Math.abs(c.beta))-.08)/.4,0,1)*clamp(sp/9,0,1):0;this.ds=dr?Math.min(1,this.ds+dt/2.6):Math.max(0,this.ds-dt/.5);const ds=this.ds;this.set('drift',dr?clamp(.3+sd*.34+ds*.2,0,.8)*.85*d:0,.84+sd*.1+ds*.2+sp*.0016,dr?.16:.22);this.dt.frequency.setTargetAtTime(600+sd*900+ds*2300,t,.12);
-  this.set('squeal',dr?ds*sd*.07*d:0,.7+sp*.002);this.set('skid',lock&&!air?.32*d:0,.72+sp*.003);this.set('wind',clamp((sp/62)**1.7*1.3+(air?.2:0),0,1.9),.8+sp*.007+na*.5);this.set('rum',air?0:off?clamp(sp/22,0,.9):clamp(sp/260,0,.14),.35,.08);
+  const dr=!air&&run&&(!!c.dr||Math.abs(c.beta)>.22&&sp>8),sd=sl>.35?clamp((Math.max(.12,Math.abs(c.beta))-.08)/.4,0,1)*clamp(sp/9,0,1):0;this.ds=dr?Math.min(1,this.ds+dt/2.6):Math.max(0,this.ds-dt/.5);const ds=this.ds;const bite=clamp(sp/24,.35,1),pan=clamp(-(c.beta||0)*1.1,-.5,.5);
+  /* the slide starts with a chirp and ends with a short one when the tyres grip again */if(dr&&!this.wd&&sp>9&&t>(this.nc||0)){this.nc=t+.5;this.play('squeal',.34*d*bite,R(1.02,1.14),{off:R(.1,1.6),hp:500,pan}).stop?.(t+R(.2,.3))}if(!dr&&this.wd&&this.wl>.7&&!air&&run&&sp>9)this.play('squeal',.2*d*bite,R(1.16,1.3),{off:R(.1,1.6),hp:700}).stop?.(t+.13);this.wd=dr;this.wl=dr?(this.wl||0)+dt:0;
+  /* rubber roar underneath, two screeches a little apart on top. They wander, so it never sounds like one held note */this.wb=(this.wb||0)+dt*(2.1+sd*2);const w1=Math.sin(this.wb)*.022+Math.sin(this.wb*2.7)*.012,w2=Math.sin(this.wb*1.3+2)*.026;
+  this.set('drift',dr?clamp(.34+sd*.36+ds*.16,0,.85)*.9*d:0,.84+sd*.1+ds*.16+sp*.0016,dr?.07:.2);this.dt.frequency.setTargetAtTime(900+sd*1700+ds*2600,t,.09);
+  this.set('squeal',dr?(.07+sd*.2+ds*.07)*bite*d:0,.8+sd*.09+sp*.0022+w1,dr?.06:.12,pan);this.set('squeal2',dr?(sd*.15+ds*.05)*bite*d:0,.66+sd*.07+sp*.0018+w2,dr?.09:.16,-pan*.6);
+  /* wheels spinning at the start */{let sr=0;if(!dr&&!air&&run&&c.thr>.6&&sp<17)for(let q=2;q<4;q++)if(c.wh[q].on)sr=Math.max(sr,Math.abs(c.wh[q].om)*c.s.R-sp);this.set('spin',sr>1?clamp((sr-1)/9,0,1)*.24*(1-sp/20)*d:0,.9+clamp(sr/40,0,.25),.05)}
+  this.set('skid',lock&&!air?.32*d:0,.72+sp*.003);this.set('wind',clamp((sp/62)**1.7*1.3+(air?.2:0),0,1.9),.8+sp*.007+na*.5);this.set('rum',air?0:off?clamp(sp/22,0,.9):clamp(sp/260,0,.14),.35,.08);
   // nitro: gas and flame, building while it burns
   if(na>.25&&!this.wn&&run){this.play('fx.ignite',.75,R(.94,1.06));this.shakePad(.7,.9,220)}this.wn=na>.25;this.nb=na>.25?Math.min(1,(this.nb||0)+dt/2.2):0;this.set('rush',na>.03?na*(.62+.2*this.nb):0,.86+.2*na+.16*this.nb,na>.25?.06:.16);this.music.heat(na>.25&&run?1:0);
   // metal along the barrier, and the ribs of a kerb
@@ -120,4 +125,4 @@ export class GameAudio{
   // look again a little later: loops that have faded out are then really stopped
   clearTimeout(this.qt);this.qt=setTimeout(()=>{if(this.sl){off();this.echo(false)}},1900)}
 }
-const RED={rf180:7400,strada:7600,kestrel:8500,solenne:8300,vortex:8800,ironvale:6500,norden:7000,arden:15800};
+const RED={rf180:7400,strada:7600,kestrel:8500,solenne:8300,vortex:8800,ironvale:6500,norden:7000,arden:15800,marlow:6800,corvane:8700,halden:11400};

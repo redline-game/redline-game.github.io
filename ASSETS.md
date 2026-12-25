@@ -12,6 +12,7 @@
 - First Person arms, bumstrum, CC BY 4.0, https://sketchfab.com/3d-models/e3c42c05b22944e5839deb8e003f0987 (modified)
 - Shutter 2, laurieannis, CC BY 4.0, https://sketchfab.com/3d-models/10b18e66783e47c08c1f1be5247a0eb9 (modified)
 - Rally car and electric GT (Norden and Arden in game): tevy.dev, CC0 1.0, https://tevy.dev (cut down)
+- Classic 1970s Coupe, Mid-Engine Supercar and Open-Wheel Formula Car (Marlow, Corvane and Halden in game): tevy.dev, CC0 1.0, https://tevy.dev (cut down, repainted)
 - Trees, plants, rocks, lamp, textures and skies: Poly Haven, CC0
 ## Sounds (OpenGameArt)
 - Car Engine Loop 96kHz, 4s; Car tire squeal skid loop; Car Tire Skid Squealing: qubodup, CC BY 3.0 (edited; public/snd/drift.flac is made from them and from Strong Wind Blowing)

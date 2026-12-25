@@ -110,15 +110,16 @@ export class Gfx{
  crop(){const k=this.dyn;if(k===this.part)return;this.part=k;const w=Math.max(innerWidth,320),h=Math.max(innerHeight,240),st=this.r.domElement.style;this.r.setViewport(0,0,w*k,h*k);st.transformOrigin='0 100%';st.transform=k<1?`scale(${1/k})`:'';this.dots()}
  // points are measured in pixels of the picture, so they follow its size
  dots(){const k=ECO?this.dyn:1,H=this.r.domElement.height*k;this.scene.traverse(o=>{const m=o.material;if(!m)return;if(m.isPointsMaterial&&m.sizeAttenuation){m.userData.px??=m.size;m.size=m.userData.px*k}else if(m.uniforms?.uH)m.uniforms.uH.value=H})}
- // dynamic resolution: a smaller picture when many frames are late, back up after a calm spell. If a smaller picture does not help, the processor is the brake and the sharp picture stays.
- // cpu: milliseconds the game's own code took this frame. When that alone fills the frame, a smaller picture can not help, so only a little sharpness is given up
  // a standing picture (pause): full sharpness while it lasts, then back to what the race needed
  sharp(on){if(on===!!this.still)return;this.still=on;if(on)this.was=this.dyn;this.dyn=on?1:this.was??this.dyn;ECO?this.crop():this.resize()}
- adapt(dt,cpu=0){this.cm=(this.cm||0)+(cpu-(this.cm||0))*.03;const ms=dt*1000,lim=LITE?18.6:22,lo=this.cm>12?.84:ECO?.6:.55;this.nf=(this.nf||0)+1;if(ms>lim)this.late=(this.late||0)+1;this.ac=(this.ac||0)+dt;if(this.ac<(ECO?.9:1.5))return;const f=(this.late||0)/this.nf,mean=this.ac/this.nf;this.ac=this.nf=this.late=0;if(this.noAdapt||this.still)return;this.hold=(this.hold||0)-1;
+ // dynamic resolution: a smaller picture when many frames are late, back up after a calm spell. A clearly smaller picture that is hardly faster means the processor is the brake: then the sharp picture comes back and stays for a good while.
+ // The judgement waits for a clear drop in size, because a screen shows 60, 30 or 20 pictures a second and small gains stay hidden between those.
+ adapt(dt){const ms=dt*1000,lim=LITE?18.6:22,lo=ECO?.5:.55;this.nf=(this.nf||0)+1;if(ms>lim)this.late=(this.late||0)+1;this.ac=(this.ac||0)+dt;if(this.ac<(ECO?.9:1.5))return;const f=(this.late||0)/this.nf,mean=this.ac/this.nf;this.ac=this.nf=this.late=0;if(this.noAdapt||this.still)return;this.hold=(this.hold||0)-1;
   const go=k=>{this.dyn=Math.min(1,Math.max(lo,k));this.calm=0;ECO?this.crop():this.resize()};
-  if(this.try){const t=this.try;this.try=null;if(f>.3&&mean>t.mean*.95&&++this.vain>=2){this.vain=0;this.hold=24;go(this.dyn+.2);return}if(mean<=t.mean*.95)this.vain=0}
-  if(f>.3&&this.dyn>lo&&!(this.hold>0)){if(this.rose){this.wait=Math.min(40,(this.wait||4)*2);this.rose=false}this.try={mean};this.vain||=0;go(this.dyn-(f>.7?.16:.08))}
-  else if(f<.06){this.calm=(this.calm||0)+1;if(this.calm>=(this.wait||4)&&this.dyn<1){go(this.dyn+.08);this.rose=true}else if(this.calm>2)this.rose=this.rose&&this.calm<3}else this.calm=0}
+  if(f>.3){if(this.rose){this.wait=Math.min(60,(this.wait||8)*2);this.rose=false}const b=this.from;
+   if(b&&b.dyn-this.dyn>=.3&&mean>b.mean*.9){this.from=null;this.hold=this.rest=Math.min(300,(this.rest||30)*2);go(b.dyn)}
+   else if(this.dyn>lo&&!(this.hold>0)){this.from||={mean,dyn:this.dyn};go(this.dyn-(f>.7?.16:.08))}}
+  else if(f<.06){this.from=null;this.calm=(this.calm||0)+1;if(this.calm>=(this.wait||8)&&this.dyn<1){go(this.dyn+.08);this.rose=true}else if(this.calm>2)this.rose=false}else this.calm=0}
  // night sky over a city: stars, violet haze at the horizon and soft patches of coloured light that show up in the paint of the cars
  neonSky(lit){const c=document.createElement('canvas'),K=lit?.5:2;c.width=1024*K;c.height=512*K;const x=c.getContext('2d');x.scale(K,K);const g=x.createLinearGradient(0,0,0,512);for(const[a,b]of lit?[[0,'#5a5486'],[.3,'#453f70'],[.46,'#6a4a94'],[.53,'#2a2440'],[1,'#1b1828']]:[[0,'#05040f'],[.30,'#0a0720'],[.43,'#1a0f3a'],[.495,'#36195c'],[.52,'#160d2c'],[1,'#080612']])g.addColorStop(a,b);x.fillStyle=g;x.fillRect(0,0,1024,512);
   let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<(lit?0:420);i++){x.fillStyle=`rgba(225,220,255,${(.12+.5*r()*r()).toFixed(2)})`;const z=r()<.06?.9:.5;x.fillRect((r()*2048|0)/2,(r()*410|0)/2,z,z)}
