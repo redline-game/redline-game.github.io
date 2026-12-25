@@ -4,7 +4,7 @@
 
 A browser racing game: stunt circuits, drifting and downhill mountain biking. Built with Three.js and Vite.
 
-Play it: https://rb1-com.github.io/Redline-Frontier/
+Play it: https://redline-game.github.io/
 
 ## Run it yourself
 Needs Node.js 22 or newer.
