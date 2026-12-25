@@ -1,5 +1,9 @@
 const K='redline.v2';const D={name:'Driver',car:'kestrel',paint:{rf180:0,strada:0,kestrel:0,solenne:0,vortex:0,ironvale:0,norden:0,arden:0},best:{},friends:{},xp:0,cr:0,up:{},st:{races:0,wins:0,dist:0,time:0,drift:0,air:0,jumps:0,falls:0,top:0},ch:{},log:[],dh:{},set:{quality:'auto',volume:.6,sfx:1,mus:.6,rumble:true,auto:true,driftAssist:true,abs:true,tc:false,units:'km/h',motion:1,steady:false,touch:'wheel',autogas:true,bikeCam:.5}};
 let s;try{s=JSON.parse(localStorage.getItem(K))}catch{}
+// coming from the old address of the game: its saved progress arrives after the # and is used only if nothing has been earned here yet.
+// Only plain numbers, switches and short simple words get through
+const clean=(v,d=0)=>{if(typeof v==='number')return Number.isFinite(v)?v:0;if(typeof v==='boolean'||v===null)return v;if(typeof v==='string')return/^[\w |.,:#+-]{0,60}$/.test(v)?v:'';if(d>6||typeof v!=='object')return 0;if(Array.isArray(v))return v.slice(0,4000).map(x=>clean(x,d+1));const o={};for(const k in v)if(/^[\w|.:-]{1,60}$/.test(k)&&k!=='__proto__'&&k!=='constructor'&&k!=='prototype')o[k]=clean(v[k],d+1);return o};
+const mv=/^#keep=(.+)$/.exec(globalThis.location?.hash||'');if(mv){try{const q=clean(JSON.parse(decodeURIComponent(escape(atob(mv[1])))));if(q&&typeof q==='object'&&!Array.isArray(q)&&!(s&&(s.xp>0||s.cr>0))){s=q;localStorage.setItem(K,JSON.stringify(q))}}catch{}try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
 export const S={...structuredClone(D),...(s||{})};S.set={...D.set,...S.set};S.paint={...D.paint,...S.paint};S.st={...D.st,...S.st};
 // the circuits were rebuilt: ghosts from the old roads no longer fit them, so only their times are kept, in S.old
 // docks and foundry then got their true lap length, so times from the short laps are set aside too
