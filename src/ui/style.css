@@ -302,3 +302,11 @@ body:not(.mini) #hud .pl:empty{display:none}
 #pad.dhp .tb{transform:scale(.7);transform-origin:100% 100%}
 .touch #pad.dhp .tp{top:64px;bottom:auto;left:auto;right:12px;transform:none}}
 .pl,.dr,.br,.mm,.tg,.tk,.nb{contain:layout style}
+
+/* phones are played sideways: this covers everything while the phone is held upright */
+#turn{display:none}
+@media (orientation:portrait) and (pointer:coarse) and (max-width:600px){#turn{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:#fff;touch-action:none;background:linear-gradient(150deg,#3a1590 0,#170d33 38%,#170d33 58%,#8e1130 100%)}
+#turn svg{width:min(52vw,220px);margin-bottom:14px}#turn .ph{transform-origin:60px 60px;animation:turnp 2.6s ease-in-out infinite}
+#turn b{font-size:34px;line-height:1;font-style:italic;font-weight:700;text-transform:uppercase}#turn p{margin:0;font-size:19px}#turn small{font-size:15px;color:#d6d0ea;max-width:270px}}
+@keyframes turnp{0%,22%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+@media(prefers-reduced-motion:reduce){#turn .ph{animation:none;transform:rotate(-90deg)}}
