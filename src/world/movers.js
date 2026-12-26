@@ -33,7 +33,8 @@ const TAU=Math.PI*2,lip=t=>t*t*(1.55-.55*t);
 export const place=(m,t)=>{const T=m.T,p=(((t/T+m.ph)%1)+1)%1;if(m.k==='lift')return LIFT.h*(smooth(0,.16,p)-smooth(.62,.78,p));if(m.k==='ball')return BALL.L*Math.sin(BALL.A*Math.sin(TAU*p));return(m.k==='plough'?PLOUGH:RIDER).A*Math.sin(TAU*p)};
 export const swing=(m,t)=>BALL.A*Math.sin(TAU*(t/m.T+m.ph));
 const high=m=>BALL.low+BALL.r+BALL.L*(1-Math.cos(m));// middle of the ball above the road
-export function setMovers(W){const D=W.def.mv||MOVERS[W.id]||[];W.mv=D.map(([k,at,ph])=>({k,s:(W.s0+at)%W.len,ph,T:{lift:LIFT,plough:PLOUGH,ball:BALL,rider:RIDER}[k].T}));
+// a player's track brings its own (W.mvi: places on the road), the built-in ones have the list above
+export function setMovers(W){const D=W.mvi?.length?W.mvi:(MOVERS[W.id]||[]).map(([k,at,ph])=>[k,(W.s0+at)%W.len,ph]);W.mv=D.map(([k,s,ph])=>({k,s,ph,T:{lift:LIFT,plough:PLOUGH,ball:BALL,rider:RIDER}[k].T}));
  for(const m of W.mv)if(m.k==='lift'){const r=m.r={s0:m.s,len:LIFT.len,h:LIFT.h,t:0,hw:LIFT.hw,m},id=W.rr.push(r)-1;for(let s=m.s-2;s<=m.s+LIFT.len+2;s+=2)W.rI[Math.floor(((s%W.len)+W.len)%W.len/2)%W.n]=id;for(let q=0;q<3;q++)W.cans.push({kind:'lift',s:m.s+LIFT.len+10+q*8,t:0,h:1.9})}}
 const away=(W,a,b)=>{let d=(a-b)%W.len;if(d<-W.len/2)d+=W.len;if(d>W.len/2)d-=W.len;return d};
 const WEDGE=[[-PLOUGH.nose,0],[0,PLOUGH.hw],[PLOUGH.tail,PLOUGH.hw],[PLOUGH.tail,-PLOUGH.hw],[0,-PLOUGH.hw]];

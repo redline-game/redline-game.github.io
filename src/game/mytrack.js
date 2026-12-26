@@ -18,8 +18,19 @@ export const PIECES={
  j:str('Jump','jump',jEnd(JUMP)+60,[['pad',8,54],['jump',40]]),m:str('Mega jump','jump',jEnd(MEGA)+110,[['pad',8,55],['pad',46,58],['mega',75]]),k:str('Bump','jump',150,[['kick',20]]),w:str('Waves','hill',240,[['waves',20,3]]),
  o:shp('Loop','loop','loop',38,1,0,64,60,[[50,50]]),O:shp('Giant loop','loop','loop',90,1,0,130,70,[[118,54],[70,60]]),c:shp('Double loop','loop','coil',2,1,24,70,60,[[56,56]]),e:shp('Leaning loop','loop','lean',56,-1,45,110,100,[[96,56]]),W:shp('Twin wings','loop','wings',56,1,42,110,100,[[96,56]]),
  q:str('Corkscrew','spin',270,[['pad',8,50],['roll',50]]),Q:str('Double corkscrew','spin',370,[['pad',8,54],['roll',55,2]]),a:str('Wall ride left','drift',400,[['pad',10,52],['wall',85,230,1]]),b:str('Wall ride right','drift',400,[['pad',10,52],['wall',85,230,-1]]),f:str('Upside down','again',470,[['pad',10,54],['over',85,300]]),
- n:str('Swerves','drift',270,[['swerve',20,3,6.5]]),T:str('Tunnel','road',170,[['tunnel',20,130]]),H:str('Upper lane','up',210,[['high',20,170,1]]),i:str('Ice','ice',130,[['ice',25,80]])};
-export const GROUPS=[['Road','sS'],['Bends','lrLRtyuvBC'],['Up and down','hdDxz'],['Jumps','jmkw'],['Loops','oOceW'],['Stunts','qQabfnTHi']];
+ n:str('Swerves','drift',270,[['swerve',20,3,6.5]]),T:str('Tunnel','road',170,[['tunnel',20,130]]),H:str('Upper lane','up',210,[['high',20,170,1]]),i:str('Ice','ice',130,[['ice',25,80]]),
+ // moving pieces (world/movers.js): ['mv', at, kind, phase]
+ A:str('Lift ramp','up',175,[['mv',30,'lift',0]]),G:str('Wrecking balls','spin',170,[['mv',50,'ball',0],['mv',84,'ball',.33],['mv',118,'ball',.66]]),P:str('Sliding ploughs','near',200,[['mv',60,'plough',0],['mv',126,'plough',.4]]),E:str('Sliding boost','bolt',150,[['mv',20,'rider',0],['mv',90,'rider',.5]])};
+// the nine buttons of the track maker: name, icon (or the bend itself), the pieces behind it. The first one that fits is added, the rest are offered as a change
+export const TILES=[['Left','L','LltuB'],['Straight','road','sSnTHi'],['Right','R','RryvC'],['Up','up','hx'],['Down','hill','dDz'],['Jump','jump','jkmw'],['Loop','loop','ocOeW'],['Stunt','spin','qabfQ'],['Moving','bolt','AGPE']];
+export const tileOf=c=>TILES.findIndex(t=>t[2].includes(c));
+// what a button would add behind piece at: the first of its pieces that leaves a road which closes. '' when none does
+export const tries=k=>[...TILES[k][2]].slice(0,k<3?4:3);
+export const fits1=(t,at,c)=>t.parts.length<MAX&&!build({...t,parts:t.parts.slice(0,at+1)+c+t.parts.slice(at+1)}).bad;
+export const fits=(t,at,k)=>tries(k).find(c=>fits1(t,at,c))||'';
+// a track out of nothing: some bends to come round, and always a loop, a jump and something that moves
+export async function surprise(t,rnd,wait){for(let go=0;go<6;go++){let p='';const want=['o','j','AGPE'[rnd()*4|0],'qabfOceWm'[rnd()*9|0],rnd()<.5?'h':'n'].sort(()=>rnd()-.5),sd=rnd()<.5?'LlBt':'RrCy';let turn=0;for(const c of want){for(const q of[c,turn<270?sd[rnd()*3|0]:'s']){if(wait&&await wait()===false)return null;if(!build({...t,parts:p+q}).bad){p+=q;if(sd.includes(q))turn+=Math.abs(PIECES[q].a)}}}
+ if([...want].filter(c=>p.includes(c)).length>=4&&p.length>=7&&/[AGPE]/.test(p))return p}return'oLhLjdL'}
 const START=str('Start','flag',150,[['pad',112,50]]);
 // ---- one road through start, pieces and way back
 const SH={s:u=>u*u*(3-2*u),d:dive,x:u=>u>0?1:0,l:u=>u};
@@ -66,6 +77,8 @@ export function build(t){const w=new Way();w.piece(START);const ends=[[w.x,w.z,w
  const{d,r,hit}=first,bx=r.box,bad=hit?'self':bx[2]-bx[0]>WIDE||bx[3]-bx[1]>WIDE?'wide':r.len>FAR+600?'long':'';return{...out,d,r,len:r.len,hit,bad}}
 // where every piece ends on the finished road, in metres from the line behind the start: [end of the start piece, end of piece 1, ...]
 export function marks(b){const r=b.r,z=r.s0-70,y0=r.at(z).p[1],o=[];let s=0,p=[0,0,0];for(const e of b.ends){const from=s+Math.max(0,Math.hypot(e[0]-p[0],e[1]-p[1])*.6);let bs=from,bd=1e9;for(let q=from;q<r.len;q+=2){const a=r.at(z+q).p,d=Math.hypot(a[0]-e[0],a[2]-e[1])+Math.abs(a[1]-y0-e[2]);if(d<bd){bd=d;bs=q}else if(bd<6&&d>bd+12)break}o.push(s=bs);p=e}return o}
+// takes out as few pieces as it can until the road closes again
+export function mend(t){let p=t.parts;while(p){if(!build({...t,parts:p}).bad)return p;for(let i=p.length-1;i>=0;i--){const q=p.slice(0,i)+p.slice(i+1);if(!build({...t,parts:q}).bad)return q}p=p.slice(0,-1)}return p}
 // ---- the line for the maps
 export function outline(r,n=110){const L=[];for(let i=0;i<n;i++){const p=r.at(r.s0+r.len*i/n).p;L.push([Math.round(p[0]),Math.round(p[2]),+p[1].toFixed(1)])}return L}
 // ---- make it a road of the game
@@ -73,7 +86,7 @@ export function register(t,b=build(t)){if(b.bad)return null;const d=b.d;d.name=t
 // ---- the computer drives the whole race once with two cars. That proves the track can be driven, and gives rivals and medal times.
 // wait: called now and then so the page can draw; it returns false to stop
 export async function drive(id,wait,cars=['kestrel','solenne']){const R=routeOf(id),W=new Ring(circuitOf(id)),H=1/240,all=W.len*R.laps,out={};let done=0;for(const c0 of cars){let best=null;for(const v of[1.2,1]){const c=new Car(CARS[c0]);c.as.drift=true;W.stand(c,W.slot(0),2.5);for(let i=0;i<300;i++)c.step(H,{throttle:0,brake:1,steer:0,hb:true},W);const D=new RingDriver(W,c,v),K=new Recorder();let t=0,last=W.lapS(c.tq.s),d=last-W.len,off=0,m=0,mt=0;
-   while(d<all){const n=D.input(c);c.step(H,n,W);t+=H;K.sample(t,c,n.brake>.1);const l=W.lapS(c.tq.s);let q=l-last;if(q<-W.len/2)q+=W.len;if(q>W.len/2)q-=W.len;d+=q;last=l;if(d>m+5){m=d;mt=t}if(Math.abs(c.tq.t)>11||c.tq.h<-3||t-mt>9){off=1;break}if(wait&&!(Math.round(t*240)%400)&&await wait((done+Math.max(0,d)/all)/cars.length)===false)return null}
+   while(d<all){W.mt=t;const n=D.input(c);c.step(H,n,W);t+=H;K.sample(t,c,n.brake>.1);const l=W.lapS(c.tq.s);let q=l-last;if(q<-W.len/2)q+=W.len;if(q>W.len/2)q-=W.len;d+=q;last=l;if(d>m+5){m=d;mt=t}if(Math.abs(c.tq.t)>11||c.tq.h<-3||t-mt>9){off=1;break}if(wait&&!(Math.round(t*240)%400)&&await wait((done+Math.max(0,d)/all)/cars.length)===false)return null}
    if(!off){best={...K.pack({route:id,car:c0,mode:'time',time:t,score:0,name:'Pace car',pace:true})};break}best=null;out.at=W.lapS(c.tq.s)}if(!best)return{ok:false,at:out.at};out[c0]=best;done++}
  PACE[id+'|time']=out;return{ok:true,time:Object.fromEntries(cars.map(c=>[c,+out[c].time.toFixed(3)]))}}
 // lets the page draw now and then while the computer drives. say(0..1) hears how far it is; go() false stops it
@@ -92,4 +105,5 @@ export function wipe(id){for(const n of['best','friends'])for(const k in S[n])if
 export function forget(id){S.my=mine().filter(t=>idOf(t)!==id);wipe(id);save()}
 export const myRoutes=()=>mine().filter(t=>t.t).map(t=>ALL.find(r=>r.id===idOf(t))||register(t)).filter(Boolean);
 // something to start from
-export const IDEAS=[['Loop the loop','oLhLjdL'],['Air show','jLkLmL'],['Upside down','fLqBL']];
+// name, pieces, place, what is on it
+export const IDEAS=[['Loop the loop','oLhLjdL',0,'A loop and a jump'],['Air show','jLkLmL',11,'Three jumps'],['Upside down','fLqBL',4,'Drive on your head'],['Wrecking yard','GLsLPL',6,'Balls and ploughs'],['Lift off','ALjLEL',14,'Lift ramp and boosts'],['The big one','oLAqLGjL',8,'A bit of everything']];
