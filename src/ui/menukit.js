@@ -1,7 +1,9 @@
 // Small building blocks for the menu pages: icons, medals, maps, sliders and switches. One look for all of them.
-import {MAPS} from '../game/maps.js';import {routeOf,lenOf,MEDALS} from '../game/routes.js';import {fmtTime,fmtInt} from '../core/util.js';
+import {stormAt} from '../world/storm.js';import {MAPS} from '../game/maps.js';import {routeOf,lenOf,MEDALS} from '../game/routes.js';import {fmtTime,fmtInt} from '../core/util.js';
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-export const WX={golden:'Golden hour',day:'Clear day',overcast:'Overcast',rain:'Rain',dusk:'Dusk',night:'Night',neon:'Neon night',desert:'Desert sun',snow:'Snow',ember:'Violet dusk',cloud:'Above the clouds',jungle:'Jungle haze',dunes:'Dune sunset',salt:'Salt glare',toxic:'Toxic night',moon:'Open space',aurora:'Northern lights',deep:'Deep water'};
+export const WX={change:'Changing',golden:'Golden hour',day:'Clear day',overcast:'Overcast',rain:'Rain',dusk:'Dusk',night:'Night',neon:'Neon night',desert:'Desert sun',snow:'Snow',ember:'Violet dusk',cloud:'Above the clouds',jungle:'Jungle haze',dunes:'Dune sunset',salt:'Salt glare',toxic:'Toxic night',moon:'Open space',aurora:'Northern lights',deep:'Deep water'};
+// the choices for one road: no storms where there is no air
+export const wxOf=R=>{if(stormAt(R))return WX;const{change,...o}=WX;return o};
 export const MODES={time:'Time trial',drift:'Drift',race:'Race',tag:'Tag',clock:'Beat the clock'};
 export const km=v=>(v/1000).toFixed(2)+' km',ORD=n=>n+(['','st','nd','rd'][n]||'th'),dist=r=>(lenOf(r)/1000).toFixed(1)+' km';
 export const val=(m,g)=>m==='clock'?km(g.far):m==='drift'?fmtInt(g.score):m==='race'?`${ORD(g.pos)} place`:fmtTime(g.time);

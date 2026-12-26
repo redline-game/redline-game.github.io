@@ -44,7 +44,7 @@ export class Rival{
    const kf=Math.max(Math.abs(this.bend(pr+15)),Math.abs(this.bend(pr+45)),Math.abs(this.bend(pr+75))),straight=kf<.0045;this.tank=Math.min(1,this.tank+dt*(.045+.03*this.h));this.rest-=dt;
    if(this.shot>0){this.shot-=dt;this.tank-=dt*.22;if(kf>.012||this.tank<=0||this.err)this.shot=0;if(this.shot<=0)this.rest=(5+Math.random()*7)*(1-.45*this.h)}
    else if(free&&straight&&this.rest<0&&this.tank>.4&&!this.err){const chase=a&&ad<45||me&&me.prog>pr&&me.prog-pr<90,hunted=b&&bd<16&&C.defend>.5;if(t<4||chase||hunted||u>.8||this.tank>.95)this.shot=C.shot*(.75+Math.random()*.5)}
-   this.na=damp(this.na,this.shot>0?1:0,this.shot>0?7:4,dt);base*=1+.105*this.na;
+   this.na=damp(this.na,this.shot>0?1:0,this.shot>0?7:4,dt);base*=(1+.105*this.na)*(W.pace||1);
    if(this.err){this.err.t+=dt;if(this.err.t>this.err.d){this.err=null;this.next=this.c2*(.6+Math.random()*.9)}}
    else if(t>7){this.next-=dt*(1+(b&&bd<14?C.nerve:0));if(this.next<0&&free){const K=this.bend(pr+8),kind=C.err[Math.random()*C.err.length|0];if(kind==='miss'?straight:Math.abs(K)>.01)this.err={kind,t:0,d:{wide:1.7,slide:1.5,late:1.6,miss:.7}[kind],s:Math.sign(K)||1}}}
    const e=this.err,eu=e?e.t/e.d:0;if(e)base*=e.kind==='late'?eu<.3?1.05:.87:e.kind==='miss'?.9:.89;

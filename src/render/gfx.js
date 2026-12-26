@@ -134,24 +134,34 @@ export class Gfx{
   x.globalCompositeOperation='lighter';for(const[u,q,w,h,col]of[[120,250,130,26,'255,60,160'],[350,246,150,30,'70,90,255'],[560,250,120,24,'30,190,255'],[790,247,160,30,'200,60,255'],[960,250,90,22,'255,70,140']]){x.save();x.translate(u,q);x.scale(w,h);const e=x.createRadialGradient(0,0,0,0,0,1);e.addColorStop(0,`rgba(${col},${lit?.95:.34})`);e.addColorStop(1,`rgba(${col},0)`);x.fillStyle=e;x.fillRect(-1,-1,2,2);x.restore()}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.mapping=THREE.EquirectangularReflectionMapping;t.userData.az=0;return t}
  warmSky(k){const h=WEATHER[k]?.hdr;if(h&&h!=='neon'&&!painted(h)&&!this.hdr[h])sky(h).catch(()=>{})}
- async setWeather(k,az=null){const w=this.w=WEATHER[k];this.wk=k;
-  if(!this.hdr.neon&&w.hdr==='neon'){const t=this.neonSky(),l=this.neonSky(true);this.hdr.neon={t,amb:skyLight(l),env:this.pm.fromEquirectangular(l).texture};l.dispose()}
-  if(!this.hdr[w.hdr]&&painted(w.hdr)){const t=paintSky(w.hdr),l=paintSky(w.hdr,true);this.hdr[w.hdr]={t,amb:skyLight(l),env:this.pm.fromEquirectangular(l).texture};l.dispose()}
-  if(!this.hdr[w.hdr]){const t=await sky(w.hdr);if(this.wk!==k&&this.hdr[w.hdr])return;
+ keep(n,t){
    // locate the sun in the sky image so light and sky agree
    const d=t.image.data,W=t.image.width,H=t.image.height;let b=-1,bi=0;const half=d instanceof Uint16Array;for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){const i=(y*W+x)*4;const v=half?THREE.DataUtils.fromHalfFloat(d[i])+THREE.DataUtils.fromHalfFloat(d[i+1]):d[i]+d[i+1];if(v>b){b=v;bi=y*W+x}}
    const u=(bi%W+.5)/W,th=(u-.5)*2*Math.PI;t.userData.az=Math.atan2(Math.cos(th),Math.sin(th));/* dir=(cos th,.,sin th) */
-   this.hdr[w.hdr]={t,amb:skyLight(t),env:this.pm.fromEquirectangular(t).texture}}
+   this.hdr[n]={t,amb:skyLight(t),env:this.pm.fromEquirectangular(t).texture}}
+ // the grey sky that puddles and paint mirror in a storm
+ async greySky(){if(ECO)return null;if(!this.hdr.overcast){const t=await sky('overcast');if(!this.hdr.overcast)this.keep('overcast',t)}const o=this.hdr.overcast,l=a=>a[0]*.3+a[1]*.55+a[2]*.15;return{env:o.env,m:l(this.hdr[this.w.hdr].amb[0])/Math.max(.01,l(o.amb[0]))}}
+ async setWeather(k,az=null){const w=this.w=WEATHER[k];this.wk=k;if(this.storm){this.storm.view.set(null);this.storm=null}
+  if(!this.hdr.neon&&w.hdr==='neon'){const t=this.neonSky(),l=this.neonSky(true);this.hdr.neon={t,amb:skyLight(l),env:this.pm.fromEquirectangular(l).texture};l.dispose()}
+  if(!this.hdr[w.hdr]&&painted(w.hdr)){const t=paintSky(w.hdr),l=paintSky(w.hdr,true);this.hdr[w.hdr]={t,amb:skyLight(l),env:this.pm.fromEquirectangular(l).texture};l.dispose()}
+  if(!this.hdr[w.hdr]){const t=await sky(w.hdr);if(this.wk!==k&&this.hdr[w.hdr])return;
+   this.keep(w.hdr,t)}
   const H=this.hdr[w.hdr],S=this.scene;const az2=az??2.2;const rot=w.rot??az2-H.t.userData.az; // rotate sky so that its sun is at az
   S.background=H.t;S.environment=H.env;S.backgroundRotation.set(0,rot,0);S.environmentRotation.set(0,rot,0);S.backgroundIntensity=w.bg;S.environmentIntensity=w.env;
   const el=w.el*Math.PI/180;this.sd=new THREE.Vector3(Math.sin(az2)*Math.cos(el),Math.sin(el),Math.cos(az2)*Math.cos(el));
   if(this.stars){this.stars.removeFromParent();this.stars.geometry.dispose();this.stars.material.dispose();this.stars=null}if(w.stars){this.stars=starField(LITE?w.stars*.6|0:w.stars,-.05,az2+Math.PI*.4,.52);S.add(this.stars);this.dots?.()}fogU.uSunDir.value.copy(this.sd);fogU.uSunFog.value.set(w.sunFog);S.fog.color.set(w.fog);fogU.uFogC.value.set(w.fog);S.fog.density=w.den;if(this.bloom)this.bloom.strength=w.bl??.22;
-  ambU.uSky.value.fromArray(H.amb[0]).multiplyScalar(w.env);ambU.uGnd.value.fromArray(H.amb[1]).multiplyScalar(w.env);this.sun.color.set(w.sun);this.sun.intensity=w.sunI;const f=this.fin.uniforms;f.uLift.value.fromArray(w.lift);f.uGain.value.fromArray(w.gain);f.uSat.value=w.sat;f.uExp.value=w.exp;f.uRain.value=w.rain?1:0;if(LITE)this.r.toneMappingExposure=w.exp}
+  ambU.uSky.value.fromArray(H.amb[0]).multiplyScalar(w.env);ambU.uGnd.value.fromArray(H.amb[1]).multiplyScalar(w.env);this.sun.color.set(w.sun);this.sun.intensity=w.sunI;const f=this.fin.uniforms;f.uLift.value.fromArray(w.lift);f.uGain.value.fromArray(w.gain);f.uSat.value=w.sat;f.uExp.value=w.exp;f.uRain.value=w.rain?1:0;if(LITE)this.r.toneMappingExposure=w.exp;
+  // the light without a storm. The evening that falls during a race changes these numbers (life.js), a storm is laid over them (tint)
+  this.L={sun:w.sunI,bg:w.bg,env:w.env,sky:ambU.uSky.value.clone(),gnd:ambU.uGnd.value.clone(),fog:new THREE.Color(w.fog),den:w.den}}
+ // light = this.L with a storm of strength k over it. q: one of STORMS (storm.js), fl: brightness of a flash
+ tint(){const L=this.L;if(!L)return;const T=this.storm,k=T?.k||0,q=T?.q,S=this.scene,fl=(T?.fl||0)*k,s=k?1-k*q.sky:1;this.sun.intensity=L.sun*(k?1-k*q.sun:1);S.backgroundIntensity=L.bg;S.environmentIntensity=L.env*s+fl*.25;{const G=T?.grey,H=this.hdr[this.w.hdr];if(G&&k>.42){/* the change of mirror image hides in a short dip */S.environment=G.env;S.environmentIntensity*=G.m}else if(H&&S.environment!==H.env)S.environment=H.env;if(G)S.environmentIntensity*=1-.35*Math.max(0,1-Math.abs(k-.42)/.2)}
+  ambU.uSky.value.copy(L.sky);ambU.uGnd.value.copy(L.gnd).multiplyScalar(s);const F=S.fog.color.copy(L.fog);if(k){const a=ambU.uSky.value,m=(a.r+a.g+a.b)/3,c=this._c||(this._c=new THREE.Color());a.lerp(c.setRGB(m*q.tint[0],m*q.tint[1],m*q.tint[2]),k*.7).multiplyScalar(s).addScalar(fl*.18);const l=(F.r*.3+F.g*.55+F.b*.15)*q.lum+.006;F.lerp(c.setRGB(l*q.tint[0],l*q.tint[1],l*q.tint[2]),Math.min(.9,k*1.35))}
+  fogU.uFogC.value.copy(F);fogU.uSunFog.value.set(this.w.sunFog).multiplyScalar(1-k*.9);S.fog.density=L.den+(k?k*q.den:0);this.fin.uniforms.uRain.value=this.w.rain?1:q?.flash&&!q.round?k*.8:0}
  shadowAt(p,fwd,range=70){const s=this.sun,c=s.shadow.camera;const k=range*2/s.shadow.mapSize.x*4;const x=Math.round((p.x+fwd.x*range*.62)/k)*k,z=Math.round((p.z+fwd.z*range*.62)/k)*k;
   s.target.position.set(x,p.y,z);s.position.copy(s.target.position).addScaledVector(this.sd,260);if(c.right!==range){c.left=c.bottom=-range;c.right=c.top=range;c.near=20;c.far=620;c.updateProjectionMatrix()}s.target.updateMatrixWorld()}
  // shaders are prepared in the background while the loading text is up
  async prime(root){this.batch.scan();this.dots();rest(this.scene);const t=this.r.getRenderTarget();if(!LITE)this.r.setRenderTarget(this.rt);let p;try{p=this.r.compileAsync(root,this.cam,this.scene)}finally{this.r.setRenderTarget(t)}await Promise.race([p,new Promise(r=>setTimeout(r,12000))])}
  render(dt,speed=0){this.t+=dt;const f=this.fin.uniforms;f.uT.value=this.t%100;f.uSpeed.value=speed;
-  const v=this._v||(this._v=new THREE.Vector3());v.copy(this.cam.position).addScaledVector(this.sd,1000).project(this.cam);const front=this.cam.getWorldDirection(this._d||(this._d=new THREE.Vector3())).dot(this.sd);f.uSun.value.set(v.x*.5+.5,v.y*.5+.5,0);f.uRay.value=front>0&&!this.w.night&&this.w.sunI>2?.55*Math.min(1,front*1.6):0;
+  const v=this._v||(this._v=new THREE.Vector3());v.copy(this.cam.position).addScaledVector(this.sd,1000).project(this.cam);const front=this.cam.getWorldDirection(this._d||(this._d=new THREE.Vector3())).dot(this.sd);f.uSun.value.set(v.x*.5+.5,v.y*.5+.5,0);f.uRay.value=front>0&&!this.w.night&&this.w.sunI>2?.55*Math.min(1,front*1.6)*(1-(this.storm?.k||0)):0;
   this.r.info.reset();if(LITE){this.fr=(this.fr||0)+1;if(this.fr%2&&!ECO)this.r.shadowMap.needsUpdate=true;this.r.render(this.scene,this.cam);return}this.comp.render(dt)}
 }
