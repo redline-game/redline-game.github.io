@@ -77,3 +77,6 @@
 .pg.flat{background:radial-gradient(ellipse 62% 78% at 100% 86%,rgba(232,23,58,.5),transparent),radial-gradient(ellipse 50% 60% at 0 12%,rgba(96,34,214,.38),transparent),linear-gradient(100deg,#18143a,#1a1129)}
 .p-setup .hd h1{font-size:clamp(30px,3.4vw,54px);font-style:italic;text-transform:uppercase;line-height:1}.p-setup .hd h1::before{background:var(--k-red)}.p-setup .hd .bk{border:1.5px solid var(--k-line)}
 .pg.p-setup .body{padding:clamp(4px,1.2vh,14px) clamp(16px,2.4vw,34px) clamp(8px,2vh,18px)}.qx{margin-left:auto;display:flex;gap:8px}.qx .k-btn{min-height:40px;font-size:var(--k-t2)}
+/* Quick Race slides in like the other pages: map from the left, tracks from the right, the rest from below */
+.p-setup:not(.still) .qm{animation:inl .42s var(--ez) both}.p-setup:not(.still) :is(.qv,.ql){animation:inr .42s var(--ez) both}.p-setup:not(.still) .ql{animation-delay:.05s}
+.p-setup:not(.still) :is(.qa,.qo,.qi,.qz){animation:inu .42s .04s var(--ez) both}.p-setup:not(.still) .qo{animation-delay:.07s}.p-setup:not(.still) .qi{animation-delay:.1s}.p-setup:not(.still) .qz{animation-delay:.13s}
