@@ -1,5 +1,5 @@
 // Things to hit on a circuit: side ramps, the boost strips inside loops and corkscrews, and nitro bottles. One draw call for each kind.
-import * as THREE from 'three';import {pbr} from '../render/assets.js';import {LITE} from '../core/quality.js';import {matte,shiny} from '../render/cheap.js';import {RAMP} from './ring.js';
+import * as THREE from 'three';import {pbr} from '../render/assets.js';import {LITE} from '../core/quality.js';import {matte,shiny} from '../render/cheap.js';import {RAMP} from './ring.js';import {settle,hits} from './cans.js';
 const lip=t=>t*t*(1.55-.55*t);
 class G{constructor(){this.p=[];this.u=[]}
  quad(a,b,c,d,ua=[0,0],ub=[1,0],uc=[1,1],ud=[0,1]){this.p.push(...a,...b,...c,...a,...c,...d);this.u.push(...ua,...ub,...uc,...ua,...uc,...ud)}
@@ -26,10 +26,10 @@ export class Action{
   // bottles: a steel cylinder with a collar and valve, turned on a lathe
   const pf=[[0,-.42],[.10,-.42],[.135,-.38],[.14,-.33],[.14,.16],[.13,.24],[.095,.31],[.05,.35],[.05,.40],[.075,.40],[.075,.455],[.03,.47],[.03,.53],[0,.53]].map(([x,y])=>new THREE.Vector2(x,y)),bg=new THREE.LatheGeometry(pf,LITE?14:24);
   const bm=shiny({color:0xffffff,roughness:.26,metalness:.8,envMapIntensity:1.6});bm.onBeforeCompile=s=>{s.vertexShader='varying float vY;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvY=position.y;');s.fragmentShader='varying float vY;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float b=step(-.16,vY)*step(vY,.06),n=step(.33,vY);diffuseColor.rgb=mix(mix(vec3(.03,.10,.62),vec3(.62,.56,.78),b),vec3(.78,.56,.22),n);}').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*.38;')};
-  this.c=w.cans.map(c=>{const a=w.at(c.s);return{s:c.s,p:at(c.s,c.t,c.h+(a.f===1?0:0)),n:a.N,off:0}});this.m=new THREE.InstancedMesh(bg,bm,Math.max(1,this.c.length));this.m.count=this.c.length;this.m.frustumCulled=false;this.g.add(this.m);this.X=new THREE.Matrix4();this.Q=new THREE.Quaternion();this.q2=new THREE.Quaternion();this.V=new THREE.Vector3();this.K=new THREE.Vector3();this.U=new THREE.Vector3(0,1,0);this.Z=new THREE.Vector3(1,0,.2).normalize();this.spin()}
+  this.c=settle(w);this.m=new THREE.InstancedMesh(bg,bm,Math.max(1,this.c.length));this.m.count=this.c.length;this.m.frustumCulled=false;this.g.add(this.m);this.X=new THREE.Matrix4();this.Q=new THREE.Quaternion();this.q2=new THREE.Quaternion();this.V=new THREE.Vector3();this.K=new THREE.Vector3();this.U=new THREE.Vector3(0,1,0);this.Z=new THREE.Vector3(1,0,.2).normalize();this.spin()}
  reset(){for(const c of this.c)c.off=0}
  night(n){this.pad.emissiveIntensity=n>.3?1.5:.9}
  spin(){this.q2.setFromAxisAngle(this.U,this.t*2.4).multiply(this.Q.setFromAxisAngle(this.Z,.32));this.c.forEach((c,i)=>{const k=c.off?0:1.55;this.m.setMatrixAt(i,this.X.compose(this.V.set(c.p[0],c.p[1]+Math.sin(this.t*2+i)*.08,c.p[2]),this.q2,this.K.set(k,k,k)))});this.m.instanceMatrix.needsUpdate=true}
  // moves the bottles; returns how many the player picked up this frame
- step(dt,me){this.t+=dt;this.uT.value=this.t;let n=0;const p=me.p,v=me.v,sp=Math.hypot(v[0],v[1],v[2])+1e-3,ln=sp*dt+1.9;for(const c of this.c){const x=c.p[0]-p[0],y=c.p[1]-p[1],z=c.p[2]-p[2],d2=x*x+y*y+z*z;if(c.off){c.off+=dt;if(c.off>12&&d2>40000)c.off=0;continue}if(d2>160)continue;const a=(x*v[0]+y*v[1]+z*v[2])/sp;if(Math.abs(a)>ln)continue;if(d2-a*a<4.6){c.off=1e-3;n++}}this.spin();return n}
+ step(dt,me){this.t+=dt;this.uT.value=this.t;let n=0;const p=me.p;for(const c of this.c){if(c.off){c.off+=dt;if(c.off>12&&(c.p[0]-p[0])**2+(c.p[1]-p[1])**2+(c.p[2]-p[2])**2>40000)c.off=0;continue}if(hits(c,me,dt)){c.off=1e-3;n++}}this.spin();return n}
 }

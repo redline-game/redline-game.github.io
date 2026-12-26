@@ -1,0 +1,7 @@
+// Unpacks the KTX2 pictures of a downloaded model to PNG. node tools/ktx-png.mjs in.glb outdir [names...]
+import {readFileSync} from 'node:fs';import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {MeshoptDecoder} from 'meshoptimizer';import sharp from 'sharp';import {createRequire} from 'node:module';
+await MeshoptDecoder.ready;const P=new URL('../node_modules/three/examples/jsm/libs/basis/',import.meta.url),BASIS=new Function('__filename','__dirname','require','module','exports',readFileSync(new URL('basis_transcoder.js',P),'utf8')+';return BASIS')('','',createRequire(import.meta.url),{},{});
+const M=await new Promise(r=>{const q=BASIS({wasmBinary:readFileSync(new URL('basis_transcoder.wasm',P))});q.then(m=>{delete m.then;r({m})})}).then(x=>x.m);M.initializeBasis();
+const d=await new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder}).read(process.argv[2]);const want=process.argv.slice(4);
+for(const t of d.getRoot().listTextures()){if(want.length&&!want.includes(t.getName()))continue;const f=new M.KTX2File(new Uint8Array(t.getImage()));const w=f.getWidth(),h=f.getHeight();f.startTranscoding();const o=new Uint8Array(f.getImageTranscodedSizeInBytes(0,0,0,13));const ok=f.transcodeImage(o,0,0,0,13,0,-1,-1);f.close();f.delete();await sharp(Buffer.from(o),{raw:{width:w,height:h,channels:4}}).removeAlpha().png().toFile(`${process.argv[3]}/${t.getName()}.png`);console.log(t.getName(),w,h,ok)}
+process.exit(0);

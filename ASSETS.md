@@ -13,12 +13,22 @@
 - Shutter 2, laurieannis, CC BY 4.0, https://sketchfab.com/3d-models/10b18e66783e47c08c1f1be5247a0eb9 (modified)
 - Rally car and electric GT (Norden and Arden in game): tevy.dev, CC0 1.0, https://tevy.dev (cut down)
 - Classic 1970s Coupe, Mid-Engine Supercar and Open-Wheel Formula Car (Marlow, Corvane and Halden in game): tevy.dev, CC0 1.0, https://tevy.dev (cut down, repainted)
+- Muscle Car and Dune Buggy (Brannock and Harrow in game): tevy.dev, CC0 1.0, https://tevy.dev/models/muscle-car and /dune-buggy (cut down; the buggy repainted, whip flag removed, driver added)
 - Trees, plants, rocks, lamp, textures and skies: Poly Haven, CC0
+## Sounds (Freesound, downloaded 2026-12-25, all edited)
+- Audi R8 Idling Reving Backfire, Jonas_Jocys, **CC BY 4.0 (must be credited)**, https://freesound.org/s/457733/ (public/snd/r8.flac, pops.flac)
+- Acceleration of a Sports Car Engine, florianreichelt, CC0, https://freesound.org/s/457560/ (v10.flac)
+- Lambo idle and rev, cheesepuff, CC0, https://freesound.org/s/112075/ (v12.flac)
+- S63 AMG V8 Engine Revs, marcelweiss, CC0, https://freesound.org/s/505321/ and Big Block V8 Rev, Henaway, CC0, https://freesound.org/s/127980/ (v8.flac)
+- Turbo Spooling and Blow Off, EwanPenman11, CC0, https://freesound.org/s/659544/ (turbo.flac)
+- Car Crash (with Glass), magnuswaker, CC0, https://freesound.org/s/592388/ (smash.flac)
+- The engine files are held at one pitch and joined into loops with the scripts in tools/raw/snd
+
 ## Sounds (OpenGameArt)
 - Car Engine Loop 96kHz, 4s; Car tire squeal skid loop; Car Tire Skid Squealing: qubodup, CC BY 3.0 (edited; public/snd/drift.flac is made from them and from Strong Wind Blowing)
 - Strong Wind Blowing: Flixberry Entertainment, CC BY 4.0 (edited)
 - racing car engine sound loops: domasx2, CC0. Crash Collision: qubodup, CC0. Car Sound Effects Pack: GGBotNet, CC0
-- The six engine sounds, turbo, electric motor, nitro, gear change, exhaust pops, landing, metal scrape and kerb are built while the game runs from the recordings above (src/audio/dsp.js), so the same licences apply
+- The engine sounds, turbo, electric motor, nitro, gear change, exhaust pops, landing, metal scrape and kerb are built while the game runs from the recordings above (src/audio/dsp.js), so the same licences apply
 - Music and menu sounds: made for this game as code (src/audio/score.js, src/audio/dsp.js), no outside material
 ## Downhill bike mode
 - XX century italian house, yarogor, CC BY 4.0, https://sketchfab.com/3d-models/4c0c8c1244b84e3b97288867f47f5f04 (windows and doors used, reduced)

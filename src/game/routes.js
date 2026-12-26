@@ -1,4 +1,4 @@
-import {STEP} from '../world/track.js';import {clamp} from '../core/util.js';import {CIRCUITS} from '../world/ring.js';import {S,save} from './store.js';
+import {STEP} from '../world/track.js';import {clamp} from '../core/util.js';import {CIRCUITS,circuitOf,addCircuit} from '../world/ring.js';import {S,save} from './store.js';
 // s0/s1 are metres along the pass; a route with s1<s0 is driven downhill.
 export const ROUTES=[
  {id:'cedar',name:'Cedar Climb',s0:60,s1:1560,weather:'golden',text:'Two hairpins and a fast run through the trees.'},
@@ -8,6 +8,8 @@ export const ROUTES=[
 ];
 // stunt circuits: closed laps, len is one lap in metres
 const RL={neon:[3780,'neon',162],tide:[3868,'neon',193],crown:[4726,'day',218],pier:[3030,'night',213],foundry:[3166,'overcast',155],skyline:[4632,'dusk',226],lagoon:[3690,'golden',171],twins:[3412,'day',208],docks:[3080,'golden',143],works:[2592,'dusk',214],canyon:[4456,'desert',189],frost:[4172,'snow',182],caldera:[3982,'ember',172],cloud:[5700,'cloud',220]};
+// the far worlds bring their own light, and their length comes with the circuit
+const FARW={jungle:'jungle',dunes:'dunes',salt:'salt',toxic:'toxic',moon:'moon',aurora:'aurora',reef:'deep'};
 // ---- Medal goals. They all come from the recorded computer laps (public/ghosts/index.json, filled into PACE when the game loads), so they stay right when a road
 // changes and the laps are recorded again. tools/check-goals.mjs drives a clumsy, a medium and a good driver to check them.
 //  time:  recorded Kestrel time x 1.60 (bronze), x 1.27 (silver), x 1.07 (gold). Mountain roads have no stunts that carry you along: x 1.76, 1.35, 1.13
@@ -18,20 +20,22 @@ export const PACE={};
 const REC={cedar:45.3,hairpin:60.4,mountain:172.9,night:73.7},DRE={cedar:3340,hairpin:6890,mountain:16200,night:7040};
 const TF=[1.6,1.27,1.07],TR=[1.76,1.35,1.13],CF=[25,55,140],DF=[.1,.42,.8],nice=v=>{const q=v<2000?100:v<10000?250:1000;return Math.max(q,Math.round(v/q)*q)};
 // seconds the computer needs for the whole event
-export const recorded=r=>PACE[r.id+'|time']?.kestrel?.time||(r.ring?RL[r.id][2]:REC[r.id]);
+export const recorded=r=>PACE[r.id+'|time']?.kestrel?.time||(r.my?r.lap*r.laps/36:r.ring?RL[r.id]?.[2]||r.lap*r.laps/42:REC[r.id]);
 // a: angle in degrees. part: how much of a bend is a slide, falling from full at radius r0 to nothing at r1 (wide bends are too quick to slide). The chain grows as in drift.js
 function slideScore(c,laps,{a,part,r0,r1}){const P=c.c,n=P.length,B=P.map((b,i)=>{const p=P[(i+n-1)%n],q=P[(i+1)%n],h=Math.atan2(b[0]-p[0],b[1]-p[1]),g=Math.atan2(q[0]-b[0],q[1]-b[1]),t=Math.abs(Math.atan2(Math.sin(g-h),Math.cos(g-h)));return{r:b[2],m:t*b[2],k:b[2]*Math.tan(Math.min(1.4,t/2)),d:Math.hypot(b[0]-p[0],b[1]-p[1])}});let sum=0,run=0,gap=9;
  for(let l=0;l<laps;l++)for(let j=0;j<n;j++){const b=B[j],v=Math.min(34,Math.sqrt(11*b.r)),w=part*clamp((r1-b.r)/(r1-r0),0,1);gap+=Math.max(0,b.d-b.k-B[(j+n-1)%n].k)/38;if(w<=.02){gap+=b.m/v;continue}if(gap>2)run=0;let t=b.m*w/v;gap=b.m*(1-w)/v;for(;t>0;t-=.05){sum+=v*3.6*a*.12*Math.min(5,1+Math.floor(run/2))*Math.min(.05,t);run+=.05}}return sum}
 const MID={a:14,part:.8,r0:30,r1:65},GOOD={a:21,part:1.2,r0:20,r1:80};
-const times=r=>(r.ring?TF:TR).map(f=>{const t=recorded(r)*f;return Math.round(t)}),drifts=r=>r.ring?(c=>{const m=slideScore(c,r.laps,MID);return[nice(m*.2),nice(m),nice(Math.max(m*1.8,slideScore(c,r.laps,GOOD)))]})(CIRCUITS.find(c=>c.id===r.id)):DF.map(f=>nice((PACE[r.id+'|drift']?.kestrel?.score||DRE[r.id])*f));
+const times=r=>(r.ring?TF:TR).map(f=>{const t=recorded(r)*f;return Math.round(t)}),drifts=r=>r.ring?(c=>{const m=slideScore(c,r.laps,MID);return[nice(m*.2),nice(m),nice(Math.max(m*1.8,slideScore(c,r.laps,GOOD)))]})(circuitOf(r.id)):DF.map(f=>nice((PACE[r.id+'|drift']?.kestrel?.score||DRE[r.id])*f));
 const goalsOf=r=>Object.defineProperties(r,{time:{get(){return times(r)}},drift:{get(){return drifts(r)}}});
 ROUTES.forEach(goalsOf);
-export const RINGS=CIRCUITS.map(c=>goalsOf({id:c.id,name:c.name,ring:true,laps:c.laps,lap:RL[c.id][0],weather:RL[c.id][1],text:c.text}));
+export const RINGS=CIRCUITS.map(c=>goalsOf({id:c.id,name:c.name,ring:true,laps:c.laps,lap:c.lap||RL[c.id][0],weather:FARW[c.id]||RL[c.id][1],own:!!c.own,text:c.text}));
 export const ALL=[...RINGS,...ROUTES];
+// a track made by a player: from now on it is a circuit like the others, only not in the lists of built-in roads
+export function addRoute(d,lap,weather){addCircuit(d);let r=ALL.find(x=>x.id===d.id);if(!r)ALL.push(r=goalsOf({id:d.id,ring:true,my:true}));return Object.assign(r,{name:d.name,base:d.base,laps:d.laps,lap,weather,text:d.text})}
 export const routeOf=id=>ALL.find(r=>r.id===id)||ROUTES[0];
 // The career. Every level states one clear goal; k is the pace of the quickest rival (1 = the computer's best lap).
 // Later levels in a chapter raise the pace or add rivals, and each chapter opens with an easier one in a new skill.
-export const CHAPTERS=['First laps','Finding grip','Air time','Street circuits','Big stunts','The pass at night','New ground','Beat the clock','Drift school','Neon nights','Far places'];
+export const CHAPTERS=['First laps','Finding grip','Air time','Street circuits','Big stunts','The pass at night','New ground','Beat the clock','Drift school','Neon nights','Far places','Other worlds'];
 // laps: fewer laps than usual. lvRoute(level) is the road with the right number of laps
 export const LEVELS=[
  {ch:0,r:'neon',m:'race',laps:1,n:3,k:.74,name:'First Night',tip:'Hold the gas and stay in the race. The road carries you through the loops by itself.'},
@@ -71,13 +75,20 @@ export const LEVELS=[
  {ch:10,r:'canyon',m:'drift',name:'Dust Devil',tip:'The wide bowls hold one slide from entry to exit.'},
  {ch:10,r:'frost',m:'race',n:5,k:.92,name:'Avalanche',tip:'Rivals slow down for the ice too. Pass them on the climb after it.'},
  {ch:10,r:'cloud',m:'clock',name:'Falling Sky',tip:'Bottles in the upside-down stretch pay for the next jump.'},
- {ch:10,r:'caldera',m:'race',n:5,k:.945,name:'Last One Out',tip:'Everything you have learned, on one lap. No mistakes.'}];
+ {ch:10,r:'caldera',m:'race',n:5,k:.945,name:'Last One Out',tip:'Everything you have learned, on one lap. No mistakes.'},
+ {ch:11,r:'jungle',m:'race',n:3,k:.84,name:'Into the Green',tip:'Hold the inside line on the way up the spiral.'},
+ {ch:11,r:'dunes',m:'time',name:'Sand Sea',tip:'Stay on the gas over the waves. The car floats, then settles.'},
+ {ch:11,r:'salt',m:'race',n:4,k:.88,name:'Glass Road',tip:'Long straights. Save your nitro for them.'},
+ {ch:11,r:'toxic',m:'drift',name:'Green Glow',tip:'The swerves link into one long chain.'},
+ {ch:11,r:'aurora',m:'race',n:4,k:.90,name:'Northern Lights',tip:'Turn before the ice, never on it.'},
+ {ch:11,r:'reef',m:'time',name:'Deep Dive',tip:'Two turns down, two turns up. Keep to the inside on both.'},
+ {ch:11,r:'moon',m:'race',n:5,k:.93,name:'One Giant Loop',tip:'Hit both pads before the giant loop and keep the wheel straight.'}];
 export const lvRoute=l=>{const r=routeOf(l.r);return l.laps?{...r,laps:l.laps}:r};
 // The race for new players became the first event, so every later event moved up by one. Results of older saved games move along once.
 if(S.ord!==1){for(const n of['best','friends','old']){const B=S[n];if(!B)continue;const N={};for(const k in B){const m=/^(\w+\|race\|)(\d+)$/.exec(k);N[m?m[1]+(+m[2]+1):k]=B[k]}S[n]=N}S.ord=1;save()}
 const speedOf=r=>r.lap*r.laps/recorded(r),clockGoals=r=>CF.map(t=>Math.round(speedOf(r)*t/100)*100);
 // eight gates a lap. Each gives a bit less time than a quick driver needs, and slightly less every time.
-export const CLOCK={start:25,gates:8,add:(r,n)=>r.lap/8/speedOf(r)*1.017*Math.max(.45,.95-.012*n)};
+export const CLOCK={start:25,gates:8,add:(r,n)=>r.lap/8/speedOf(r)*1.017*(r.id==='jungle'?1.1:1)*Math.max(.45,.95-.012*n)};/* the jungle climbs right after the start */
 export const MEDALS=['Bronze','Silver','Gold'];
 export const goals=(id,mode,lv)=>lv?.goal||(mode==='race'?[3,2,1]:mode==='clock'?clockGoals(routeOf(id)):routeOf(id)[mode]);
 export const medal=(id,mode,run,lv)=>{if(!run)return 0;const t=goals(id,mode,lv);return t.filter(v=>mode==='drift'?run.score>=v:mode==='clock'?run.far>=v:mode==='race'?run.pos<=v:run.time<=v).length};

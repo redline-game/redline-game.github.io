@@ -26,6 +26,8 @@ export class Rival{
  reset(){this.k=this.k0*(1+(Math.random()-.5)*.026);this.t=0;this.gt=0;this.back=this.d0;this.prog=this.start-this.d0;this.off=this.lane;this.vo=0;this.v=0;this.rate=this.c.launch;this.na=0;this.tank=.55+Math.random()*.3;this.shot=0;this.rest=this.kind==='starter'?1.4:7+Math.random()*6;this.err=null;this.next=this.c.slip*(.45+Math.random());this.hop=null;this.duck=0;this.guard=0;this.gc=3;this.yaw=0;this.lp=null;this.done=false;this.at=null;this.tx=null;this.rev=0;this.rt=Math.random()*9;this.wob=this.slot*2.1+Math.random();this.sv.reset()}
  // time at the flag. Before that: what it will be if nothing else happens
  get time(){return this.at??this.t+Math.max(.02,(this.g.timeAt(this.fin)-this.gt)/Math.max(.5,this.k))}
+ // out of a knockout race: roll to the side of the road and stop
+ retire(){if(this.at==null){this.at=this.t;this.lane=this.off<0?-3.6:3.6;this.tx={s:this.prog,v:this.v,e:this.prog+Math.max(30,this.v*2.2)}}}
  bend(s){const n=this.W.n;return this.kr[((Math.floor((this.W.s0+s)/2)%n)+n)%n]}
  step(t,dt,p,me,finish,all){
   const W=this.W,g=this.g,C=this.c;if(t<=0){if(this.t>0)this.reset();this.grid(dt,p);return p}
@@ -68,7 +70,7 @@ export class Rival{
   const f=clamp(this.gt*20,0,n-1.001),j=Math.floor(f);let q=lerp(g.s[j],g.s[j+1],f-j)-this.back;
   // past the flag: ease off and roll to a stop, one behind the other
   if(this.at==null&&q>=this.fin){this.at=t;this.tx={s:q,v:Math.max(20,this.v),e:this.fin+116-this.slot*9}}
-  if(this.at!=null&&dt>0){const x=this.tx;x.v=Math.max(0,Math.min(x.v-dt*5,(x.e-x.s)*.75));x.s+=x.v*dt;q=x.s;this.done=q>this.fin+4;this.off=damp(this.off,this.lane*1.3,.8,dt);this.yaw=damp(this.yaw,0,4,dt);this.na=damp(this.na,0,5,dt)}else if(this.at!=null)q=this.tx.s;
+  if(this.at!=null&&dt>0){const x=this.tx;x.v=Math.max(0,Math.min(x.v-dt*5,(x.e-x.s)*.75));x.s+=x.v*dt;q=x.s;this.done=q>this.fin+4||this.at<this.t-2;this.off=damp(this.off,this.lane*1.3,.8,dt);this.yaw=damp(this.yaw,0,4,dt);this.na=damp(this.na,0,5,dt)}else if(this.at!=null)q=this.tx.s;
   const sv=this.sv;if(dt>0){const o=this.off+sv.x,lim=Math.abs(o)>2.6&&W.rampBy(W.s0+q-4,30,Math.sign(o))?Math.max(2.6,Math.abs(o)-9*dt):HALF-1.9,m=sv.step(dt,p,W.at(W.s0+q),this.off,lim);if(m&&this.at==null){this.gt=Math.max(0,this.gt+clamp(m/Math.max(8,ls),-.2,.2));q+=m}
    // last word: two computer cars are never in the same place
    if(all&&this.at==null)for(const o of all){if(o===this||o===me||o.done)continue;const d=o.prog-q;if(d>0&&d<LEN-.5&&Math.abs(at(o)-at(this))<WID-.25){const m=Math.min(LEN-.5-d,16*dt);q-=m;this.gt=Math.max(0,this.gt-m/Math.max(8,ls));this.rate=Math.min(this.rate,Math.max(.2,o.v/ls))}}

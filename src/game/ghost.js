@@ -3,11 +3,13 @@ import {clamp,lerp} from '../core/util.js';import {CARS} from '../sim/car.js';
 const HZ=20,B=22;
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
 const un=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+// rows of [x,y,z, four of the turn, steering, brake] as text
+export function packRun(buf){const u=new Uint8Array(buf.length*B),d=new DataView(u.buffer);buf.forEach((a,i)=>{const o=i*B;for(let k=0;k<3;k++)d.setFloat32(o+k*4,a[k],true);for(let k=0;k<4;k++)d.setInt16(o+12+k*2,Math.round(clamp(a[3+k],-1,1)*32767),true);d.setInt8(o+20,Math.round(clamp(a[7],-1,1)*127));d.setInt8(o+21,a[8])});return{n:buf.length,data:b64(u)}}
 export class Recorder{
  constructor(){this.reset()}
  reset(){this.buf=[];this.n=0;this.splits=[]}
  sample(t,c,brake){while(this.n<=t*HZ&&this.n<HZ*900){this.buf.push([...c.p,...c.q,c.steer,brake?1:0]);this.n++}}
- pack(meta){const u=new Uint8Array(this.n*B),d=new DataView(u.buffer);this.buf.forEach((a,i)=>{const o=i*B;for(let k=0;k<3;k++)d.setFloat32(o+k*4,a[k],true);for(let k=0;k<4;k++)d.setInt16(o+12+k*2,Math.round(clamp(a[3+k],-1,1)*32767),true);d.setInt8(o+20,Math.round(clamp(a[7],-1,1)*127));d.setInt8(o+21,a[8])});return{v:1,...meta,n:this.n,splits:this.splits,data:b64(u)}}
+ pack(meta){return{v:1,...meta,splits:this.splits,...packRun(this.buf)}}
 }
 export class Ghost{
  constructor(g){this.meta=g;const u=un(g.data);const n=this.n=Math.floor(u.length/B),d=new DataView(u.buffer);this.a=new Float32Array(n*9);for(let i=0;i<n;i++){const o=i*B,k=i*9;for(let j=0;j<3;j++)this.a[k+j]=d.getFloat32(o+j*4,true);for(let j=0;j<4;j++)this.a[k+3+j]=d.getInt16(o+12+j*2,true)/32767;this.a[k+7]=d.getInt8(o+20)/127;this.a[k+8]=d.getInt8(o+21)}}

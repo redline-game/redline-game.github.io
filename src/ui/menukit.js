@@ -1,7 +1,7 @@
 // Small building blocks for the menu pages: icons, medals, maps, sliders and switches. One look for all of them.
 import {MAPS} from '../game/maps.js';import {routeOf,lenOf,MEDALS} from '../game/routes.js';import {fmtTime,fmtInt} from '../core/util.js';
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-export const WX={golden:'Golden hour',day:'Clear day',overcast:'Overcast',rain:'Rain',dusk:'Dusk',night:'Night',neon:'Neon night',desert:'Desert sun',snow:'Snow',ember:'Violet dusk',cloud:'Above the clouds'};
+export const WX={golden:'Golden hour',day:'Clear day',overcast:'Overcast',rain:'Rain',dusk:'Dusk',night:'Night',neon:'Neon night',desert:'Desert sun',snow:'Snow',ember:'Violet dusk',cloud:'Above the clouds',jungle:'Jungle haze',dunes:'Dune sunset',salt:'Salt glare',toxic:'Toxic night',moon:'Open space',aurora:'Northern lights',deep:'Deep water'};
 export const MODES={time:'Time trial',drift:'Drift',race:'Race',tag:'Tag',clock:'Beat the clock'};
 export const km=v=>(v/1000).toFixed(2)+' km',ORD=n=>n+(['','st','nd','rd'][n]||'th'),dist=r=>(lenOf(r)/1000).toFixed(1)+' km';
 export const val=(m,g)=>m==='clock'?km(g.far):m==='drift'?fmtInt(g.score):m==='race'?`${ORD(g.pos)} place`:fmtTime(g.time);
@@ -13,7 +13,9 @@ export const cr=n=>`<span class="cr">${fmtInt(n)}<small>CR</small></span>`;
 // bronze, silver and gold discs; an open ring is one you can still win
 export const discs=n=>`<span class="mds" role="img" aria-label="${n?MEDALS[n-1]+' medal':'No medal yet'}">${[1,2,3].map(k=>`<i class="md ${n>=k?'m'+k:''}"></i>`).join('')}</span>`;
 export const bar=(k,next)=>`<i class="xp">${next!=null&&next>k?`<u style="width:${(100*next).toFixed(1)}%"></u>`:''}<i style="width:${(100*Math.max(0,Math.min(1,k))).toFixed(1)}%"></i></i>`;
-export const pic=(id,cls='')=>`<img class="${cls}" src="img/${id}.webp" alt="" draggable="false">`;
+// a player's track shows the picture of the place it was built in
+const art=id=>/^c_my/.test(id)?'c_'+(routeOf(id.slice(2)).base||'skyline'):id;
+export const pic=(id,cls='')=>`<img class="${cls}" src="img/${art(id)}.webp" alt="" draggable="false">`;
 // course outline seen from above (the game's x axis points left)
 const memo={};
 export const mapSvg=id=>memo[id]||(memo[id]=(()=>{const P=MAPS[id],xs=P.map(p=>-p[0]),ys=P.map(p=>-p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),k=100/Math.max(x1-x0,y1-y0,1),ox=50-(x0+x1)/2*k,oy=50-(y0+y1)/2*k,f=p=>[(-p[0]*k+ox).toFixed(1),(-p[1]*k+oy).toFixed(1)],s=f(P[0]);return`<svg class="map" viewBox="-6 -6 112 112" aria-hidden="true"><path d="M${P.map(p=>f(p).join(' ')).join('L')}${routeOf(id).ring?'Z':''}"/><circle cx="${s[0]}" cy="${s[1]}" r="4"/></svg>`})());

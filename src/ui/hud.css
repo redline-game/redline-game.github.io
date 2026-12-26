@@ -1,5 +1,5 @@
 /* The driving display: car and touch controls. Everything is sized in em, so one font size scales the whole display.
-   Shapes: dark indigo plates with a slanted edge (the slash from the logo). Magenta marks you, violet is structure, red is urgent, light blue is nitro, gold is only for medals. Same family as Ruben's menu pictures. */
+   Shapes: dark indigo plates with a slanted edge (the slash from the logo). Magenta marks you, violet is structure, red is urgent, light blue is nitro, gold is only for medals. Same family as the owner's menu pictures. */
 #hud{--ink:rgba(20,20,42,.93);--ink2:rgba(28,27,56,.96);--or2:#e8173a;--ni:#8fd6ff;--sl:max(1em,env(safe-area-inset-left));--sr:max(1em,env(safe-area-inset-right));--st:max(.9em,env(safe-area-inset-top));--cut:.7em;font-size:clamp(14px,1.18vw,19px);line-height:1.1;text-shadow:none;font-weight:600;color:#f6f3fa;font-variant-numeric:tabular-nums}
 #hud p{margin:0;max-width:none;color:inherit}#hud b{font-weight:700}#hud>div{position:absolute}
 #hud.over>div:not(.hd-n){opacity:0!important;transition:opacity .4s}

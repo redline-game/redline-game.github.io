@@ -24,13 +24,15 @@ const entry=e=>e&&typeof e==='object'?{id:num(e.id),name:str(e.name,16),car:str(
 const fresh=()=>({v:1,n:0,imp:false,b:{},old:{}}),obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 let mem=null,stuck=false;
 function read(){if(stuck&&mem)return mem;let d;try{d=JSON.parse(localStorage.getItem(KEY))}catch{}const o=fresh();if(!obj(d)||d.v!==1)return mem&&d===undefined?mem:o;o.n=num(d.n);o.imp=d.imp===true;if(obj(d.old))o.old=d.old;
- if(obj(d.b))for(const k in d.b){const m=/^([a-z0-9]+)\|(\w+)\|(\d+)$/.exec(k),B=d.b[k];if(!m||!obj(B)||!Array.isArray(B.list))continue;const q={route:m[1],mode:m[2],laps:+m[3]};if(!ALL.some(r=>r.id===q.route)||!VAL[q.mode])continue;
-  const list=B.list.map(entry).filter(e=>e&&possible(q,e)).sort((a,b)=>order(q.mode,a,b)).slice(0,TOP),t=num(B.tv)||1;if(t!==tv(q.route)){if(list.length)o.old[`${k}@${t}`]=list}else o.b[k]={tv:t,last:num(B.last),list}}
+ if(obj(d.b))for(const k in d.b){const m=/^([a-z0-9]+)\|(\w+)\|(\d+)$/.exec(k),B=d.b[k];if(!m||!obj(B)||!Array.isArray(B.list))continue;const q={route:m[1],mode:m[2],laps:+m[3]};const own=/^my/.test(q.route);if(!own&&!ALL.some(r=>r.id===q.route)||!VAL[q.mode])continue;
+  const list=B.list.map(entry).filter(e=>e&&(/* a player's track may not be built yet */own||possible(q,e))).sort((a,b)=>order(q.mode,a,b)).slice(0,TOP),t=num(B.tv)||1;if(t!==tv(q.route)){if(list.length)o.old[`${k}@${t}`]=list}else o.b[k]={tv:t,last:num(B.last),list}}
  for(const k in o.b)for(const e of o.b[k].list)o.n=Math.max(o.n,e.id);return o}
 // full or blocked storage: the boards live on in memory until the page is closed
 function write(o){mem=o;try{localStorage.setItem(KEY,JSON.stringify(o));stuck=false}catch{stuck=true}return!stuck}
 // puts one run on one board of o. place: 0 when it is not among the best ten
 function put(o,q,e){const k=idOf(q),B=o.b[k]||(o.b[k]={tv:tv(q.route),last:0,list:[]}),L=B.list,i=L.findIndex(x=>order(q.mode,e,x)<0),at=i<0?L.length:i;e.id=++o.n;if(at<TOP){L.splice(at,0,e);L.length=Math.min(L.length,TOP)}B.last=at<TOP?e.id:0;return{place:at<TOP?at+1:0,of:L.length,id:B.last}}
+// a player's track is gone: so are its boards
+export function dropBoard(id){const o=load();let n=0;for(const k in o.b)if(k.startsWith(id+'|')){delete o.b[k];n++}if(n)write(o)}
 const ms=t=>Math.round(num(t)*1000)/1000;
 const make=(r,laps)=>entry({...r,time:ms(r.time),laps});
 // once: the best runs from before there were leaderboards. A road that has been rebuilt since then starts empty

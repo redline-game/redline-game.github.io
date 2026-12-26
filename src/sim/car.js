@@ -35,10 +35,16 @@ export const CARS={
   desc:'Sharp edges and twelve cylinders behind your head. Pulls hard out of every corner.'},
  halden:{id:'halden',name:'Halden R9',cls:'Formula car',super:true,model:'apex',box:[2.75,2.72,.97],drive:'RWD',m:820,power:760,wb:[1.8,1.8],track:[.833,.803],R:.36,cg:.32,I:[300,1350,1450],
   kS:[46000,47000],cS:[4000,4050],arb:[8500,6000],travel:.1,mu:[1.66,1.74],tq:[[900,260],[2500,370],[4500,450],[7000,480],[9500,470],[11200,430],[12000,180]],red:11400,idle:1400,gears:[2.9,2.12,1.66,1.35,1.12,.94,.79],fd:4.9,shift:.03,brake:[4300,2700],hb:3400,lsd:1300,steer:.66,cd:.46,cl:[1.9,2.4],ie:.1,
-  desc:'Open wheels, big wings and hardly any weight. It turns at once and forgives nothing.'}
+  desc:'Open wheels, big wings and hardly any weight. It turns at once and forgives nothing.'},
+ brannock:{id:'brannock',name:'Brannock 428',cls:'1968 fastback',model:'fast',box:[2.4,2.42,.95],drive:'RWD',m:1560,power:660,wb:[1.43,1.32],track:[.79,.79],R:.33,cg:.46,I:[560,2300,2460],
+  kS:[54000,51000],cS:[5000,4800],arb:[22000,12000],travel:.15,mu:[1.2,1.24],tq:[[800,560],[2000,780],[3300,860],[4600,850],[5700,770],[6600,600],[7100,220]],red:6700,idle:780,gears:[2.75,1.86,1.4,1.09,.88,.72],fd:3.35,shift:.09,brake:[4600,2650],hb:4600,lsd:1600,steer:.79,cd:.41,cl:[.45,.75],ie:.22,
+  desc:'Seven litres in front and the rear tyres begging for mercy. Point it straight, then hold on.'},
+ harrow:{id:'harrow',name:'Harrow X2',cls:'Dune buggy',model:'buggy',box:[1.98,1.95,.98],drive:'RWD',m:840,power:300,wb:[1.28,1.24],track:[.81,.82],R:.36,cg:.5,I:[330,1080,1180],
+  kS:[27000,26000],cS:[2750,2700],arb:[9000,5000],travel:.23,mu:[1.18,1.2],tq:[[900,190],[2200,290],[3400,340],[4800,350],[6200,325],[7300,270],[7900,110]],red:7500,idle:950,gears:[3.3,2.3,1.74,1.38,1.12,.93],fd:4.05,shift:.07,brake:[2800,1900],hb:3100,lsd:1200,steer:.82,cd:.4,cl:[.35,.45],ie:.14,
+  desc:'A steel cage, two seats and an engine. Weighs nothing, flies far and lands softly.'}
 };
 // how each car answers the wheel. g: the most the tyres can hold sideways (in g), quick: how fast that force builds, lead: how far the nose points into the bend (radians), lean: share of the cornering force that leans the body, slide: how far it hangs out in a drift
-const FEEL={kestrel:[2.9,1.12,.036,.85,1],solenne:[2.95,1.05,.03,.8,.82],vortex:[2.95,1.2,.036,.8,1.05],strada:[2.55,1.05,.04,.8,.92],ironvale:[2.15,.95,.05,.8,.96],norden:[2.45,1.22,.046,.78,1.02],arden:[2.7,1.02,.032,.62,.88],rf180:[2.2,1.1,.048,.72,.92],marlow:[2.2,1,.048,.85,1],corvane:[2.93,1.14,.036,.8,1],halden:[3.05,1.26,.028,.45,.8]};
+const FEEL={kestrel:[2.9,1.12,.036,.85,1],solenne:[2.95,1.05,.03,.8,.82],vortex:[2.95,1.2,.036,.8,1.05],strada:[2.55,1.05,.04,.8,.92],ironvale:[2.15,.95,.05,.8,.96],norden:[2.45,1.22,.046,.78,1.02],arden:[2.7,1.02,.032,.62,.88],rf180:[2.2,1.1,.048,.72,.92],marlow:[2.2,1,.048,.85,1],corvane:[2.93,1.14,.036,.8,1],halden:[3.05,1.26,.028,.45,.8],brannock:[2.25,.98,.05,.8,1.02],harrow:[2.35,1.2,.048,.82,1.04]};
 for(const k in CARS){const[g,quick,lead,lean,slide]=FEEL[k];CARS[k].feel={g,quick,lead,lean,slide}}
 const EVEN={g:2.4,quick:1,lead:.04,lean:.5,slide:1};
 // every car: a fifth more engine, longer gearing and less drag, so they pull harder and keep pulling
@@ -56,7 +62,7 @@ export class Car{
  constructor(spec,setup={}){this.s={...spec,...setup};this.p=[0,0,0];this.q=[0,0,0,1];this.v=[0,0,0];this.w=[0,0,0];
   this.wh=[0,1,2,3].map(i=>({f:i<2,l:i%2===0,om:0,x:0,px:0,fz:0,al:0,ka:0,slip:0,rot:0,fx:0,fy:0,g:0,c:[0,0,0],hint:-1,surf:0,on:false}));
   this.gear=1;this.oe=100;this.steer=0;this.sh=0;this.cl=1;this.u=this.ur=this.uy=this.gm=0;this.nitro=0;this.nx=0;this.rubT=0;this.na=0;this.dr=0;this.ds=1;this.da=0;this.ns=0;this.nt=0;this.ht=0;this.ft=0;this.rl=0;this.co=0;this.wc=0;this.dax=0;this.day=0;this.daz=0;this.stick=false;this.airT=0;this.hit=0;this.rpm=900;this.beta=0;this.auto=true;this.as={abs:true,tc:false,stab:false,steer:true};this.thr=0;this.R=new Float64Array(9);this.surf={y:0,nx:0,ny:1,nz:0,mu:1,rr:0,k:0};this.time=0}
- place(x,y,z,h,pitch=0){this.p=[x,y+this.s.cg+.02,z];const c=Math.cos(h/2),s=Math.sin(h/2),cp=Math.cos(-pitch/2),sp=Math.sin(-pitch/2);this.q=[c*sp,s*cp,-s*sp,c*cp];this.v=[0,0,0];this.w=[0,0,0];this.gear=1;this.oe=100;this.steer=0;this.sh=0;this.u=this.ur=this.uy=this.gm=this.dr=this.na=this.wc=this.dax=this.day=this.daz=0;this.stick=false;this.airT=0;this.ti=-1;this.launch=0;this.push=0;for(const w of this.wh){w.om=0;w.x=w.px=.06;w.hint=-1}this.rot()}
+ place(x,y,z,h,pitch=0){this.p=[x,y+this.s.cg+.02,z];const c=Math.cos(h/2),s=Math.sin(h/2),cp=Math.cos(-pitch/2),sp=Math.sin(-pitch/2);this.q=[c*sp,s*cp,-s*sp,c*cp];this.v=[0,0,0];this.w=[0,0,0];this.gear=1;this.oe=100;this.steer=0;this.sh=0;this.u=this.ur=this.uy=this.gm=this.dr=this.na=this.wc=this.dax=this.day=this.daz=0;this.stick=false;this.weak=null;this.airT=0;this.ti=-1;this.launch=0;this.push=0;for(const w of this.wh){w.om=0;w.x=w.px=.06;w.hint=-1}this.rot()}
  rot(){const[x,y,z,w]=this.q,R=this.R;R[0]=1-2*(y*y+z*z);R[1]=2*(x*y-z*w);R[2]=2*(x*z+y*w);R[3]=2*(x*y+z*w);R[4]=1-2*(x*x+z*z);R[5]=2*(y*z-x*w);R[6]=2*(x*z-y*w);R[7]=2*(y*z+x*w);R[8]=1-2*(x*x+y*y)}
  get fwd(){return[this.R[2],this.R[5],this.R[8]]}
  get speed(){const v=this.v;return Math.hypot(v[0],v[1],v[2])}

@@ -1,5 +1,5 @@
 // Experience, credits, challenges and records. Everything is kept in this browser only.
-import {S,save,bestKey} from './store.js';import {LEVELS,CHAPTERS,medal,routeOf} from './routes.js';import {fmtInt} from '../core/util.js';
+import {S,save,bestKey} from './store.js';import {LEVELS,CHAPTERS,medal,routeOf,recorded} from './routes.js';import {fmtInt} from '../core/util.js';
 export const lvKey=i=>{const l=LEVELS[i];return bestKey(l.r,l.m)+(l.m==='race'?'|'+i:'')};
 // results from before a road was rebuilt still count for the career
 export const lvMedal=i=>{const l=LEVELS[i],k=lvKey(i),o=S.old?.[k],m=medal(l.r,l.m,S.best[k],l);return o?Math.max(m,medal(l.r,l.m,o,l)):m};
@@ -17,23 +17,24 @@ export const nextIn=k=>{const d=new Date();d.setHours(24,0,0,0);if(k==='week')d.
 export function reward(mode,m=0,had=0,pos=0,{tricks=0,score=0}={}){const tg=mode==='tag',rc=mode==='race',win=pos===1&&(tg||rc);
  return[100+Math.min(400,Math.round(tricks/20))+m*100+(win?150:0)+(m>had?(m-had)*250:0),60+m*50+(rc?Math.max(0,120-pos*25):0)+(tg?Math.max(0,110-pos*25):0)+Math.min(120,Math.round((score+tricks*4)/250))+(m>had?80:0)]}
 // after an event: totals, rewards and any finished challenge
-export function award(o,res){const st=S.st,before=rank(),lv=o.level!=null?LEVELS[o.level]:null,tg=o.mode==='tag',m=tg?0:medal(o.route,o.mode,res,lv),had=res.old?medal(o.route,o.mode,res.old,lv):0;challenges();st.races++;{const id=res.run?.car||S.car;S.use||={};S.use[id]=(S.use[id]||0)+1}st.dist+=Math.round(res.dist);st.time+=Math.round(res.time);st.drift+=res.score|0;st.air=+((st.air||0)+res.air).toFixed(1);st.jumps+=res.jumps;st.falls+=res.falls;st.top=Math.max(st.top,res.top);if(!res.falls)st.clean=(st.clean||0)+1;if(m)st.medals=(st.medals||0)+1;if(m===3)st.golds=(st.golds||0)+1;if(o.mode==='race'&&res.pos===1)st.wins++;
- let[cr,xp]=reward(o.mode,m,had,res.pos,{tricks:res.tricks||0,score:res.score});const ch=[];const all=challenges();for(const k of['day','week'])for(const c of all[k])if(!c.done&&c.v>=c.n){S.ch[k].got.push(c.i);ch.push(c.t);cr+=c.r;xp+=c.r>>1}
+export function award(o,res){const st=S.st,before=rank(),lv=o.level!=null?LEVELS[o.level]:null,tg=o.mode==='tag',m=tg?0:medal(o.route,o.mode,res,lv),/* a player's own track: no extra for a first medal, and short events pay less, so building tiny tracks is not a way to get rich */own=!!routeOf(o.route).my,had=own?m:res.old?medal(o.route,o.mode,res.old,lv):0;challenges();st.races++;{const id=res.run?.car||S.car;S.use||={};S.use[id]=(S.use[id]||0)+1}st.dist+=Math.round(res.dist);st.time+=Math.round(res.time);st.drift+=res.score|0;st.air=+((st.air||0)+res.air).toFixed(1);st.jumps+=res.jumps;st.falls+=res.falls;st.top=Math.max(st.top,res.top);if(!res.falls)st.clean=(st.clean||0)+1;if(m&&!own)st.medals=(st.medals||0)+1;if(m===3&&!own)st.golds=(st.golds||0)+1;if(o.mode==='race'&&res.pos===1)st.wins++;
+ let[cr,xp]=reward(o.mode,m,had,res.pos,{tricks:res.tricks||0,score:res.score});if(own){const k=ownPay(res.time);cr=Math.round(cr*k);xp=Math.round(xp*k)}const ch=[];const all=challenges();for(const k of['day','week'])for(const c of all[k])if(!c.done&&c.v>=c.n){S.ch[k].got.push(c.i);ch.push(c.t);cr+=c.r;xp+=c.r>>1}
  S.xp+=xp;S.cr+=cr;S.log=[{r:o.route,m:o.mode,t:+res.time.toFixed(3),s:res.score|0,f:res.far||0,p:o.mode==='race'||tg?res.pos:0,g:m,d:Date.now(),c:res.run.car},...S.log].slice(0,12);save();const after=rank();return{xp,cr,ch,medal:m,up:after.l>before.l?after.l:0}}
 export const UP={e:['Engine','More power',3],g:['Tyres','More grip',3],n:['Nitro tank','Lasts longer',3]};export const price=l=>[800,1800,3500][l];
 export function buy(id,k){const u=S.up[id]||(S.up[id]={}),l=u[k]||0;if(l>=3||S.cr<price(l))return false;S.cr-=price(l);u[k]=l+1;save();return true}
 
 // what an event pays the next time it is finished with this medal: [credits, experience], without the extra for tricks and drifts
 // the most a gold medal in Quick race can bring, without tricks: the same sums as award() below
-export function offer(id,mode){const had=medal(id,mode,S.best[bestKey(id,mode)]),up=3-had,r=mode==='race';return[400+(r?150:0)+up*250,210+(r?95:0)+(up?80:0)]}
+const ownPay=t=>Math.min(1,t/100);
+export function offer(id,mode){const R=routeOf(id);if(R.my){const k=ownPay(mode==='clock'?60:recorded(R)),w=mode==='race';return[Math.round((400+(w?150:0))*k),Math.round((210+(w?95:0))*k)]}const had=medal(id,mode,S.best[bestKey(id,mode)]),up=3-had,r=mode==='race';return[400+(r?150:0)+up*250,210+(r?95:0)+(up?80:0)]}
 export function pay(i,m){const l=LEVELS[i];return reward(l.m,m,lvMedal(i),l.m==='race'?m?4-m:4:0)}
 // Chapters open with medals. An event you have already driven, or the one right after it, is always open, so an older saved game loses nothing.
-const NEED=[0,1,3,4,7,9,11,14,17,20,24];
+const NEED=[0,1,3,4,7,9,11,14,17,20,24,28];
 export const medals=()=>LEVELS.reduce((a,_,i)=>a+lvMedal(i),0);
 export const chNeed=c=>NEED[c]||0;
 export const evOpen=(i,n=medals())=>n>=chNeed(LEVELS[i].ch)||!!S.best[lvKey(i)]||i>0&&!!S.best[lvKey(i-1)];
 // Cars are bought with credits. The Kestrel is free, and every car can be tried in a quick race before you buy it.
-export const COST={kestrel:0,rf180:1500,marlow:2000,norden:2500,ironvale:3500,strada:5000,arden:8500,corvane:10000,vortex:12000,solenne:16000,halden:20000};
+export const COST={kestrel:0,rf180:1500,marlow:2000,norden:2500,harrow:3000,ironvale:3500,strada:5000,brannock:7000,arden:8500,corvane:10000,vortex:12000,solenne:16000,halden:20000};
 // a saved game from before cars had a price keeps every car it ever used
 if(!Array.isArray(S.own)){const o=new Set(['kestrel',S.car]);for(const k in S.up)if(Object.values(S.up[k]||{}).some(Boolean))o.add(k);for(const k in S.paint)if(S.paint[k])o.add(k);for(const l of S.log)o.add(l.c);for(const k in S.best)o.add(S.best[k]?.car);S.own=[...o].filter(k=>k in COST);save()}
 export const owned=id=>S.own.includes(id);

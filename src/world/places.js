@@ -11,12 +11,19 @@ export const SURF={
  crown:{code:'B=vec3(dot(B,vec3(.34)))*vec3(1.02,.84,1.10);{float lf=texture2D(nT,vR*vec2(2.1,2.3)/64.*4.+.2).g,ed=smoothstep(5.2,8.5,at)*.18;float k=smoothstep(.71,.77,lf+ed);B=mix(B,vec3(.72,.40,.56),k*.8);}',line:[.80,.72,.80]},
  pier:{tex:'planks_c',s:3.2,code:'{float bd=floor(vR.x/.42),f=fract(vR.x/.42),t=fract(sin(bd*17.31)*43758.5);float fw=clamp(1.5-fwidth(vR.x)*4.,0.,1.);B=S*vec3(1.02,.96,1.0)*mix(.9,(.66+.55*t)*(1.-.75*smoothstep(.40,.47,abs(f-.5))),fw);B*=1.-.22*smoothstep(.45,.7,big);}',swap:1,line:[.55,.53,.60],wear:.4},
  foundry:{code:'{float g=dot(B,vec3(.34));vec2 p=vR*1.5;vec2 c=fract(p)-.5;float dir=mod(floor(p.x)+floor(p.y),2.);vec2 d=dir>.5?vec2(c.x+c.y,c.x-c.y):vec2(c.x-c.y,c.x+c.y);float fw=fwidth(vR.x)*1.5;float tr=smoothstep(.12,.07,abs(d.y)*.7)*smoothstep(.36,.30,abs(d.x)*.7)*clamp(1.4-fw*2.,0.,1.);B=(vec3(.17,.18,.215)+g*.55)*(1.+.55*tr);float sm=smoothstep(.47,.5,abs(fract(vR.x/12.)-.5));B*=1.-.55*sm;B=mix(B,vec3(.23,.135,.12),smoothstep(.60,.74,texture2D(nT,vR*vec2(.22,.4)/64.*3.).g)*.45);}',line:[.66,.64,.70],wear:.5},
+ jungle:{code:'B=vec3(dot(B,vec3(.34)))*vec3(.70,.74,.66);',line:[.72,.72,.62]},
+ dunes:{code:'B=vec3(dot(B,vec3(.34)))*vec3(1.02,.88,.76);',line:[.80,.74,.62]},
+ salt:{tex:'concrete_c',s:5,code:'B=S*vec3(.62,.66,.74);'+J(9),line:[.90,.90,.94],wear:.8},
+ toxic:{code:'{float g=dot(B,vec3(.34));vec2 c=vec2(fract(vR.x/6.),fract((vR.y+8.5)/4.25));float e=max(smoothstep(.485,.497,abs(c.x-.5)),smoothstep(.482,.496,abs(c.y-.5)));B=(vec3(.15,.17,.15)+g*.5)*(1.-.55*e);B=mix(B,vec3(.20,.145,.09),smoothstep(.60,.76,texture2D(nT,vR*vec2(.22,.4)/64.*3.).g)*.5);}',line:[.62,.78,.42],wear:.5},
+ moon:{tex:'concrete_c',s:4.6,code:'B=vec3(dot(S,vec3(.34)))*vec3(.52,.53,.57);'+J(8),line:[.86,.86,.92],wear:.7},
+ aurora:{code:'B=vec3(dot(B,vec3(.34)))*vec3(.60,.74,.94);',line:[.66,.80,.90]},
+ reef:{tex:'paving_c',s:5.2,code:'B=mix(vec3(dot(S,vec3(.34))),S,.2)*vec3(.62,.78,.80);',line:[.62,.80,.80],wear:.4},
  cloud:{tex:'paving_c',s:5.6,code:'B=mix(vec3(dot(S,vec3(.34))),S,.25)*vec3(1.22,1.16,1.34);',line:[.86,.80,.92],wear:.6}
 };
 // walls and pillars. tex: scanned texture, col: tint, stripe: second colour of a painted barrier
 export const WALL={
  skyline:{col:[.42,.46,.54]},lagoon:{col:[1.22,1.18,1.10]},twins:{tex:'stonewall_c',col:[.95,.93,.92]},docks:{col:[1.12,1.12,1.14],stripe:[.86,.13,.15]},
- works:{col:[.66,.72,.86],stripe:[.30,.31,.40]},crown:{col:[1.12,.98,1.08]},pier:{col:[.95,.92,1.02]},foundry:{col:[.44,.45,.55],stripe:[.60,.58,.64]}};
+ works:{col:[.66,.72,.86],stripe:[.30,.31,.40]},crown:{col:[1.12,.98,1.08]},pier:{col:[.95,.92,1.02]},foundry:{col:[.44,.45,.55],stripe:[.60,.58,.64]},jungle:{tex:'stonewall_c',col:[.78,.84,.70]},dunes:{col:[1.10,.96,.80]},salt:{col:[1.12,1.12,1.14]},toxic:{col:[.44,.48,.42],stripe:[.62,.70,.30]},moon:{tex:'concrete_c',col:[.80,.82,.90]},aurora:{col:[.74,.90,1.06]},reef:{tex:'stonewall_c',col:[.62,.80,.78]}};
 // far mountains. h: height, turn: which side of the range faces the road, col: shader line that recolours them
 export const PEAK={
  skyline:{h:1.25,turn:.6,col:'diffuseColor.rgb=mix(vec3(.10,.10,.17),r*vec3(.70,.72,1.0),smoothstep(400.,1100.,vP.y+n*300.));'},
@@ -27,6 +34,12 @@ export const PEAK={
  crown:{h:.85,turn:5.2,col:'diffuseColor.rgb=mix(mix(vec3(.20,.13,.13),vec3(.13,.17,.11),smoothstep(.35,.6,n)),mix(r,vec3(.90,.88,.90),smoothstep(800.,1100.,vP.y+n*400.)),smoothstep(450.,800.,vP.y+n*300.));'},
  pier:{h:.32,turn:2.8,col:'diffuseColor.rgb=vec3(.07,.08,.12)*(.6+n);'},
  foundry:{h:.70,turn:.2,col:'diffuseColor.rgb=r*vec3(.60,.60,.68);'},
+ jungle:{h:.46,turn:1.1,y:-40,col:'diffuseColor.rgb=mix(vec3(.07,.13,.05),vec3(.16,.20,.12),smoothstep(.45,.7,n))*(.7+n);'},
+ dunes:{h:.10,turn:.8,y:-60,col:'diffuseColor.rgb=vec3(.52,.33,.19)*(.7+.6*n);'},
+ salt:{h:.34,turn:3.1,y:-40,col:'diffuseColor.rgb=mix(vec3(.30,.27,.33),vec3(.70,.70,.76),smoothstep(300.,620.,vP.y+n*260.))*(.7+.5*n);'},
+ toxic:{h:.62,turn:.5,col:'diffuseColor.rgb=vec3(.07,.095,.055)*(.6+n);'},
+ moon:{h:.34,turn:2.6,y:-70,col:'diffuseColor.rgb=vec3(.34,.34,.355)*(.55+.9*n);'},
+ aurora:{h:1.1,turn:4.9,col:'diffuseColor.rgb=mix(vec3(.42,.58,.76),r*vec3(.55,.80,1.15),smoothstep(.66,.40,N.y+n*.2));'},
  canyon:{h:.62,turn:1.9},frost:{h:1.15,turn:4.0},caldera:{h:1.0,turn:2.4}};
 // tone of the hills: broad patches, darker hollows and a dry rim, so the slopes do not look painted in one colour
 export const HILLS='{float w0=texture2D(nT,p*.011/64.*4.).g,w1=texture2D(nT,p*.035/64.*4.+.31).g;g*=mix(vec3(.70,.76,.86),vec3(1.22,1.13,.98),smoothstep(.30,.70,w0));g=mix(g,vec3(dot(g,vec3(.34)))*vec3(1.05,1.03,.92),smoothstep(.54,.70,w1)*.45);g*=.86+.28*smoothstep(.34,.62,texture2D(nT,p*.9/64.).g);}';

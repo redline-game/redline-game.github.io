@@ -29,7 +29,8 @@ export const POWERS={
  strada:{k:'magnet',n:'Magnet',d:'Pulls rivals in, then throws them away'},arden:{k:'shock',n:'Shock',d:'Cuts the engines of everyone near'},
  vortex:{k:'over',n:'Overdrive',d:'Three seconds of far more speed'},solenne:{k:'blast',n:'Blast',d:'A wave that pushes everyone away'},
  // these three share a power with an older car
- marlow:{k:'whirl',n:'Tail whip',d:'One fast turn on the spot that throws everyone close'},corvane:{k:'ram',n:'Ram',d:'A burst forward that hits almost twice as hard'},halden:{k:'over',n:'Overdrive',d:'Three seconds of far more speed'}};
+ marlow:{k:'whirl',n:'Tail whip',d:'One fast turn on the spot that throws everyone close'},corvane:{k:'ram',n:'Ram',d:'A burst forward that hits almost twice as hard'},halden:{k:'over',n:'Overdrive',d:'Three seconds of far more speed'},
+ brannock:{k:'ram',n:'Ram',d:'A burst forward that hits almost twice as hard'},harrow:{k:'slam',n:'Slam',d:'Jump, and land with a shock wave'}};
 const loc=(b,x,z)=>{const s=Math.sin(b.a||0),k=Math.cos(b.a||0),X=x-b.x,Z=z-b.z;return[X*k-Z*s,X*s+Z*k]};
 export const LEVEL={easy:{see:.42,aim:.5,hit:.62,pw:.35},normal:{see:.22,aim:.24,hit:.85,pw:.7},hard:{see:.12,aim:.1,hit:1,pw:1}};
 export class Brawl{
@@ -49,7 +50,7 @@ export class Brawl{
  say(t,o){this.ev.push({t,...o})}
  push(c,nx,nz,v,turn=0){const k=1/(c.shield>0?4:c.big>0?c.m*2.4:c.m);c.vx+=nx*v*k;c.vz+=nz*v*k;if(c.shield<=0){c.w+=turn;c.loose=Math.max(c.loose,Math.min(.75,Math.abs(v)*.032))}}
  // damage from a to b. Also remembers who did it, so a fall a moment later still counts for them
- hurt(a,b,d){if(b.st!=='on'||b.safe>0||d<=0)return 0;if(this.t>120)d*=2;if(a&&!a.me)d*=this.lv.hit;if(b.shield>0)d*=.3;d=Math.min(d,b.hp);b.hp-=d;b.pw=Math.min(1,b.pw+d*.004);if(a&&a!==b){b.by=a;b.byT=3.5;a.dealt+=d;a.pw=Math.min(1,a.pw+d*.008);a.nitro=Math.min(1,a.nitro+d*.006)}if(b.hp<=.01)this.down(b,'wreck');return d}
+ hurt(a,b,d){if(b.st!=='on'||b.safe>0||d<=0)return 0;if(this.t>120)d*=2;if(a&&!a.me&&!a.hum)d*=this.lv.hit;if(b.shield>0)d*=.3;d=Math.min(d,b.hp);b.hp-=d;b.pw=Math.min(1,b.pw+d*.004);if(a&&a!==b){b.by=a;b.byT=3.5;a.dealt+=d;a.pw=Math.min(1,a.pw+d*.008);a.nitro=Math.min(1,a.nitro+d*.006)}if(b.hp<=.01)this.down(b,'wreck');return d}
  down(c,how){if(c.st!=='on')return;c.st=how==='wreck'?'wreck':'fall';c.kt=0;c.lives--;c.hp=how==='wreck'?0:c.hp;c.ram=c.whirl=c.shield=c.mag=c.over=c.ice=c.big=c.fire=0;c.item=null;const by=c.byT>0&&c.by!==c?c.by:null;if(by){by.outs++;by.nitro=1;by.hp=Math.min(100,by.hp+18)}c.last=by;this.say('out',{c,by,how})}
  use(c){if(c.st!=='on'||c.stun>0)return false;if(c.item)return this.item(c);if(c.pw<1||c.air)return false;c.pw=0;const s=Math.sin(c.yaw),k=Math.cos(c.yaw);this.say('power',{c,k:c.P});
   if(c.P==='ram'){c.ram=1.2;c.vx+=s*15;c.vz+=k*15}else if(c.P==='whirl'){c.whirl=.75;c.seen=[]}else if(c.P==='slam'){c.vy=11;c.air=true;c.jump=1;c.vx+=s*6;c.vz+=k*6}else if(c.P==='shield')c.shield=2.5;else if(c.P==='magnet')c.mag=1.9;else if(c.P==='over')c.over=3;
@@ -75,10 +76,11 @@ export class Brawl{
  step(dt,inp){if(this.over)return;this.t+=dt;
   for(const c of this.c){for(const k of['loose','stun','byT','safe','ram','shield','over','ice','big','fire'])if(c[k]>0)c[k]=Math.max(0,c[k]-dt);
    c.sc=damp(c.sc,c.big>0?1.6:1,7,dt);if(c.st==='dead')continue;if(c.st!=='on'){this.lost(c,dt);continue}
-   const q=c.me&&inp?inp:this.think(c,dt);if(q.power)this.use(c);this.drive(c,q,dt);this.edge(c)}
+   const q=c.me&&inp?inp:c.hum?c.q:this.think(c,dt);/* hum: a friend drives it */if(q.power){this.use(c);if(c.hum)q.power=false}this.drive(c,q,dt);this.edge(c)}
   for(let i=0;i<this.c.length;i++)for(let j=i+1;j<this.c.length;j++)this.touch(this.c[i],this.c[j]);
   this.world(dt);
-  const L=this.alive(),me=this.c.find(c=>c.me);if(L.length<=1||me?.st==='dead'||this.t>210){this.over=true;const rank=[...this.c].sort((a,b)=>(b.st!=='dead')-(a.st!=='dead')||b.lives-a.lives||(b.goneAt??1e9)-(a.goneAt??1e9)||b.hp-a.hp);this.rank=rank;this.say('over',{rank})}}
+  const L=this.alive();if(this.done(L)){this.over=true;const rank=[...this.c].sort((a,b)=>(b.st!=='dead')-(a.st!=='dead')||b.lives-a.lives||(b.goneAt??1e9)-(a.goneAt??1e9)||b.hp-a.hp);this.rank=rank;this.say('over',{rank})}}
+ done(L){return L.length<=1||this.c.find(c=>c.me)?.st==='dead'||this.t>210}
  drive(c,q,dt){const A=this.A,s=Math.sin(c.yaw),k=Math.cos(c.yaw);let vf=c.vx*s+c.vz*k,vl=c.vx*k-c.vz*s;const on=!c.air,free=c.stun<=0,hold=c.loose>0?.25:1;c.pw=Math.min(1,c.pw+dt/9);const gr=c.ice>0?.12:A.slip?.34:1;
   const ni=on&&free&&q.nitro&&c.nitro>.01;c.na=damp(c.na,ni?1:0,9,dt);c.nitro=ni?Math.max(0,c.nitro-dt/1.9):Math.min(1,c.nitro+dt*.075);
   const fast=c.over>0?1.5:c.ram>0?1.55:1,top=c.top*fast*(1+.42*c.na),th=free?q.th:0,br=free?q.br:0;c.thr=th;c.brk=br;c.steer=damp(c.steer,q.steer,12,dt);
@@ -118,7 +120,7 @@ export class Brawl{
   if(sa>.12)this.push(b,nx,nz,extra*sa*pow(a),0);if(sb>.12)this.push(a,-nx,-nz,extra*sb*pow(b),0);b.loose=b.shield>0?0:Math.max(b.loose,sa*Math.min(.8,vn*.034));a.loose=a.shield>0?0:Math.max(a.loose,sb*Math.min(.8,vn*.034));
   const side=(c,x,z)=>Math.abs(Math.cos(c.yaw)*x-Math.sin(c.yaw)*z)>.7?1.25:1,db=this.hurt(a,b,base*sa*pow(a)*side(b,nx,nz)),da=this.hurt(b,a,base*sb*pow(b)*side(a,nx,nz));this.say('hit',{a:sa>=sb?a:b,b:sa>=sb?b:a,v:vn,d:sa>=sb?db:da,x:px,z:pz})}
  // ---- computer drivers: pick somebody, line up, hit, get out, come again
- think(c,dt){const I=c.ai,A=this.A,L=this.lv;I.t-=dt;I.p=0;if(I.t<=0){I.t=L.see*(.7+this.rnd()*.6);const F=this.foes(c).filter(o=>o.safe<=0);if(!F.length){I.tg=null}else{const load=o=>this.c.filter(q=>q!==c&&q.st==='on'&&q.ai.tg===o&&!q.me).length;let b=null,bs=-1e9;for(const o of F){const d=Math.hypot(o.x-c.x,o.z-c.z),rr=Math.hypot(o.x,o.z)/A.R,s=-d*.6+(100-o.hp)*.1+rr*9-load(o)*13+(o===I.tg?5:0)-(o.shield>0?25:0);if(s>bs){bs=s;b=o}}I.tg=b}I.sp=null;if(!c.item){let bd=17;for(const p of this.spots){const d=Math.hypot(p.x-c.x,p.z-c.z);if(p.t<=0&&d<bd&&(p.k!=='fix'||c.hp<70)){bd=d;I.sp=p}}if(I.sp&&this.rnd()>.55+L.pw*.3)I.sp=null}I.er=(this.rnd()-.5)*L.aim;I.go-=1}
+ think(c,dt){const I=c.ai,A=this.A,L=this.lv;I.t-=dt;I.p=0;if(I.t<=0){I.t=L.see*(.7+this.rnd()*.6);const F=this.foes(c).filter(o=>o.safe<=0);if(!F.length){I.tg=null}else{const load=o=>this.c.filter(q=>q!==c&&q.st==='on'&&q.ai.tg===o&&!q.me&&!q.hum).length;let b=null,bs=-1e9;for(const o of F){const d=Math.hypot(o.x-c.x,o.z-c.z),rr=Math.hypot(o.x,o.z)/A.R,s=-d*.6+(100-o.hp)*.1+rr*9-load(o)*13+(o===I.tg?5:0)-(o.shield>0?25:0);if(s>bs){bs=s;b=o}}I.tg=b}I.sp=null;if(!c.item){let bd=17;for(const p of this.spots){const d=Math.hypot(p.x-c.x,p.z-c.z);if(p.t<=0&&d<bd&&(p.k!=='fix'||c.hp<70)){bd=d;I.sp=p}}if(I.sp&&this.rnd()>.55+L.pw*.3)I.sp=null}I.er=(this.rnd()-.5)*L.aim;I.go-=1}
   const o=I.tg,s=Math.sin(c.yaw),k=Math.cos(c.yaw),r=Math.hypot(c.x,c.z)||1;let tx=0,tz=0,ram=false,d=99;if(I.back>0){I.back-=dt;tx=I.bx;tz=I.bz}else if(o){d=Math.hypot(o.x-c.x,o.z-c.z);const lead=Math.min(.7,d/Math.max(12,c.sp||0));tx=o.x+o.vx*lead;tz=o.z+o.vz*lead;/* come from the inside, so the hit goes outwards */const R=Math.hypot(o.x,o.z);if(d>11&&R>9&&r>R*.8){tx*=.55;tz*=.55}ram=true;if(d<4.6&&(c.sp||0)<9){I.back=.8+this.rnd()*.6;const a=this.rnd()*6.28,q=A.pit?A.pit+9:9;I.bx=Math.sin(a)*q;I.bz=Math.cos(a)*q;if(A.floor){const p=A.spawn[this.rnd()*A.spawn.length|0];I.bx=p[0];I.bz=p[1]}}if(I.sp&&I.back<=0&&I.sp.t<=0){tx=I.sp.x;tz=I.sp.z;ram=false}}
   if(A.floor)return this.nav(c,tx,tz,ram,d,o,dt);
   // the edge: look ahead and turn away from a gap or the hole

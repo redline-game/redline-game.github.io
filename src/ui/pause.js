@@ -1,6 +1,6 @@
 // The pause screen: what is going on in the race, the big choices, quick volume, the controls, and 3-2-1 before driving goes on.
 import {Vector3} from 'three';import {map3} from './map3.js';import {S,save} from '../game/store.js';import {LEVELS,MEDALS,goals,routeOf,lenOf} from '../game/routes.js';import {fmtTime,fmtInt,clamp} from '../core/util.js';import {esc,ord,km,modeName,icon,medalSvg,glide,padNav,tipText} from './results.js';
-const WX={golden:'golden hour',day:'clear day',overcast:'overcast',rain:'rain',dusk:'dusk',night:'night',neon:'neon night',desert:'desert sun',snow:'snow',ember:'violet dusk',cloud:'above the clouds'};
+const WX={golden:'golden hour',day:'clear day',overcast:'overcast',rain:'rain',dusk:'dusk',night:'night',neon:'neon night',desert:'desert sun',snow:'snow',ember:'violet dusk',cloud:'above the clouds',jungle:'jungle haze',dunes:'dune sunset',salt:'salt glare',toxic:'toxic night',moon:'open space',aurora:'northern lights',deep:'deep water'};
 const t1=t=>fmtTime(Math.max(0,t)).replace(/\d\d$/,''),tm=t=>t1(t)+(t<60?'<i>s</i>':'');
 // the course as a scale model with everyone on it
 const map=ui=>{const g=ui.g;return g.car?map3(g.o.route,[...[...g.remote].map(([id,r])=>[r.p.p,g.tag?.it===id?'it':'ot']),[g.car.p,'me']],'pz-map'):''};
