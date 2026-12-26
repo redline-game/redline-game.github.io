@@ -13,17 +13,18 @@ export const CHARS={
 export const DRIVERS=[['Dario Vance','aggressive'],['Mika Sato','clean'],['Leo Brandt','starter'],['Priya Nair','charger'],['Theo Okafor','nervous'],['Sofia Marsh','clean'],['Kai Lindqvist','aggressive'],['Ines Duarte','charger'],['Rafael Costa','starter'],['Hana Kobayashi','clean'],['Milo Petrov','nervous'],['Amara Diallo','aggressive'],['Jonas Weber','charger'],['Lena Fischer','starter'],['Omar Haddad','clean'],['Yuki Tanaka','aggressive'],['Clara Bennett','nervous'],['Marco Bellini','starter'],['Anya Volkova','charger'],['Sam Whitlock','clean'],['Nia Mensah','aggressive'],['Felix Moreau','nervous'],['Tara Quinn','charger'],['Diego Salas','starter'],['Elif Demir','clean'],['Noah Lindgren','nervous']];
 export const NAMES=DRIVERS.map(d=>d[0]);
 // who lines up: seed picks the drivers, everyone with a different character while there are enough. k: pace of the quickest (1 = the recorded lap)
-export function lineup(n,k,seed=0){const L=[],N=DRIVERS.length;for(let max=1;L.length<n&&max<9;max++)for(let i=0;i<N&&L.length<n;i++){const d=DRIVERS[(seed*7+i)%N];if(L.some(q=>q.name===d[0])||L.filter(q=>q.kind===d[1]).length>=max)continue;L.push({name:d[0],kind:d[1]})}
- const step=.030-.0022*n;return L.map((d,i)=>({...d,k:k/(1+i*step),slot:i,lane:i%2?-2.5:2.5}))}
+// h: how tough they are, 0 easy to 1 insane: fewer mistakes, more nitro, less waiting for a player who is behind
+export function lineup(n,k,seed=0,h=0){const L=[],N=DRIVERS.length;for(let max=1;L.length<n&&max<9;max++)for(let i=0;i<N&&L.length<n;i++){const d=DRIVERS[(seed*7+i)%N];if(L.some(q=>q.name===d[0])||L.filter(q=>q.kind===d[1]).length>=max)continue;L.push({name:d[0],kind:d[1]})}
+ const step=(.030-.0022*n)*(1-.45*h);return L.map((d,i)=>({...d,h,k:k/(1+i*step),slot:i,lane:i%2?-2.5:2.5}))}
 const LEN=5.4,WID=2.3,at=o=>o.sv?o.off+o.sv.x:o.off;
 // road curvature, softened, shared by everyone on this circuit. Above 0 the road bends to +off
 const bends=W=>{if(W.kr)return W.kr;const n=W.n,o=new Float32Array(n);for(let i=0;i<n;i++){let s=0;for(let j=-4;j<=4;j++){const q=(i+j+n)%n;s+=W.F[q]?0:W.K[q]}o[i]=s/9}return W.kr=o};
 export class Rival{
- constructor(world,meta,index,{name,kind='clean',k,slot,lane,fin,smoke}){this.W=world;this.g=index(meta);this.name=name;this.kind=kind;this.c=CHARS[kind]||CHARS.clean;this.k0=this.k=k;this.slot=slot;this.lane=lane;this.smoke=smoke;const W=world,g=this.g;this.d0=W.slot(0)-W.slot(slot)-.05;this.start=W.lapS(W.slot(0))-W.len;this.fin=Math.min(fin||1e9,g.s[g.n-1]-.6);this.seen=true;this.sv=new Shove();this.kr=bends(W);
+ constructor(world,meta,index,{name,kind='clean',k,h=0,slot,lane,fin,smoke}){this.W=world;this.g=index(meta);this.name=name;this.kind=kind;this.c=CHARS[kind]||CHARS.clean;this.k0=this.k=k;this.h=h;this.c2=this.c.slip*(1+1.6*h);this.slot=slot;this.lane=lane;this.smoke=smoke;const W=world,g=this.g;this.d0=W.slot(0)-W.slot(slot)-.05;this.start=W.lapS(W.slot(0))-W.len;this.fin=Math.min(fin||1e9,g.s[g.n-1]-.6);this.seen=true;this.sv=new Shove();this.kr=bends(W);
   // the recorded car was not always in the middle: this is how far to the side it was, so that off is the real place on the road
   this.lat=new Float32Array(g.n);for(let i=0;i<g.n;i++){const A=W.at(W.s0+g.s[i]);let x=0;for(let e=0;e<3;e++)x+=(g.a[i*9+e]-A.p[e])*A.L[e];this.lat[i]=clamp(x,-6,6)}this.reset()}
  // back on the grid, with a slightly different day every time
- reset(){this.k=this.k0*(1+(Math.random()-.5)*.026);this.t=0;this.gt=0;this.back=this.d0;this.prog=this.start-this.d0;this.off=this.lane;this.vo=0;this.v=0;this.rate=this.c.launch;this.na=0;this.tank=.55+Math.random()*.3;this.shot=0;this.rest=this.kind==='starter'?1.4:7+Math.random()*6;this.err=null;this.next=this.c.slip*(.45+Math.random());this.hop=null;this.duck=0;this.guard=0;this.gc=3;this.yaw=0;this.lp=null;this.done=false;this.at=null;this.tx=null;this.rev=0;this.rt=Math.random()*9;this.wob=this.slot*2.1+Math.random();this.sv.reset()}
+ reset(){this.k=this.k0*(1+(Math.random()-.5)*.026);this.t=0;this.gt=0;this.back=this.d0;this.prog=this.start-this.d0;this.off=this.lane;this.vo=0;this.v=0;this.rate=this.c.launch;this.na=0;this.tank=.55+Math.random()*.3;this.shot=0;this.rest=this.kind==='starter'?1.4:7+Math.random()*6;this.err=null;this.next=this.c2*(.45+Math.random());this.hop=null;this.duck=0;this.guard=0;this.gc=3;this.yaw=0;this.lp=null;this.done=false;this.at=null;this.tx=null;this.rev=0;this.rt=Math.random()*9;this.wob=this.slot*2.1+Math.random();this.sv.reset()}
  // time at the flag. Before that: what it will be if nothing else happens
  get time(){return this.at??this.t+Math.max(.02,(this.g.timeAt(this.fin)-this.gt)/Math.max(.5,this.k))}
  // out of a knockout race: roll to the side of the road and stop
@@ -37,14 +38,14 @@ export class Rival{
    let a=null,ad=1e9,b=null,bd=1e9,sq=null;if(all)for(const o of all){if(o===this||o.done)continue;const d=o.prog-pr,x=at(o)-off;if(Math.abs(d)<6.6&&Math.abs(x)<5)(sq||(sq=[])).push(o);if(d>0&&d<ad&&Math.abs(x)<2.9){ad=d;a=o}if(d<0&&-d<bd){bd=-d;b=o}}
    // --- pace: its own speed, then a little help or patience so the field stays together
    let base=lerp(C.launch,this.k*(1+C.pace(u)),smooth(3,11,t));if(me){const gap=me.prog-pr,soft=clamp((.99-this.k)/.2,.18,1),late=1-.55*smooth(.86,.97,u);
-    if(gap>0)base=lerp(base,Math.max(base,1.005),smooth(10,170,gap)*.92*late);else base*=1-(.07+.2*soft)*smooth(8,Math.max(48,118-this.slot*20),-gap)*late*smooth(6,14,t)}
+    if(gap>0)base=lerp(base,Math.max(base,1.005+.06*this.h),smooth(10,170,gap)*.92*late);else base*=1-(.07+.2*soft)*(1-.85*this.h)*smooth(8,Math.max(48,118-this.slot*20),-gap)*late*smooth(6,14,t)}
    // --- slipstream, nitro, mistakes
    const draft=a&&ad>5&&ad<30&&Math.abs(at(a)-off)<1.7&&this.v>28;this.duck=draft?this.duck+dt:Math.max(0,this.duck-dt*2);if(this.duck>.4)base*=1+.032*smooth(.4,1.4,this.duck);
-   const kf=Math.max(Math.abs(this.bend(pr+15)),Math.abs(this.bend(pr+45)),Math.abs(this.bend(pr+75))),straight=kf<.0045;this.tank=Math.min(1,this.tank+dt*.045);this.rest-=dt;
-   if(this.shot>0){this.shot-=dt;this.tank-=dt*.22;if(kf>.012||this.tank<=0||this.err)this.shot=0;if(this.shot<=0)this.rest=5+Math.random()*7}
+   const kf=Math.max(Math.abs(this.bend(pr+15)),Math.abs(this.bend(pr+45)),Math.abs(this.bend(pr+75))),straight=kf<.0045;this.tank=Math.min(1,this.tank+dt*(.045+.03*this.h));this.rest-=dt;
+   if(this.shot>0){this.shot-=dt;this.tank-=dt*.22;if(kf>.012||this.tank<=0||this.err)this.shot=0;if(this.shot<=0)this.rest=(5+Math.random()*7)*(1-.45*this.h)}
    else if(free&&straight&&this.rest<0&&this.tank>.4&&!this.err){const chase=a&&ad<45||me&&me.prog>pr&&me.prog-pr<90,hunted=b&&bd<16&&C.defend>.5;if(t<4||chase||hunted||u>.8||this.tank>.95)this.shot=C.shot*(.75+Math.random()*.5)}
    this.na=damp(this.na,this.shot>0?1:0,this.shot>0?7:4,dt);base*=1+.105*this.na;
-   if(this.err){this.err.t+=dt;if(this.err.t>this.err.d){this.err=null;this.next=C.slip*(.6+Math.random()*.9)}}
+   if(this.err){this.err.t+=dt;if(this.err.t>this.err.d){this.err=null;this.next=this.c2*(.6+Math.random()*.9)}}
    else if(t>7){this.next-=dt*(1+(b&&bd<14?C.nerve:0));if(this.next<0&&free){const K=this.bend(pr+8),kind=C.err[Math.random()*C.err.length|0];if(kind==='miss'?straight:Math.abs(K)>.01)this.err={kind,t:0,d:{wide:1.7,slide:1.5,late:1.6,miss:.7}[kind],s:Math.sign(K)||1}}}
    const e=this.err,eu=e?e.t/e.d:0;if(e)base*=e.kind==='late'?eu<.3?1.05:.87:e.kind==='miss'?.9:.89;
    // --- never drive into the car in front

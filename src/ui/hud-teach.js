@@ -3,10 +3,10 @@ import {S,save} from '../game/store.js';
 const K=c=>`<kbd>${c}</kbd>`;
 // what to press, for keys (k), a gamepad (g) and fingers (t)
 const H={
- steer:{h:'Drive',k:`{up} gas {left}{right} steer`,g:`${K('RT')} gas ${K('Left stick')} steer`,t:()=>(S.set.touch==='arrows'?'Press the arrows to steer. ':'Turn the wheel with your left thumb. ')+(S.set.autogas===false?'Hold Gas to go.':'Gas is automatic.')},
+ steer:{h:'Drive',k:`{up} gas {left}{right} steer`,g:`${K('RT')} gas ${K('Left stick')} steer`,t:()=>(S.set.touch==='arrows'?'Press the arrows to steer. ':'Turn the wheel with your left thumb. ')+'Hold Gas to go.'},
  nitro:{h:'Nitro',k:`Hold {nitro} on a straight`,g:`Hold ${K('B')} on a straight`,t:()=>'Hold the Nitro button on a straight.'},
- drift:{h:'Drift',k:`Hold {hb} in the corner and steer`,g:`Hold ${K('A')} in the corner and steer`,t:()=>'Hold Drift in the corner and steer.'},
- air:{h:'Air tricks',k:`Tap {hb} now to spin. Add {left} or {right} to roll, {down} to flip`,g:`Tap ${K('A')} now to spin. Steer to roll, ${K('LT')} to flip`,t:()=>'Tap Drift now to spin. Steer too for a roll, Brake too for a flip.'},
+ drift:{h:'Drift',k:`Hold {hb} in the corner and steer`,g:`Hold ${K('A')} in the corner and steer`,t:()=>'Steer into the corner and hold Brake.'},
+ air:{h:'Air tricks',k:`Tap {hb} now to spin. Add {left} or {right} to roll, {down} to flip. Tap again for a combo`,g:`Tap ${K('A')} now to spin. Steer to roll, ${K('LT')} to flip. Tap again for a combo`,t:()=>'Tap Brake now to flip. Steer too for a roll. Tap again for a combo.'},
  stuck:{h:'Stuck?',k:`{reset} puts you back on the road`,g:`${K('Back')} puts you back on the road`,t:()=>'The round arrow at the top puts you back on the road.'}};
 export class Teach{
  constructor(ui,box){this.ui=ui;this.box=box;const n=this.n=document.createElement('div');n.className='hd-h';n.innerHTML='<b></b><p></p><button tabindex="-1">Skip hints</button>';box.append(n);this.id='';this.gap=0;this.seen={};this.st=0;this.stop=0;n.lastChild.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();this.skip()})}
@@ -15,7 +15,7 @@ export class Teach{
  // the hints are saved when the race is over: writing while driving can make the picture stop for a moment
  flush(){if(this.dirty){this.dirty=false;save()}}
  skip(){this.D.off=1;this.dirty=true;this.end()}
- open(id){const u=this.ui,h=H[id],m=u.touch.on?'t':u.g.input.pads()?'g':'k';this.id=id;this.t=0;this.seen[id]=(this.seen[id]||0)+1;this.n.children[0].textContent=h.h;this.n.children[1].innerHTML=m==='t'?h.t():h[m].replace(/\{(\w+)\}/g,(_,a)=>K(u.g.input.label(a).replace(/[<&]/g,c=>`&#${c.charCodeAt(0)};`)));this.n.children[2].textContent=m==='k'?`${u.g.input.label('hide')}: skip hints`:'Skip hints';this.n.classList.add('on');this.box.classList.add('teach');u.touch.point(id==='air'?'hb':id==='drift'?'hb':id==='nitro'?'n':'')}
+ open(id){const u=this.ui,h=H[id],m=u.touch.on?'t':u.g.input.pads()?'g':'k';this.id=id;this.t=0;this.seen[id]=(this.seen[id]||0)+1;this.n.children[0].textContent=h.h;this.n.children[1].innerHTML=m==='t'?h.t():h[m].replace(/\{(\w+)\}/g,(_,a)=>K(u.g.input.label(a).replace(/[<&]/g,c=>`&#${c.charCodeAt(0)};`)));this.n.children[2].textContent=m==='k'?`${u.g.input.label('hide')}: skip hints`:'Skip hints';this.n.classList.add('on');this.box.classList.add('teach');u.touch.point(id==='air'||id==='drift'?'br':id==='nitro'?'n':'')}
  // steering was switched while the steering hint is up
  redo(){if(this.id==='steer'&&this.ui.touch.on)this.n.children[1].innerHTML=H.steer.t()}
  end(ok){if(!this.id)return;if(ok&&this.id!=='stuck'){this.D[this.id]=1;this.dirty=true}this.id='';this.gap=1.2;this.n.classList.remove('on');this.box.classList.remove('teach');this.ui.touch.point('')}

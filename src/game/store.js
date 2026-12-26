@@ -1,5 +1,5 @@
 import {checkName} from '../core/names.js';
-const K='redline.v2';const D={name:'Driver',car:'kestrel',paint:{rf180:0,strada:0,kestrel:0,solenne:0,vortex:0,ironvale:0,norden:0,arden:0,marlow:0,corvane:0,halden:0,brannock:0,harrow:0},best:{},friends:{},xp:0,cr:0,up:{},st:{races:0,wins:0,dist:0,time:0,drift:0,air:0,jumps:0,falls:0,top:0},ch:{},log:[],set:{quality:'auto',volume:.6,sfx:1,mus:.6,rumble:true,auto:true,driftAssist:true,abs:true,tc:false,units:'km/h',motion:1,steady:false,touch:'wheel',autogas:true}};
+const K='redline.v2';const D={name:'Driver',car:'kestrel',paint:{rf180:0,strada:0,kestrel:0,solenne:0,vortex:0,ironvale:0,norden:0,arden:0,marlow:0,corvane:0,halden:0,brannock:0,harrow:0},best:{},friends:{},xp:0,cr:0,up:{},st:{races:0,wins:0,dist:0,time:0,drift:0,air:0,jumps:0,falls:0,top:0},ch:{},log:[],set:{quality:'auto',volume:.6,sfx:1,mus:.6,rumble:true,auto:true,driftAssist:true,abs:true,tc:false,units:'km/h',motion:1,steady:false,touch:'wheel'}};
 let s;try{s=JSON.parse(localStorage.getItem(K))}catch{}
 // coming from the old address of the game: its saved progress arrives after the # and is used only if nothing has been earned here yet.
 // Only plain numbers, switches and short simple words get through
@@ -14,10 +14,10 @@ delete S.street;if(!['kestrel','solenne','vortex','strada','ironvale','rf180','n
 // new players get a made-up name; they can change it in Profile
 const A=['Swift','Turbo','Drifty','Lucky','Midnight','Rapid','Silver','Wild','Neon','Dusty','Royal','Sharp','Velvet','Rogue','Sunny','Loud'],B=['Falcon','Fox','Comet','Badger','Viper','Otter','Rocket','Lynx','Raven','Moose','Shark','Panda','Wolf','Gecko','Tiger','Hornet'];
 export const randomName=()=>{const r=a=>a[Math.random()*a.length|0];return`${r(A)}${r(B)}${10+(Math.random()*90|0)}`};
-// touch screens: the car speeds up by itself, no pedals. Set once for everyone; the pedals can be turned on in Settings
+// touch screens: the player gives gas, no car drives by itself. The hints about it are shown once more
 // the player's own camera behind the car: height, distance and how far it looks down. .5 is the usual place
 for(const k of['camH','camD','camT'])if(!(S.set[k]>=0&&S.set[k]<=1))S.set[k]=.5;
-if(S.set.ped!==3){S.set.ped=3;S.set.autogas=true;S.set.touch='arrows'}
+if(S.set.ped!==4){if(S.set.ped!==3)S.set.touch='arrows';S.set.ped=4;delete S.set.autogas;if(S.teach)delete S.teach.steer,delete S.teach.drift}
 // a saved name that breaks the name rules is replaced too
 if(!S.name||S.name==='Driver'||!checkName(S.name).ok){S.name=randomName();try{localStorage.setItem(K,JSON.stringify(S))}catch{}}
 export function save(){try{localStorage.setItem(K,JSON.stringify(S));return true}catch{return false}}

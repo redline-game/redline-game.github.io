@@ -72,3 +72,8 @@
 .pg:not(.p-home):not(.p-setup) :is(.ccard,.pcard){border:1.5px solid transparent;background:linear-gradient(140deg,#251f4c,#1c1835 55%,#381631) padding-box,var(--k-rim) border-box;box-shadow:none}.pg:not(.p-home):not(.p-setup) .ev:not(.on){background:linear-gradient(120deg,#251f4c,#381631)}
 .pg:not(.p-home):not(.p-setup) .cyc button{color:#ff4a5e}
 @media(max-height:480px){.pg:not(.p-home):not(.p-setup) .det .acts{gap:8px;flex-wrap:nowrap}.pg:not(.p-home):not(.p-setup) .det .acts .btn{min-width:0;padding:0 9px;gap:6px;font-size:14px}.pg:not(.p-home):not(.p-setup) .det .acts .pri{flex:1.2 1 0}}
+
+/* Quick race: the same top bar and title as every other tab, on a flat background */
+.pg.flat{background:radial-gradient(ellipse 62% 78% at 100% 86%,rgba(232,23,58,.5),transparent),radial-gradient(ellipse 50% 60% at 0 12%,rgba(96,34,214,.38),transparent),linear-gradient(100deg,#18143a,#1a1129)}
+.p-setup .hd h1{font-size:clamp(30px,3.4vw,54px);font-style:italic;text-transform:uppercase;line-height:1}.p-setup .hd h1::before{background:var(--k-red)}.p-setup .hd .bk{border:1.5px solid var(--k-line)}
+.pg.p-setup .body{padding:clamp(4px,1.2vh,14px) clamp(16px,2.4vw,34px) clamp(8px,2vh,18px)}.qx{margin-left:auto;display:flex;gap:8px}.qx .k-btn{min-height:40px;font-size:var(--k-t2)}

@@ -24,7 +24,7 @@ function tiles(ui){const g=ui.g,o=g.o,m=o.mode,r=g.r,n=g.remote.size+1,T=g.tag,l
  const d=g.ghost&&g.prog>2?g.t-g.ghost.timeAt(g.prog):null;return[['Time',tm(g.t)],lap,best,d!=null?[g.ghost.meta.pace?'Pace driver':'Ghost',`<em class="${d<=0?'up':'dn'}">${d<=0?'−':'+'}${Math.abs(d).toFixed(1)}</em><i>s</i>`]:null].filter(Boolean)}
 const k=(c,t)=>`<li>${c.map(x=>`<kbd>${x}</kbd>`).join('')}<span>${t}</span></li>`;
 function controls(ui){const pad=ui.g.input.pads?.(),ring=ui.g.r.ring;if(pad)return[['RT','Gas'],['LT','Brake'],['A','Hold to drift'],['B','Nitro'],['Y','View'],['X','Look back']].map(([a,b])=>k([a],b)).join('');
- if(ui.touch.on)return k(['Left thumb'],'Steer')+(S.set.autogas===false?k(['Gas'],'Hold to go'):'')+k(['Drift'],'Hold in corners')+(ring?k(['Drift'],'In the air: trick'):'')+k(['Nitro'],'Hold on straights');
+ if(ui.touch.on)return k(['Left thumb'],'Steer')+k(['Gas'],'Hold to go')+k(['Brake'],'Slow down, or steer too to drift')+(ring?k(['Brake'],'In the air: tricks'):'')+k(['Nitro'],'Hold on straights');
  return k(['W','S'],'Gas and brake')+k(['A','D'],'Steer')+k(['Space'],'Hold to drift')+k(['Shift'],'Nitro')+k(['C'],'View')+k(['R'],'Reset')+(ring?k(['Space','A'],'In the air: roll')+k(['Space','S'],'In the air: flip'):k(['V'],'Look back')+k(['M'],'Map'))}
 const vol=()=>{const v=Math.round(S.set.volume*10);return`<button data-a="vol" data-v="-1" aria-label="Quieter">${icon('minus')}</button><i class="vb" role="img" aria-label="Volume ${v} of 10">${Array.from({length:10},(_,i)=>`<i class="${i<v?'on':''}"></i>`).join('')}</i><button data-a="vol" data-v="1" aria-label="Louder">${icon('plus')}</button>`};
 // phones: wheel or arrows, right here
@@ -46,4 +46,4 @@ export function openPause(ui){const g=ui.g,o=g.o;if(g.state==='done')return ui.s
 export function closePause(ui){const p=ui.pz;if(ui.screen==='pause'&&p?.n.isConnected){if(!p.back())p.leave();return}ui.g.look=null;ui.root.replaceChildren();ui.screen='drive';ui.hud.hidden=false;document.activeElement?.blur();if(!ui.g.o?.net)count(ui)}
 // 3, 2, 1 with everything still. The start of a race already has its own count.
 function stop321(ui){clearInterval(ui.c321);ui.c321=0}
-function count(ui){const g=ui.g;stop321(ui);if(g.state!=='pause'||g.was!=='run')return g.pause(false);let n=3;const step=()=>{if(g.state!=='pause'||ui.screen!=='drive')return stop321(ui);if(n>0){ui.toast(String(n),'big',620);g.audio.beep(520,.1)}else{stop321(ui);g.pause(false);ui.toast('Go','big',500);g.audio.beep(920,.3)}n--};step();ui.c321=setInterval(step,700)}
+function count(ui){const g=ui.g;stop321(ui);if(g.state!=='pause'||g.was!=='run')return g.pause(false);let n=3;const step=()=>{if(g.state!=='pause'||ui.screen!=='drive')return stop321(ui);if(n>0){ui.toast(String(n),'big',740);g.audio.beep(520,.1)}else{stop321(ui);g.pause(false);ui.toast('Go','big',500);g.audio.beep(920,.3)}n--};step();ui.c321=setInterval(step,800)}

@@ -5,7 +5,7 @@ const END=[['back'],'Look back'],R=[['reset'],'Reset'],C=[['cam'],'View'],ST=[['
 const SETS={
  car:[[['up','down'],'Gas, brake'],ST,[['hb'],'Hold to drift'],[['nitro'],'Nitro'],R,C,END],
  cararena:[[['up','down'],'Gas, brake'],ST,[['hb'],'Power'],[['nitro'],'Nitro']],
- carair:[[['hb'],'360 spin'],[['hb','left','right'],'Barrel roll'],[['hb','down'],'Backflip']]};
+ carair:[[['hb'],'360 spin'],[['hb','left','right'],'Barrel roll'],[['hb','down'],'Backflip'],[['hb','nitro'],'Frontflip']]};
 export class Keys{
  constructor(input,press){this.i=input;this.press=press;const n=this.n=document.createElement('div');n.id='hkeys';document.body.append(n);this.set=this.want='';this.until=0;this.pin=false;this.used={};
   const held=new Map();n.addEventListener('pointerdown',e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;e.preventDefault();if(EV[k])this.press(EV[k]);else{input.k[k]=true;held.set(e.pointerId,k)}});

@@ -57,9 +57,10 @@ export function fadeNear(v,cam){if(!v.fade)return;const g=v.g,d2=g.position.dist
 // Tricks: r turns about the length of the car, f about its width, s about its height, in full turns
 export const TRICKS={
  spin:{name:'360 spin',s:1,pay:1},rollL:{name:'Barrel roll',r:-1,pay:1},rollR:{name:'Barrel roll',r:1,pay:1},back:{name:'Backflip',f:-1,pay:1.15},front:{name:'Frontflip',f:1,pay:1.15},
- corkL:{name:'Corkscrew',r:-1,s:1,pay:1.5,need:.62},corkR:{name:'Corkscrew',r:1,s:-1,pay:1.5,need:.62},twistL:{name:'Twisting backflip',f:-1,s:1,pay:1.7,need:.72},twistR:{name:'Twisting backflip',f:-1,s:-1,pay:1.7,need:.72}};
+ corkL:{name:'Corkscrew',r:-1,s:1,pay:1.5,need:.62},corkR:{name:'Corkscrew',r:1,s:-1,pay:1.5,need:.62},twistL:{name:'Twisting backflip',f:-1,s:1,pay:1.7,need:.72},twistR:{name:'Twisting backflip',f:-1,s:-1,pay:1.7,need:.72},
+ heli:{name:'Helicopter',s:2,pay:1.6,need:.7},stormL:{name:'Storm roll',r:-2,s:1,pay:2.2,need:.8},stormR:{name:'Storm roll',r:2,s:-1,pay:2.2,need:.8}};
 // which trick the held keys ask for: steering rolls, the brake flips back, nitro flips forward, and steering with one of them mixes two
-export function pickTrick(i,T){const d=Math.abs(i.steer)>.25?(i.steer>0?'L':'R'):'';let k=d?(i.brake>.3?'twist'+d:i.nitro?'cork'+d:'roll'+d):i.brake>.3?'back':i.nitro?'front':'spin';if((TRICKS[k].need||0)>T)k=d?'roll'+d:'back';return k}
+export function pickTrick(i,T){const d=Math.abs(i.steer)>.25?(i.steer>0?'L':'R'):'';const bn=i.brake>.3&&i.nitro;let k=bn?d?'storm'+d:'heli':d?(i.brake>.3?'twist'+d:i.nitro?'cork'+d:'roll'+d):i.brake>.3?'back':i.nitro?'front':'spin';if((TRICKS[k].need||0)>T)k=d?'roll'+d:'back';return k}
 const X=new V3(1,0,0),Y=new V3(0,1,0),Z=new V3(0,0,1),A=new THREE.Quaternion(),B=new THREE.Quaternion();
 // slow start, quick middle, calm end
 export const trickEase=u=>u*.42+u*u*(3-2*u)*.58-.045*Math.sin(6.2832*u);
