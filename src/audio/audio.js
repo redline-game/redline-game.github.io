@@ -133,4 +133,4 @@ export class GameAudio{
   // look again a little later: loops that have faded out are then really stopped
   clearTimeout(this.qt);this.qt=setTimeout(()=>{if(this.sl){off();this.echo(false)}},1900)}
 }
-const RED={rf180:7400,strada:7600,kestrel:8500,solenne:8300,vortex:8800,ironvale:6500,norden:7000,arden:15800,marlow:6800,corvane:8700,halden:11400,brannock:6700,harrow:7500};
+const RED={rf180:7400,strada:7600,kestrel:8500,solenne:8300,vortex:8800,ironvale:6500,norden:7000,arden:15800,marlow:6800,corvane:8700,halden:11400,brannock:6700,harrow:7500,falkner:6800,kaido:7700,ravento:9000,seraph:8200,monarch:8400};

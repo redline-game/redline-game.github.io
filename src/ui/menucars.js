@@ -1,6 +1,6 @@
 // What the menus say about each car. The numbers come from the same figures the physics use, so a longer bar really is a faster car.
 import {CARS} from '../sim/car.js';import {S} from '../game/store.js';import {PARTS,parts,known} from '../game/upgrades.js';import {fmtInt} from '../core/util.js';
-export const ORDER=['kestrel','rf180','marlow','norden','harrow','ironvale','strada','brannock','arden','corvane','vortex','solenne','halden'];
+export const ORDER=['kestrel','rf180','marlow','norden','harrow','ironvale','falkner','kaido','strada','brannock','arden','corvane','vortex','ravento','solenne','seraph','halden','monarch'];
 const memo=new Map();
 // u: stages of the parts from the shop, see game/upgrades.js
 export function perf(id,u=S.up[id]||{}){const key=id+known(id)+Object.keys(PARTS).map(k=>u[k]||0).join();if(memo.has(key))return memo.get(key);const b=CARS[id],s={...b,...parts(id,u,known(id))},mu=s.mu,peak=L=>Math.max(...L.map(([r,t])=>r*t));

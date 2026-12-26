@@ -30,7 +30,8 @@ export const POWERS={
  vortex:{k:'over',n:'Overdrive',d:'Three seconds of far more speed'},solenne:{k:'blast',n:'Blast',d:'A wave that pushes everyone away'},
  // these three share a power with an older car
  marlow:{k:'whirl',n:'Tail whip',d:'One fast turn on the spot that throws everyone close'},corvane:{k:'ram',n:'Ram',d:'A burst forward that hits almost twice as hard'},halden:{k:'over',n:'Overdrive',d:'Three seconds of far more speed'},
- brannock:{k:'ram',n:'Ram',d:'A burst forward that hits almost twice as hard'},harrow:{k:'slam',n:'Slam',d:'Jump, and land with a shock wave'}};
+ brannock:{k:'ram',n:'Ram',d:'A burst forward that hits almost twice as hard'},harrow:{k:'slam',n:'Slam',d:'Jump, and land with a shock wave'},
+ falkner:{k:'whirl',n:'Tail whip',d:'One fast turn on the spot that throws everyone close'},kaido:{k:'magnet',n:'Magnet',d:'Pulls rivals in, then throws them away'},ravento:{k:'over',n:'Overdrive',d:'Three seconds of far more speed'},seraph:{k:'shock',n:'Shock',d:'Cuts the engines of everyone near'},monarch:{k:'blast',n:'Blast',d:'A wave that pushes everyone away'}};
 const loc=(b,x,z)=>{const s=Math.sin(b.a||0),k=Math.cos(b.a||0),X=x-b.x,Z=z-b.z;return[X*k-Z*s,X*s+Z*k]};
 // how good the computer cars are, for level 0 easy, 1 normal, 2 hard, 3 expert, 4 insane and anything between: seconds to react, how far off they aim, how hard their hits are, how often they use a power in time
 const LV5={see:[.38,.19,.12,.08,.05],aim:[.45,.2,.1,.05,.02],hit:[.65,.9,1.02,1.16,1.3],pw:[.4,.75,1,1,1]},NAMED=['easy','normal','hard','expert','insane'];

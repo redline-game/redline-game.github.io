@@ -23,6 +23,8 @@ export const SECRET={
  harrow:{n:'Air scoop',d:'Every second in the air fills a third of the nitro',f:o=>{o.ga=.34}},
  ironvale:{n:'Hidden blower',d:'18% more power near the red line',f:(o,s)=>{const r=o.red||s.red;o.tq=(o.tq||s.tq).map(([n,t])=>[n,t*(1+.18*Math.min(1,Math.max(0,(n/r-.5)/.2)))])}},
  brannock:{n:'Second tank',d:'Nitro lasts 60% longer',f:o=>{o.tank=(o.tank||1)*1.6}},
+ falkner:{n:'Widowmaker boost',d:'Nitro pushes 25% harder and lasts 25% longer',f:o=>{o.np=(o.np||1)*1.25;o.tank=(o.tank||1)*1.25}},
+ kaido:{n:'Night runner',d:'Drifting fills the nitro faster, and it comes back by itself twice as fast',f:o=>{o.gd=1.6;o.gs=2}},
  arden:{n:'Storm battery',d:'Hard braking fills the nitro',f:o=>{o.gb=.3}}};
 export const known=id=>!!(SECRET[id]&&S.seen?.[id]);
 // after an event: true the first time a secret comes out

@@ -3,7 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {LITE,ECO} from '../core/quality.js';import {matte} from './cheap.js';
 import {noise} from '../core/util.js';
-const LM=['barrel','coupe','s13','goblin','hyper','vortex','ironvale','egt','rally','wedge','tourer','apex','fast','buggy','props'];
+const LM=['barrel','coupe','s13','goblin','hyper','vortex','ironvale','egt','rally','wedge','tourer','apex','fast','buggy','ravento','seraph','monarch','kaido','falkner','props'];
 const gl=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),tl=new THREE.TextureLoader(),cache={},mc={};
 export const model=n=>mc[n]||(mc[n]=gl.loadAsync(`models/${n}${LITE&&LM.includes(n)?'_lite':''}.glb`).then(g=>g.scene));
 export const forget=n=>{delete mc[n]};

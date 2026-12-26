@@ -36,7 +36,7 @@ export const medals=()=>LEVELS.reduce((a,_,i)=>a+lvMedal(i),0);
 export const chNeed=c=>NEED[c]||0;
 export const evOpen=(i,n=medals())=>n>=chNeed(LEVELS[i].ch)||!!S.best[lvKey(i)]||i>0&&!!S.best[lvKey(i-1)];
 // Cars are bought with credits. The Kestrel is free, and every car can be tried in a quick race before you buy it.
-export const COST={kestrel:0,rf180:1500,marlow:2000,norden:2500,harrow:3000,ironvale:3500,strada:5000,brannock:7000,arden:8500,corvane:10000,vortex:12000,solenne:16000,halden:20000};
+export const COST={kestrel:0,rf180:1500,marlow:2000,norden:2500,harrow:3000,ironvale:3500,strada:5000,brannock:7000,arden:8500,corvane:10000,vortex:12000,solenne:16000,halden:20000,falkner:4000,kaido:4500,ravento:14000,seraph:18000,monarch:26000};
 // a saved game from before cars had a price keeps every car it ever used
 if(!Array.isArray(S.own)){const o=new Set(['kestrel',S.car]);for(const k in S.up)if(Object.values(S.up[k]||{}).some(Boolean))o.add(k);for(const k in S.paint)if(S.paint[k])o.add(k);for(const l of S.log)o.add(l.c);for(const k in S.best)o.add(S.best[k]?.car);S.own=[...o].filter(k=>k in COST);save()}
 export const owned=id=>S.own.includes(id);

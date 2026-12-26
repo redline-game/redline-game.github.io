@@ -29,6 +29,13 @@ const FD=SR*.09|0;
 // low down, HI one screaming near the red line. grit: how much of the growl of two big V8s lies over it.
 const LO=[1,1,.9,.5,.25],HI=[0,.35,.75,1,1];
 export const VOICES={
+ // flat six with one big turbo
+ falkner:{ord:[[3,1,'engine'],[3,.6,'r8'],[1.5,.55,'low'],[3,.4,'v10',HI]],grit:.35,lope:[[.5,.1],[1.5,.1]],drive:2,asym:.3,form:[[260,1.1,6],[1050,1.7,8],[2500,1.3,4]],rasp:.55,lp:6600,hp:70,whis:.38,pop:.95},
+ // straight six with two turbos: hoarse, then howling
+ kaido:{ord:[[3,1,'engine'],[3,.7,'v10',HI],[1.5,.4,'low'],[6,.3,'engine']],grit:.3,lope:[[1.5,.07]],drive:1.9,asym:.22,form:[[300,1.1,5],[1250,1.9,10],[2900,1.3,5]],rasp:.45,lp:7600,hp:78,whis:.42,pop:.85},
+ ravento:{ord:[[3,1,'v12'],[3,.9,'v10',HI],[6,.7,'engine'],[3,.3,'low']],grit:.12,lope:[[1.5,.05]],drive:1.7,asym:.1,form:[[540,1,3],[2000,1.4,9],[4400,1.3,8]],lp:10500,hp:95,whis:0,hum:.08,pop:1},
+ seraph:{sub:.3,ord:[[1.5,1,'engine'],[3,.8,'r8'],[1.5,.5,'v10',HI],[3,.4,'low']],grit:.3,lope:[[.5,.1]],drive:2,asym:.24,form:[[180,1,7],[620,1.4,6],[1700,1.6,5]],rasp:.4,lp:6800,hp:75,whis:.3,hum:.3,pop:.4},
+ monarch:{sub:.4,ord:[[4,1,'r8',LO],[2,.9,'v10',HI],[4,.6,'engine'],[4,.4,'low']],grit:.6,lope:[[1,.16],[2,.12]],drive:2.8,asym:.24,form:[[210,1.1,7],[1100,2,9],[2700,1.2,3]],rasp:.55,lp:7800,hp:85,whis:.22,pop:1},
  brannock:{ord:[[4,.8,'r8'],[4,.4,'engine'],[2,.95,'low'],[2,.4,'v10',HI]],grit:.9,lope:[[.5,.22],[1.5,.2],[1,.1]],drive:2.4,asym:.35,form:[[190,1,6],[420,1.2,5],[1300,1.4,4]],rasp:0.7,lp:6800,hp:58,whis:0,pop:1},
  harrow:{ord:[[2,1,'engine'],[1,.4,'low'],[4,.4,'engine'],[2,.4,'v10',HI]],grit:.5,lope:[[.5,.12]],drive:2.2,asym:.3,form:[[320,1.1,5],[1200,1.5,8],[2900,1.3,4]],rasp:0.35,lp:7200,hp:80,whis:.12,pop:.9},
  rf180:{ord:[[2,.9,'engine'],[4,.4,'r8'],[2,.6,'v10',HI],[2,.45,'low']],grit:.25,lope:[[.5,.10],[1,.08]],drive:1.5,asym:.25,form:[[330,1.1,5],[950,1.6,6],[2300,1.4,3]],rasp:0.4,lp:6400,hp:75,whis:.34,pop:.35},

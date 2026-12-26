@@ -41,10 +41,25 @@ export const CARS={
   desc:'Seven litres in front and the rear tyres begging for mercy. Point it straight, then hold on.'},
  harrow:{id:'harrow',name:'Harrow X2',cls:'Dune buggy',model:'buggy',box:[1.98,1.95,.98],drive:'RWD',m:840,power:300,wb:[1.28,1.24],track:[.81,.82],R:.36,cg:.5,I:[330,1080,1180],
   kS:[27000,26000],cS:[2750,2700],arb:[9000,5000],travel:.23,mu:[1.18,1.2],tq:[[900,190],[2200,290],[3400,340],[4800,350],[6200,325],[7300,270],[7900,110]],red:7500,idle:950,gears:[3.3,2.3,1.74,1.38,1.12,.93],fd:4.05,shift:.07,brake:[2800,1900],hb:3100,lsd:1200,steer:.82,cd:.4,cl:[.35,.45],ie:.14,
-  desc:'A steel cage, two seats and an engine. Weighs nothing, flies far and lands softly.'}
+  desc:'A steel cage, two seats and an engine. Weighs nothing, flies far and lands softly.'},
+ falkner:{id:'falkner',name:'Falkner Turbo 75',cls:'Classic turbo',model:'falkner',box:[2.2,2.09,.88],drive:'RWD',m:1190,power:430,wb:[1.28,.997],track:[.715,.73],R:.318,cg:.45,I:[420,1550,1680],
+  kS:[42000,44000],cS:[4000,4150],arb:[17000,8000],travel:.15,mu:[1.16,1.22],tq:[[800,240],[2000,340],[3000,500],[4400,560],[5600,520],[6600,440],[7200,170]],red:6800,idle:880,gears:[3.1,2.05,1.5,1.16,.92],fd:3.8,shift:.1,brake:[3900,2300],hb:3700,lsd:1350,steer:.79,cd:.38,cl:[.35,.65],ie:.17,
+  desc:'The engine hangs out over the back wheels and the turbo wakes up all at once. Respect it.'},
+ kaido:{id:'kaido',name:'Kaido R4',cls:'Street legend',model:'kaido',box:[2.22,2.38,.9],drive:'AWD',rear:.72,m:1480,power:540,wb:[1.30,1.36],track:[.71,.71],R:.324,cg:.45,I:[520,2150,2300],
+  kS:[52000,49000],cS:[4900,4700],arb:[20000,14000],travel:.14,mu:[1.24,1.22],tq:[[900,270],[2200,450],[3400,640],[5000,680],[6300,620],[7400,520],[8000,200]],red:7700,idle:950,gears:[3.0,2.05,1.55,1.22,.99,.81],fd:3.7,shift:.06,brake:[4400,2600],hb:4400,lsd:1500,steer:.8,cd:.38,cl:[.5,.75],ie:.18,
+  desc:'Twin turbos, four driven wheels and a big rear wing. Built for night runs.'},
+ ravento:{id:'ravento',name:'Ravento V12',cls:'Supercar',super:true,model:'ravento',box:[2.65,2.3,1.04],drive:'AWD',rear:.7,m:1530,power:950,wb:[1.50,1.403],track:[.86,.835],R:.37,cg:.39,I:[510,2150,2280],
+  kS:[78000,80000],cS:[6900,7000],arb:[13000,8500],travel:.105,mu:[1.57,1.64],tq:[[900,520],[2500,720],[4500,830],[6500,870],[7900,840],[9000,740],[9500,310]],red:9000,idle:980,gears:[2.95,2.04,1.56,1.25,1.03,.85,.7],fd:3.75,shift:.042,brake:[6600,4000],hb:5400,lsd:1900,steer:.77,cd:.36,cl:[1.25,1.8],ie:.17,
+  desc:'Twelve cylinders with electric help, screaming past nine thousand. Sharp to look at and sharp to drive.'},
+ seraph:{id:'seraph',name:'Seraph G4',cls:'Future GT',super:true,model:'seraph',box:[2.5,2.47,1.02],drive:'AWD',rear:.66,m:1690,power:1080,wb:[1.50,1.532],track:[.855,.86],R:.345,cg:.38,I:[560,2500,2650],
+  kS:[84000,85000],cS:[7500,7500],arb:[14000,10000],travel:.11,mu:[1.57,1.62],tq:[[900,900],[2500,1010],[4500,1040],[6500,1000],[7800,930],[8300,820],[8700,340]],red:8200,idle:900,gears:[2.75,1.95,1.5,1.2,.98,.8,.66],fd:3.45,shift:.035,brake:[7000,4400],hb:5700,lsd:1800,steer:.75,cd:.345,cl:[1.4,1.8],ie:.16,
+  desc:'Four seats, almost no noise at low speed, and then a wall of power. The future, early.'},
+ monarch:{id:'monarch',name:'Monarch One',cls:'Track hypercar',super:true,model:'monarch',box:[2.36,2.2,1.01],drive:'RWD',m:1340,power:1090,wb:[1.40,1.294],track:[.86,.88],R:.342,cg:.37,I:[450,1900,2020],
+  kS:[80000,83000],cS:[7000,7200],arb:[13500,8500],travel:.1,mu:[1.64,1.76],tq:[[900,600],[2500,770],[4500,880],[6500,900],[7600,860],[8400,790],[8900,330]],red:8400,idle:980,gears:[2.85,2.0,1.53,1.22,1.0,.82,.67],fd:3.5,shift:.035,brake:[6800,4300],hb:5500,lsd:2100,steer:.77,cd:.35,cl:[1.5,2.4],ie:.16,
+  desc:'One horsepower for every kilo, and a wing that keeps it on the road. The top of the list.'}
 };
 // how each car answers the wheel. g: the most the tyres can hold sideways (in g), quick: how fast that force builds, lead: how far the nose points into the bend (radians), lean: share of the cornering force that leans the body, slide: how far it hangs out in a drift
-const FEEL={kestrel:[2.9,1.12,.036,.85,1],solenne:[2.95,1.05,.03,.8,.82],vortex:[2.95,1.2,.036,.8,1.05],strada:[2.55,1.05,.04,.8,.92],ironvale:[2.15,.95,.05,.8,.96],norden:[2.45,1.22,.046,.78,1.02],arden:[2.7,1.02,.032,.62,.88],rf180:[2.2,1.1,.048,.72,.92],marlow:[2.2,1,.048,.85,1],corvane:[2.93,1.14,.036,.8,1],halden:[3.05,1.26,.028,.45,.8],brannock:[2.25,.98,.05,.8,1.02],harrow:[2.35,1.2,.048,.82,1.04]};
+const FEEL={kestrel:[2.9,1.12,.036,.85,1],solenne:[2.95,1.05,.03,.8,.82],vortex:[2.95,1.2,.036,.8,1.05],strada:[2.55,1.05,.04,.8,.92],ironvale:[2.15,.95,.05,.8,.96],norden:[2.45,1.22,.046,.78,1.02],arden:[2.7,1.02,.032,.62,.88],rf180:[2.2,1.1,.048,.72,.92],marlow:[2.2,1,.048,.85,1],corvane:[2.93,1.14,.036,.8,1],halden:[3.05,1.26,.028,.45,.8],brannock:[2.25,.98,.05,.8,1.02],harrow:[2.35,1.2,.048,.82,1.04],falkner:[2.3,1.12,.05,.8,1.04],kaido:[2.5,1.14,.042,.78,.98],ravento:[2.94,1.15,.034,.8,.95],seraph:[2.92,1.06,.03,.78,.84],monarch:[3.0,1.22,.032,.78,1]};
 for(const k in CARS){const[g,quick,lead,lean,slide]=FEEL[k];CARS[k].feel={g,quick,lead,lean,slide}}
 const EVEN={g:2.4,quick:1,lead:.04,lean:.5,slide:1};
 // every car: a fifth more engine, longer gearing and less drag, so they pull harder and keep pulling
