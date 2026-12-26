@@ -5,6 +5,12 @@ compatibility_date = "2026-01-01"
 [[durable_objects.bindings]]
 name = "LOBBY"
 class_name = "Lobby"
+[[durable_objects.bindings]]
+name = "BOARD"
+class_name = "Board"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Lobby"]
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Board"]
