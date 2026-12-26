@@ -157,3 +157,6 @@ button.tile:hover{transform:translateY(-5px)}button.tile:hover img,.tp2:hover im
 @media(max-width:1250px) and (min-width:861px) and (min-height:481px){.p-setup .qcar i:not(.k-bar):not(.k-bar i){display:none}.p-setup .qcar img{width:40%}.p-setup .qcar>span>b{white-space:normal}.p-levels .chp{padding-left:9px;padding-right:9px}.p-levels .chp b{font-size:13px;letter-spacing:-.01em}.p-home .fgo b{font-size:52px}}
 /* room on a phone: the three round lengths stay on one line */
 @media(max-height:480px),(max-width:700px){.lobby .opts .seg{flex-wrap:nowrap}.lobby .opts .seg button{flex:1;min-width:0;padding:0 4px}}
+/* the host's fight options are all on screen without scrolling */
+.lobby.lfi .ph{height:clamp(56px,13vh,190px)}.lobby.lfi .opts{gap:9px 14px;margin-top:9px}.lobby .opts .seg button{padding-left:6px;padding-right:6px}
+@media(max-height:480px),(max-width:700px){.lobby .opts .seg button{padding:0 3px;font-size:13px}}

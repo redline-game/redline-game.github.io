@@ -9,7 +9,7 @@ export class Net{
   const msg=m=>{if(this.ln!==mine)return;named(m);for(const l of[m.players,m.table])if(Array.isArray(l))l.forEach(named);if(m.t==='pong'){if(this.ln.kind!=='web')clock(m.c,m.s);return}
    if(m.t==='err'){if(!open){clearTimeout(to);this.leave();no(Error(m.m))}else this.on('err',m.m);return}
    if(m.t==='you')this.id=m.id;else if(m.t==='room'){this.room=m;for(const k of this.rem.keys())if(!m.players.some(p=>p.id===k))this.rem.delete(k);if(!open){open=true;clearTimeout(to);ok(m)}this.on('room',m)}
-   else if(m.t==='go'){this.res.clear();this.rem.clear();this.on('go',m.at,m)}else if(m.t==='fin'){this.res.set(m.id,m);this.on('fin',m)}else if(m.t==='s')this.push(m.id,m.d);else this.on(m.t,m)};
+   else if(m.t==='go'){this.res.clear();this.rem.clear();this.on('go',m.at,m)}else if(m.t==='fin'){m.name=this.room?.players.find(p=>p.id===m.id)?.name;/* known even after they leave */this.res.set(m.id,m);this.on('fin',m)}else if(m.t==='s')this.push(m.id,m.d);else this.on(m.t,m)};
   link({msg,end,clock}).then(l=>{if(J!==this.jn)return l.close();mine=this.ln=l;this.rtt=1e9;this.send({t:'join',code,name,car,paint});for(let i=0;i<5;i++)setTimeout(()=>this.ping(),i*120);this.iv=setInterval(()=>this.ping(),3000);to=setTimeout(()=>{if(!open){this.leave();no(Error('The room server did not answer.'))}},7000)},no)})}
  get host(){return this.room?.host===this.id}
  now(){return Date.now()+this.off}

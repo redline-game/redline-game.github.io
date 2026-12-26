@@ -2,7 +2,9 @@
 const FAIL='Could not reach the room server.';
 // the address of the room server: this site itself, or VITE_ROOMS (set when building) for the web version
 const HOME=(import.meta.env?.VITE_ROOMS||'').replace(/\/$/,'');
-export const base=()=>HOME||(/\.github\.io$/.test(location.hostname)?null:`${location.protocol}//${location.host}`);
+// the web version's own room server (Cloudflare, server/worker.js)
+const WEB='https://redline-rooms.iron-renaissance.workers.dev';
+export const base=()=>HOME||(/\.github\.io$/.test(location.hostname)?WEB:`${location.protocol}//${location.host}`);
 // link(on): on.msg(message), on.end(). Gives {send,close,kind} once the line works
 export async function link(on){const B=base();if(!B)throw Error('Friend rooms need the game’s own server, so they don’t work on this web version yet. Everything else does.');
  const only=new URLSearchParams(location.search).get('net');let first=null;if(only!=='web')try{return await socket(B,on)}catch(e){first=e}if(only==='ws')throw first;return await web(B,on)}
