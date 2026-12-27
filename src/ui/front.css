@@ -80,3 +80,16 @@
 /* Quick Race slides in like the other pages: map from the left, tracks from the right, the rest from below */
 .p-setup:not(.still) .qm{animation:inl .42s var(--ez) both}.p-setup:not(.still) :is(.qv,.ql){animation:inr .42s var(--ez) both}.p-setup:not(.still) .ql{animation-delay:.05s}
 .p-setup:not(.still) :is(.qa,.qo,.qi,.qz){animation:inu .42s .04s var(--ez) both}.p-setup:not(.still) .qo{animation-delay:.07s}.p-setup:not(.still) .qi{animation-delay:.1s}.p-setup:not(.still) .qz{animation-delay:.13s}
+
+/* Play: every way to race on one page. Career large on the left, the other four beside it */
+.p-modes .body{display:flex;flex-direction:column}.pmg{flex:1;min-height:0;max-height:900px;display:grid;gap:clamp(8px,1.8vh,18px);grid-template:repeat(2,minmax(0,1fr))/minmax(0,1.25fr) repeat(2,minmax(0,1fr))}
+.pm{position:relative;overflow:hidden;display:flex;align-items:flex-end;text-align:left;min-width:0;min-height:0;isolation:isolate}.pm.big{grid-row:1/3}.pm>img{position:absolute;inset:1.5px;width:calc(100% - 3px);height:calc(100% - 3px);object-fit:cover;z-index:-1;clip-path:polygon(0 0,100% 0,100% calc(100% - 17px),calc(100% - 17px) 100%,0 100%)}.pm::after{content:"";position:absolute;inset:1.5px;z-index:-1;background:linear-gradient(180deg,rgba(18,17,40,0) 30%,rgba(18,17,40,.93) 82%);clip-path:polygon(0 0,100% 0,100% calc(100% - 17px),calc(100% - 17px) 100%,0 100%)}
+.pm>span{display:grid;gap:4px;padding:0 20px 16px;width:100%;min-width:0}.pm b{font-size:clamp(24px,2.5vw,44px);font-weight:700;font-style:italic;text-transform:uppercase;line-height:.95}.pm.big b{font-size:clamp(32px,4.2vw,76px)}.pm small{font-size:var(--k-t3);font-weight:600;color:#e4e1f4;line-height:1.15}.pm small.k-red{color:var(--k-red2)}.pmb{font-style:normal;display:grid;gap:6px;margin-top:8px;max-width:420px}
+.pm .k-str{right:1px;top:1.5px}.pm:is(:hover,:focus-visible)::after{background:linear-gradient(180deg,rgba(122,44,255,.12) 20%,rgba(74,20,84,.93) 82%)}
+.p-modes:not(.still) .pm{animation:inu .4s var(--ez) both}.p-modes:not(.still) .pm:nth-child(n+2){animation-delay:.05s}.p-modes:not(.still) .pm:nth-child(n+4){animation-delay:.1s}
+@media(max-height:480px){.pm>span{padding:0 11px 8px;gap:2px}.pm small{font-size:13px}.pmb{margin-top:3px;gap:4px}}
+@media(max-width:860px) and (orientation:portrait){.p-modes .body{overflow:auto}.pmg{flex:none;max-height:none;grid-template:200px repeat(2,150px)/repeat(2,minmax(0,1fr))}.pm.big{grid-row:auto;grid-column:1/3}}
+.fgo b{font-size:calc(var(--k-t7)*.88)}@media(max-height:620px),(max-width:900px){.fgo b{font-size:38px}}
+/* five tabs leave room for the icons on small screens too */
+@media(max-width:1180px){.top.ft2 nav button .ic{display:block}.fbt b,.fbt.lbh b{font-size:28px}.fbt .ic{width:38px;height:38px;flex:none}.fbt small{line-height:1.1}}@media(max-width:1180px) and (min-height:481px){.fl .fbt.lbh b{font-size:23px}}
+@media(max-height:480px){.top.ft2 nav button .ic{width:20px;height:20px}.fbt b,.fbt.lbh b{font-size:21px}.fbt .ic{width:30px;height:30px}.fl .fbt[data-a=cust]{display:none}}
