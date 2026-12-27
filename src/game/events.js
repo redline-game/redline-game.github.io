@@ -10,7 +10,9 @@ const G=[1.6,1.27,1.07];
 // what an event is. id: d12 or w3
 // the park challenge: one park, one car, and a twist that says what pays. Points, so more is better
 const TW=['loops','tricks','one','gaps','drift'],PG={stunt:[15000,50000,130000],roofs:[9000,30000,70000]},PW={stunt:['day','golden','dusk'],roofs:['neon','ember']};
-export function eventOf(id){const m=/^([dwp])(\d{1,5})$/.exec(id);if(!m)return null;const n=+m[2];
+// Rivals: one list per circuit that never ends, any car, with upgrades. id: r-neon
+const FAST=Math.min(...Object.values(SLOW));export const RIVALS=Object.keys(ROADS).map(r=>'r-'+r);
+export function eventOf(id){if(RIVALS.includes(id)){const route=id.slice(2),[len,k]=ROADS[route],sec=k*FAST;return{id,rival:true,week:false,n:0,name:'',start:0,end:Infinity,route,mode:'time',car:null,wx:null,len,sec,goal:G.map(f=>Math.round(sec*f))}}const m=/^([dwp])(\d{1,5})$/.exec(id);if(!m)return null;const n=+m[2];
  if(m[1]==='p'){const route=n%2?'roofs':'stunt',tw=deal(TW,n,23),k=tw==='one'?.3:1,start=T0+n*DAY;return{id,week:false,park:true,n,name:'',start,end:start+DAY,route,mode:'stunt',car:deal(Object.keys(SLOW),n,29),wx:PW[route][n%PW[route].length],tw,len:0,sec:180,drift:null,goal:PG[route].map(v=>Math.round(v*k/500)*500)}}
  if(m[1]==='w'){const[name,place,parts,car,lap,sec]=WEEKS[n%WEEKS.length],start=T0+n*WEEK;return{id,week:true,n,name,start,end:start+WEEK,mode:'time',car,place,parts,laps:2,track:PC[place]+2+parts,wx:null,len:lap*2,sec,goal:G.map(f=>Math.round(sec*f))}}
  const route=deal(Object.keys(ROADS),n,3),car=deal(Object.keys(SLOW),n,11),[len,k,drift]=ROADS[route],/* a drift day needs a road with enough tight bends */mode=n%3===2&&drift[2]>=4000?'drift':'time',sec=k*SLOW[car],start=T0+n*DAY;
