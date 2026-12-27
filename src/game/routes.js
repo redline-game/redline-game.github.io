@@ -32,7 +32,9 @@ export const RINGS=CIRCUITS.map(c=>goalsOf({id:c.id,name:c.name,ring:true,laps:c
 export const ALL=[...RINGS,...ROUTES];
 // a track made by a player: from now on it is a circuit like the others, only not in the lists of built-in roads
 export function addRoute(d,lap,weather){addCircuit(d);let r=ALL.find(x=>x.id===d.id);if(!r)ALL.push(r=goalsOf({id:d.id,ring:true,my:true}));return Object.assign(r,{name:d.name,base:d.base,laps:d.laps,lap,weather,text:d.text})}
-export const routeOf=id=>ALL.find(r=>r.id===id)||ROUTES[0];
+// the open park has no road and no laps, so it stands in none of the lists above
+export const PARK={id:'stunt',name:'Stunt World',ring:true,park:true,laps:1,lap:1,weather:'day',text:'One big open park. Jump, flip, loop and drift.',stunt:[10000,40000,120000]};
+export const routeOf=id=>id==='stunt'?PARK:ALL.find(r=>r.id===id)||ROUTES[0];
 // The career. Every level states one clear goal; k is the pace of the quickest rival (1 = the computer's best lap).
 // Later levels in a chapter raise the pace or add rivals, and each chapter opens with an easier one in a new skill.
 export const CHAPTERS=['First laps','Finding grip','Air time','Street circuits','Big stunts','The pass at night','New ground','Beat the clock','Drift school','Neon nights','Far places','Other worlds'];
@@ -91,7 +93,7 @@ const speedOf=r=>r.lap*r.laps/recorded(r),clockGoals=r=>CF.map(t=>Math.round(spe
 export const CLOCK={start:25,gates:8,add:(r,n)=>r.lap/8/speedOf(r)*1.017*(r.id==='jungle'?1.1:1)*Math.max(.45,.95-.012*n)};/* the jungle climbs right after the start */
 export const MEDALS=['Bronze','Silver','Gold'];
 export const goals=(id,mode,lv)=>lv?.goal||(mode==='race'?[3,2,1]:mode==='clock'?clockGoals(routeOf(id)):routeOf(id)[mode]);
-export const medal=(id,mode,run,lv)=>{if(!run)return 0;const t=goals(id,mode,lv);return t.filter(v=>mode==='drift'?run.score>=v:mode==='clock'?run.far>=v:mode==='race'?run.pos<=v:run.time<=v).length};
+export const medal=(id,mode,run,lv)=>{if(!run)return 0;const t=goals(id,mode,lv);return t.filter(v=>mode==='stunt'?run.pts>=v:mode==='drift'?run.score>=v:mode==='clock'?run.far>=v:mode==='race'?run.pos<=v:run.time<=v).length};
 export const dirOf=r=>r.s1>r.s0?1:-1, lenOf=r=>r.ring?r.lap*r.laps:Math.abs(r.s1-r.s0);
 export const progress=(r,s)=>(s-r.s0)*dirOf(r);
 // starting grid: two abreast, rows behind the line

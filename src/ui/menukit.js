@@ -4,12 +4,12 @@ export const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 export const WX={change:'Changing',golden:'Golden hour',day:'Clear day',overcast:'Overcast',rain:'Rain',dusk:'Dusk',night:'Night',neon:'Neon night',desert:'Desert sun',snow:'Snow',ember:'Violet dusk',cloud:'Above the clouds',jungle:'Jungle haze',dunes:'Dune sunset',salt:'Salt glare',toxic:'Toxic night',moon:'Open space',aurora:'Northern lights',deep:'Deep water'};
 // the choices for one road: no storms where there is no air
 export const wxOf=R=>{if(stormAt(R))return WX;const{change,...o}=WX;return o};
-export const MODES={time:'Time trial',drift:'Drift',race:'Race',tag:'Tag',clock:'Beat the clock'};
-export const km=v=>(v/1000).toFixed(2)+' km',ORD=n=>n+(['','st','nd','rd'][n]||'th'),dist=r=>(lenOf(r)/1000).toFixed(1)+' km';
-export const val=(m,g)=>m==='clock'?km(g.far):m==='drift'?fmtInt(g.score):m==='race'?`${ORD(g.pos)} place`:fmtTime(g.time);
-export const GOAL=(m,v)=>m==='clock'?km(v):m==='drift'?`${fmtInt(v)} points`:m==='race'?(v===1?'Win':`${ORD(v)} or better`):`Under ${fmtTime(v).replace(/\.0+$/,'')}${v<60?' s':''}`;
+export const MODES={time:'Time trial',drift:'Drift',race:'Race',tag:'Tag',clock:'Beat the clock',stunt:'Stunts'};
+export const km=v=>(v/1000).toFixed(2)+' km',ORD=n=>n+(['','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th'),dist=r=>(lenOf(r)/1000).toFixed(1)+' km';
+export const val=(m,g)=>m==='clock'?km(g.far):m==='stunt'?fmtInt(g.pts):m==='drift'?fmtInt(g.score):m==='race'?`${ORD(g.pos)} place`:fmtTime(g.time);
+export const GOAL=(m,v)=>m==='clock'?km(v):m==='drift'||m==='stunt'?`${fmtInt(v)} points`:m==='race'?(v===1?'Win':`${ORD(v)} or better`):`Under ${fmtTime(v).replace(/\.0+$/,'')}${v<60?' s':''}`;
 import {ico} from './icons.js';export {ico};
-export const MICO={time:'time',drift:'drift',race:'flag',tag:'tag',clock:'time'};
+export const MICO={time:'time',drift:'drift',race:'flag',tag:'tag',clock:'time',stunt:'jump'};
 export const LOGO='<span class="logo"><span>REDLINE<br>FRONTIER</span><svg viewBox="0 0 26 22" aria-hidden="true"><path d="M0 22h10L26 0H16z"/></svg></span>';
 export const cr=n=>`<span class="cr">${fmtInt(n)}<small>CR</small></span>`;
 // bronze, silver and gold discs; an open ring is one you can still win

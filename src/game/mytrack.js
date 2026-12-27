@@ -82,7 +82,7 @@ export function mend(t){let p=t.parts;while(p){if(!build({...t,parts:p}).bad)ret
 // ---- the line for the maps
 export function outline(r,n=110){const L=[];for(let i=0;i<n;i++){const p=r.at(r.s0+r.len*i/n).p;L.push([Math.round(p[0]),Math.round(p[2]),+p[1].toFixed(1)])}return L}
 // ---- make it a road of the game
-export function register(t,b=build(t)){if(b.bad)return null;const d=b.d;d.name=t.name;MAPS[d.id]=outline(b.r);const r=addRoute(d,Math.round(b.r.len),routeOf(d.base).weather);if(t.t&&!PACE[d.id+'|time'])PACE[d.id+'|time']=Object.fromEntries(Object.entries(t.t).map(([c,v])=>[c,{v:1,route:d.id,car:c,mode:'time',time:v,score:0,name:'Pace car',pace:true}]));return r}
+export function register(t,b=build(t)){if(b.bad)return null;const d=b.d;d.name=t.name;MAPS[d.id]=outline(b.r);const r=addRoute(d,Math.round(b.r.len),routeOf(d.base).weather);r.code=pack(t);if(t.t&&!PACE[d.id+'|time'])PACE[d.id+'|time']=Object.fromEntries(Object.entries(t.t).map(([c,v])=>[c,{v:1,route:d.id,car:c,mode:'time',time:v,score:0,name:'Pace car',pace:true}]));return r}
 // ---- the computer drives the whole race once with two cars. That proves the track can be driven, and gives rivals and medal times.
 // wait: called now and then so the page can draw; it returns false to stop
 export async function drive(id,wait,cars=['kestrel','solenne']){const R=routeOf(id),W=new Ring(circuitOf(id)),H=1/240,all=W.len*R.laps,out={};let done=0;for(const c0 of cars){let best=null;for(const v of[1.2,1]){const c=new Car(CARS[c0]);c.as.drift=true;W.stand(c,W.slot(0),2.5);for(let i=0;i<300;i++)c.step(H,{throttle:0,brake:1,steer:0,hb:true},W);const D=new RingDriver(W,c,v),K=new Recorder();let t=0,last=W.lapS(c.tq.s),d=last-W.len,off=0,m=0,mt=0;

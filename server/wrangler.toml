@@ -8,9 +8,15 @@ class_name = "Lobby"
 [[durable_objects.bindings]]
 name = "BOARD"
 class_name = "Board"
+[[durable_objects.bindings]]
+name = "SHARE"
+class_name = "Share"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Lobby"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["Board"]
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Share"]
