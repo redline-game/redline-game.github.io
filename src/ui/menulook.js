@@ -1,14 +1,22 @@
 // How a player's car looks beyond its colour: finish of the paint, stripes or a second colour, and wheels.
 // Works on the car that is already loaded. A car without any of these keeps its own materials and costs nothing extra.
-import * as THREE from 'three';import {PAINTS} from '../render/carview.js';import {S} from '../game/store.js';
+import * as THREE from 'three';import {PAINTS} from '../render/carview.js';import {S} from '../game/store.js';import {goalsOf,doneGoals,LESSONS,learnt} from '../game/parkrun.js';
 // more colours for every car, after its own six
-const MORE=[['Pearl',0xe6e3e8],['Silver',0x9a9ca8],['Graphite',0x33363f],['Black',0x0c0d12],['Midnight',0x151b3a],['Indigo',0x25306e],['Lake',0x1f5a86],['Ice',0x9dbdd2],['Lavender',0x7d72b4],['Violet',0x4b2a86],['Orchid',0x8e2f74],['Rose',0xc06a94],['Wine',0x7a0f1c],['Racing red',0x9a0c14],['Champagne',0xa98f62],['Sage',0x66786a],['Racing green',0x17402f],['Teal',0x1c5f62]];
+const MORE=[['Pearl',0xe6e3e8],['Silver',0x9a9ca8],['Graphite',0x33363f],['Black',0x0c0d12],['Midnight',0x151b3a],['Indigo',0x25306e],['Lake',0x1f5a86],['Ice',0x9dbdd2],['Lavender',0x7d72b4],['Violet',0x4b2a86],['Orchid',0x8e2f74],['Rose',0xc06a94],['Wine',0x7a0f1c],['Racing red',0x9a0c14],['Champagne',0xa98f62],['Sage',0x66786a],['Racing green',0x17402f],['Teal',0x1c5f62],/* earned in the stunt parks */['Lava',0x5e0a08],['City night',0x101a3c],['Old gold',0x8a6a24],['Emerald',0x0c5140]];
+// what has to be done for a look: a goal in a stunt park, the tricks school, or a medal. Everything not named here is free
+export const LOCK={Lava:['mega','paint'],'City night':['r-streets','paint'],'Old gold':['big','paint'],Emerald:['r-tour','paint'],'Satin chrome':['lines','finish'],Crimson:['alley','wheels'],Champagne:['giga','wheels'],Petrol:['r-loops','wheels'],Moss:['r-leap','wheels'],'Violet fire':['school','nitro'],'White heat':['ten','nitro'],'Red flame':['crater','nitro'],'Green flame':['r-first','nitro'],'Gold flame':['r-big','nitro']};
+const ALLG=[...goalsOf('stunt').map(g=>[g,'Stunt World']),...goalsOf('roofs').map(g=>[g,'Rooftops'])];
+export const gift=id=>{const e=Object.entries(LOCK).find(([,v])=>v[0]===id);return e?`${e[0]} ${e[1][1]==='nitro'?'for your nitro':e[1][1]}`:''};
+export const free=n=>!LOCK[n]||(LOCK[n][0]==='school'?LESSONS.every(l=>learnt()[l.id]):!!doneGoals()[LOCK[n][0]]);
+export const how=n=>{if(LOCK[n][0]==='school')return'Finish the tricks school.';const[g,p]=ALLG.find(x=>x[0].id===LOCK[n][0]);return`${g.d} (${p}).`};
+// the flame out of the pipes: colour near the pipe and at its end
+export const NIT=[['Blue',0x6a7cff,[.75,.85,2.2],[.38,.3,1.6]],['Violet fire',0x9a4dff,[1.5,.8,2.4],[.75,.12,1.7]],['White heat',0xf2f0ff,[1.9,1.9,2.2],[.75,.8,1.2]],['Red flame',0xe5142f,[2.3,.75,.7],[1.7,.06,.14]],['Green flame',0x1fbf7a,[.7,2.1,1.2],[.04,1.2,.55]],['Gold flame',0xd9b25a,[2.2,1.8,.9],[1.3,.8,.16]]];
 for(const id in PAINTS)for(const m of MORE)if(!PAINTS[id].some(p=>p[0]===m[0]))PAINTS[id].push(m);
 // [name, roughness, metal, clear coat]
-export const FINISH=[['Gloss',null],['Metallic',.3,.82,1],['Satin',.46,.5,.12],['Matte',.78,.05,.01],['Chrome',.07,1,1]];
+export const FINISH=[['Gloss',null],['Metallic',.3,.82,1],['Satin',.46,.5,.12],['Matte',.78,.05,.01],['Chrome',.07,1,1],['Satin chrome',.3,1,.1]];
 export const STRIPE=['None','Twin stripes','Centre stripe','Side stripe','Two-tone'];
 export const STRIPE_COL=[['White',0xe9e6ea],['Black',0x0b0c10],['Violet',0x5a2cc0],['Lavender',0x8d7fd0],['Gold',0xb8965a],['Red',0x9a0c14],['Slate',0x46506a],['Ice',0x9dbdd2]];
-export const RIM=[['Standard',null],['Silver',0xd9dbe4],['Black',0x15161c],['Bronze',0x8a6238],['Gold',0xc09a55],['White',0xf0eef4],['Violet',0x5a2cc0],['Lavender',0x8d7fd0]];
+export const RIM=[['Standard',null],['Silver',0xd9dbe4],['Black',0x15161c],['Bronze',0x8a6238],['Gold',0xc09a55],['White',0xf0eef4],['Violet',0x5a2cc0],['Lavender',0x8d7fd0],['Crimson',0x8e1020],['Champagne',0xcdb98a],['Petrol',0x1c4a66],['Moss',0x3f5a3a]];
 export const look=id=>({f:0,s:0,c:0,r:0,...(S.look?.[id]||{})});
 export function setLook(id,o){S.look||={};S.look[id]={...look(id),...o}}
 const isPaint=/^(car-body|SuperPaintTex|SuperPaint|CarPaint|CarPaint_H)$/;
@@ -24,6 +32,6 @@ function dress(v){const b=bodyPos(v),U=v.lk={uFin:{value:new THREE.Vector3(0,0,0
  return U}
 // wheels: their own copies of the metal, so the body keeps its trim
 function rims(v){const c=new Map();v.rim=[];for(const w of v.wh)w.spin.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(/tyre|tire|disc$|^D(out|black|blackin)$/i.test(m.name)&&m.name!=='wheel-brake-disc')return;let n=c.get(m);if(!n){n=m.clone();n.name=m.name;const own=Object.hasOwn(m,'onBeforeCompile')?m.onBeforeCompile:null;if(own){n.onBeforeCompile=own;n.customProgramCacheKey=m.customProgramCacheKey}c.set(m,n);v.rim.push([n,m.color.clone(),m.metalness,m.roughness])}o.material=n})}
-export function applyLook(v,id=v.s.id,L=look(id)){if(v.setLook)return v.setLook(FINISH[L.f]||FINISH[0],L.s,(STRIPE_COL[L.c]||STRIPE_COL[0])[1],(RIM[L.r]||RIM[0])[1]);if(!v.src)return;
+export function applyLook(v,id=v.s.id,L=look(id)){const N=NIT[S.nit]||NIT[0];v.nitro?.(N[2],N[3]);if(v.setLook)return v.setLook(FINISH[L.f]||FINISH[0],L.s,(STRIPE_COL[L.c]||STRIPE_COL[0])[1],(RIM[L.r]||RIM[0])[1]);if(!v.src)return;
  if((L.f||L.s)&&!v.lk)dress(v);if(v.lk){const F=FINISH[L.f]||FINISH[0],U=v.lk;U.uFin.value.set(F[1]||0,F[2]||0,0);for(const[m,c]of v.coat)if(c!==undefined)m.clearcoat=F[1]===null?c:F[3];U.uSt.value=L.s;U.uSc.value.set((STRIPE_COL[L.c]||STRIPE_COL[0])[1])}
  if(L.r&&!v.rim)rims(v);if(v.rim){const R=RIM[L.r]||RIM[0];for(const[m,c,me,ro]of v.rim){if(R[1]===null){m.color.copy(c);m.metalness=me;m.roughness=ro}else{m.color.set(R[1]);if(m.map){m.color.multiplyScalar(2.6)}else{m.metalness=Math.min(me,.8);m.roughness=Math.max(.24,Math.min(ro,.4))}}}}}

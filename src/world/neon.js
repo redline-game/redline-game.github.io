@@ -29,6 +29,7 @@ export function city(w){const R=rng(17),k=w.def.neon,sea=k==='sea',L=[],col=[],b
   // low next to the road, tall behind, one landmark now and then
   const far=Math.min(1,d/260),h=(16+R()*26+far*(30+R()*95))*(R()<.07?1.7:1),a=18+R()*22,c=18+R()*22,seed=R(),two=R()<.55&&h>45;const put=(x,z,a,h,c,y=1.8)=>{L.push([x,y+h/2,z,a,h,c]);col.push(seed)};
   if(two){put(x,z,a,h*.62,c);put(x+(R()-.5)*5,z+(R()-.5)*5,a*.68,h*.4,c*.68,1.8+h*.6)}else put(x,z,a,h,c);if(h>95)put(x,z,1.1,18+R()*16,1.1,h)}
+ /* houses that are part of the playground (roof park): [x, middle height, z, width, height, depth] */for(const e of w.extra||[]){L.push(e);col.push(R())}
  const g=new THREE.BoxGeometry(1,1,1);g.setAttribute('aS',new THREE.InstancedBufferAttribute(new Float32Array(col),1));const m=shiny({color:0x232131,roughness:.38,metalness:.2});
  m.customProgramCacheKey=()=>'nb'+k;
  m.onBeforeCompile=s=>{s.vertexShader='attribute float aS;varying vec3 vW,vN2,vH,vK;varying float vS;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{vec3 k=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vH=position*k;vK=k*.5;vW=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;vN2=normal;vS=aS;}');

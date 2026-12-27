@@ -40,7 +40,7 @@ export class Brawl{
  // cars: [{id,name,me}]
  constructor({arena='bowl',cars,lives=2,level='normal',rnd=Math.random}){this.A=ARENAS[arena];this.lv=LEVEL(level);this.rnd=rnd;this.t=0;this.ev=[];this.over=false;this.lives=lives;this.R=this.A.R;this.ring=0;this.warn=false;this.ba=0;this.shots=[];this.bar=[];this.fires=[];this.tl=this.A.n?Array.from({length:this.A.n**2},()=>({k:0,t:0})):null;this.nt=6;
   this.spots=(this.A.spots||polar(5,this.A.pit?this.A.pit+7:12,.5)).map(([x,z],i)=>({x,z,k:IK[(i*2+(rnd()*6|0))%6],t:0,i}));const n=cars.length,r=this.A.pit?this.A.pit+13:this.A.flat*.55+3;
-  this.c=cars.map((q,i)=>{const P=this.A.spawn?.[i%this.A.spawn.length],s=CARS[q.id],a=i*2*PI/n+(this.A.gaps[0]?.[0]||0)+PI/n;return{i,id:q.id,name:q.name,me:!!q.me,s,m:s.m/1450,P:POWERS[q.id].k,top:25+clamp((s.power-300)/900,0,1)*3,acc:16+clamp((s.power/s.m-.25)/.6,0,1)*3,x:P?P[0]:Math.sin(a)*r,z:P?P[1]:Math.cos(a)*r,y:0,vy:0,yaw:P?this.face(P[0],P[1]):wrap(a+PI+(this.A.pit?.95:0)),item:null,ice:0,big:0,sc:1,fire:0,ft:0,bt:0,vx:0,vz:0,w:0,hp:100,lives,nitro:.6,na:0,pw:1,loose:0,stun:0,by:null,byT:0,st:'on',kt:0,safe:2.5,ram:0,whirl:0,shield:0,mag:0,over:0,air:false,jump:0,steer:0,thr:0,brk:0,outs:0,dealt:0,ko:0,seen:[],cd:{},ai:{t:0,go:0,tg:null,s:0,th:1,b:0,n:0,p:0,back:0},stuck:0}})}
+  this.c=cars.map((q,i)=>{const P=this.A.spawn?.[i%this.A.spawn.length],s=CARS[q.id],a=i*2*PI/n+(this.A.gaps[0]?.[0]||0)+PI/n;return{i,id:q.id,name:q.name,me:!!q.me,s,m:Math.max(.8,s.m/1450),/* a very light car is not thrown further than this */P:POWERS[q.id].k,top:25+clamp((s.power-300)/900,0,1)*3,acc:16+clamp((s.power/s.m-.25)/.6,0,1)*3,x:P?P[0]:Math.sin(a)*r,z:P?P[1]:Math.cos(a)*r,y:0,vy:0,yaw:P?this.face(P[0],P[1]):wrap(a+PI+(this.A.pit?.95:0)),item:null,ice:0,big:0,sc:1,fire:0,ft:0,bt:0,vx:0,vz:0,w:0,hp:100,lives,nitro:.6,na:0,pw:1,loose:0,stun:0,by:null,byT:0,st:'on',kt:0,safe:2.5,ram:0,whirl:0,shield:0,mag:0,over:0,air:false,jump:0,steer:0,thr:0,brk:0,outs:0,dealt:0,ko:0,seen:[],cd:{},ai:{t:0,go:0,tg:null,s:0,th:1,b:0,n:0,p:0,back:0},stuck:0}})}
  h(x,z){const A=this.A,r=Math.hypot(x,z);if(r<=A.flat)return 0;const u=(Math.min(r,A.R)-A.flat)/(A.R-A.flat);return A.rise*u*u}
  // which way to look from a starting place: along the middle, not straight at an obstacle
  face(x,z){if(this.A===ARENAS.docks)return wrap(Math.atan2(-x,Math.sign(z)*DZ-z)+.75);return wrap(Math.atan2(-x,-z)+(this.A.boxes||this.A.posts?.55:.2))}
@@ -56,8 +56,8 @@ export class Brawl{
  hurt(a,b,d){if(b.st!=='on'||b.safe>0||d<=0)return 0;if(this.t>120)d*=2;if(a&&!a.me&&!a.hum)d*=this.lv.hit;if(b.shield>0)d*=.3;d=Math.min(d,b.hp);b.hp-=d;b.pw=Math.min(1,b.pw+d*.004);if(a&&a!==b){b.by=a;b.byT=3.5;a.dealt+=d;a.pw=Math.min(1,a.pw+d*.008);a.nitro=Math.min(1,a.nitro+d*.006)}if(b.hp<=.01)this.down(b,'wreck');return d}
  down(c,how){if(c.st!=='on')return;c.st=how==='wreck'?'wreck':'fall';c.kt=0;c.lives--;c.hp=how==='wreck'?0:c.hp;c.ram=c.whirl=c.shield=c.mag=c.over=c.ice=c.big=c.fire=0;c.item=null;const by=c.byT>0&&c.by!==c?c.by:null;if(by){by.outs++;by.nitro=1;by.hp=Math.min(100,by.hp+18)}c.last=by;this.say('out',{c,by,how})}
  use(c){if(c.st!=='on'||c.stun>0)return false;if(c.item)return this.item(c);if(c.pw<1||c.air)return false;c.pw=0;const s=Math.sin(c.yaw),k=Math.cos(c.yaw);this.say('power',{c,k:c.P});
-  if(c.P==='ram'){c.ram=1.2;c.vx+=s*15;c.vz+=k*15}else if(c.P==='whirl'){c.whirl=.75;c.seen=[]}else if(c.P==='slam'){c.vy=11;c.air=true;c.jump=1;c.vx+=s*6;c.vz+=k*6}else if(c.P==='shield')c.shield=2.5;else if(c.P==='magnet')c.mag=1.9;else if(c.P==='over')c.over=3;
-  else if(c.P==='shock')this.wave(c,14,0,7,1.7);else if(c.P==='blast')this.wave(c,15,25,14,0);return true}
+  if(c.P==='ram'){c.ram=1.2;c.vx+=s*15;c.vz+=k*15}else if(c.P==='whirl'){c.whirl=.75;c.seen=[]}else if(c.P==='slam'){c.vy=11;c.air=true;c.jump=1;c.vx+=s*4;c.vz+=k*4}else if(c.P==='shield')c.shield=2.5;else if(c.P==='magnet')c.mag=1.9;else if(c.P==='over')c.over=3;
+  else if(c.P==='shock')this.wave(c,14,0,7,1.7);else if(c.P==='blast')this.wave(c,15,24,11,0);return true}
 
  item(c){const k=c.item,s=Math.sin(c.yaw),q=Math.cos(c.yaw);c.item=null;this.say('power',{c,k,item:true});
   if(k==='rocket'){let b=null,bs=1e9;for(const o of this.foes(c)){const d=Math.hypot(o.x-c.x,o.z-c.z),a=Math.abs(wrap(Math.atan2(o.x-c.x,o.z-c.z)-c.yaw)),v=d*(1+a*2.2);if(v<bs){bs=v;b=o}}this.shots.push({x:c.x+s*2.6,z:c.z+q*2.6,y:c.y+.8,a:c.yaw,t:0,by:c,tg:b})}
@@ -94,9 +94,9 @@ export class Brawl{
   const r=Math.hypot(c.x,c.z)||1e-6;if(on&&r>A.flat&&r<A.R+1){const dh=2*A.rise*(r-A.flat)/(A.R-A.flat)**2;c.vx-=c.x/r*G*dh*dt*.8;c.vz-=c.z/r*G*dh*dt*.8}
   if(A.pit&&on&&r<A.flat){const p=3.2*dt;c.vx-=c.x/r*p;c.vz-=c.z/r*p}
   c.x+=c.vx*dt;c.z+=c.vz*dt;c.sp=Math.hypot(c.vx,c.vz);c.vf=vf;c.vl=vl;
-  const g=this.h(c.x,c.z);if(c.air){c.vy-=G*1.25*dt;c.y+=c.vy*dt;if(c.y<=g&&c.vy<0){c.y=g;c.air=false;c.vy=0;if(c.jump){c.jump=0;this.wave(c,13,26,24,0);this.say('land',{c})}}}else c.y=g;
-  if(c.whirl>0)for(const o of this.foes(c)){const x=o.x-c.x,z=o.z-c.z,l=Math.hypot(x,z);if(l<7.4&&!c.seen.includes(o)&&o.safe<=0){c.seen.push(o);this.push(o,x/l,z/l,29,(this.rnd()-.5)*8);const d=this.hurt(c,o,24);this.say('hit',{a:c,b:o,v:20,d,x:o.x-x*.4,z:o.z-z*.4})}}
-  if(c.mag>0){c.mag-=dt;for(const o of this.foes(c)){const x=c.x-o.x,z=c.z-o.z,l=Math.hypot(x,z);if(l<24&&l>3.4&&o.shield<=0&&o.safe<=0){o.vx+=x/l*34*dt;o.vz+=z/l*34*dt;o.loose=Math.max(o.loose,.1);o.by=c;o.byT=3}}if(c.mag<=0)this.wave(c,10,27,20,0)}}
+  const g=this.h(c.x,c.z);if(c.air){c.vy-=G*1.25*dt;c.y+=c.vy*dt;if(c.y<=g&&c.vy<0){c.y=g;c.air=false;c.vy=0;if(c.jump){c.jump=0;this.wave(c,15,30,28,0);this.say('land',{c})}}}else c.y=g;
+  if(c.whirl>0)for(const o of this.foes(c)){const x=o.x-c.x,z=o.z-c.z,l=Math.hypot(x,z);if(l<7.4&&!c.seen.includes(o)&&o.safe<=0){c.seen.push(o);this.push(o,x/l,z/l,25,(this.rnd()-.5)*8);const d=this.hurt(c,o,18);this.say('hit',{a:c,b:o,v:20,d,x:o.x-x*.4,z:o.z-z*.4})}}
+  if(c.mag>0){c.mag-=dt;for(const o of this.foes(c)){const x=c.x-o.x,z=c.z-o.z,l=Math.hypot(x,z);if(l<24&&l>3.4&&o.shield<=0&&o.safe<=0){o.vx+=x/l*34*dt;o.vz+=z/l*34*dt;o.loose=Math.max(o.loose,.1);o.by=c;o.byT=3}}if(c.mag<=0)this.wave(c,11,31,27,0)}}
  edge(c){const A=this.A,r=Math.hypot(c.x,c.z);if(A.floor){this.solid(c);return}if(A.pit&&r<A.pit-.4&&!c.air||r>A.R+.5){this.down(c,'fall');return}
   if(c.air)return;const s=Math.sin(c.yaw),k=Math.cos(c.yaw);let hit=0;for(const e of[1,-1]){const x=c.x+s*OFF*e,z=c.z+k*OFF*e,q=Math.hypot(x,z),lim=A.R-CR-.15;if(q<=lim||this.gap(Math.atan2(x,z)))continue;const nx=x/q,nz=z/q;c.x-=nx*(q-lim);c.z-=nz*(q-lim);const vn=c.vx*nx+c.vz*nz;if(vn>0){hit=Math.max(hit,vn);c.vx-=nx*vn*1.35;c.vz-=nz*vn*1.35;/* the nose is turned along the wall, so nobody stays stuck against it */const side=Math.sign(s*nz-k*nx)||1;c.w+=side*-e*Math.min(3.2,vn*.32)}}
   if(hit>7){const d=c.byT>0&&c.loose>0?this.hurt(c.by,c,(hit-6)*1.1):0;this.say('wall',{c,v:hit,d})}
@@ -119,7 +119,7 @@ export class Brawl{
   const In=1.9,ca=ra[1]*nx-ra[0]*nz,cb=rb[1]*nx-rb[0]*nz,j=1.45*vn/(1/ma+1/mb+ca*ca/(In*ma)+cb*cb/(In*mb));a.vx-=nx*j/ma;a.vz-=nz*j/ma;b.vx+=nx*j/mb;b.vz+=nz*j/mb;if(a.shield<=0)a.w=clamp(a.w-ca*j/(In*ma),-9,9);if(b.shield<=0)b.w=clamp(b.w+cb*j/(In*mb),-9,9);
   const key=b.i;if(vn<4||this.t<(a.cd[key]||0))return;a.cd[key]=this.t+.3;
   // whoever drove into the other did the work: they hurt more and are thrown back less
-  const A=Math.max(0,va),B=Math.max(0,-vb),sum=A+B||1,base=Math.min(22,(vn-3.5)*.82),pow=c=>c.shield>0?.75:c.ram>0?2.15:c.big>0?1.6:c.over>0?1.45:c.na>.4?1.2:1,sa=A/sum,sb=B/sum,extra=vn*.5;
+  const A=Math.max(0,va),B=Math.max(0,-vb),sum=A+B||1,base=Math.min(22,(vn-3.5)*.82),pow=c=>c.shield>0?.75:c.ram>0?2.15:c.big>0?1.6:c.over>0?1.7:c.na>.4?1.2:1,sa=A/sum,sb=B/sum,extra=vn*.5;
   if(sa>.12)this.push(b,nx,nz,extra*sa*pow(a),0);if(sb>.12)this.push(a,-nx,-nz,extra*sb*pow(b),0);b.loose=b.shield>0?0:Math.max(b.loose,sa*Math.min(.8,vn*.034));a.loose=a.shield>0?0:Math.max(a.loose,sb*Math.min(.8,vn*.034));
   const side=(c,x,z)=>Math.abs(Math.cos(c.yaw)*x-Math.sin(c.yaw)*z)>.7?1.25:1,db=this.hurt(a,b,base*sa*pow(a)*side(b,nx,nz)),da=this.hurt(b,a,base*sb*pow(b)*side(a,nx,nz));this.say('hit',{a:sa>=sb?a:b,b:sa>=sb?b:a,v:vn,d:sa>=sb?db:da,x:px,z:pz})}
  // ---- computer drivers: pick somebody, line up, hit, get out, come again

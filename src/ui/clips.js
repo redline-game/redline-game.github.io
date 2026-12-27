@@ -1,7 +1,7 @@
 // Clips: after a race the game finds the best moment by itself, plays it and asks once. The feed shows what players posted in the last 24 hours.
 // Also in here: watching the last race again, photos, and saving the best moment as a video file.
 import './clips.css';import {ask,online} from '../net/share.js';import {cut,toText,openClip,moments,SAYS} from '../game/tape.js';import {watchLast,watchTape,CAMS} from '../game/replay.js';import {ALL,routeOf} from '../game/routes.js';import {CARS} from '../sim/car.js';import {S,save} from '../game/store.js';import {esc,ico,pic} from './menukit.js';import {unpack,register,idOf} from '../game/mytrack.js';
-const WORTH=420,LEN=9,road=r=>r==='stunt'||ALL.some(x=>x.id===r&&!x.my),own=c=>{const t=unpack(c);return t?idOf(t):''};
+const WORTH=420,LEN=9,road=r=>r==='stunt'||r==='roofs'||ALL.some(x=>x.id===r&&!x.my),own=c=>{const t=unpack(c);return t?idOf(t):''};
 const btn=(a,i,t,c='')=>`<button class="k-btn ${c}" data-a="${a}">${ico(i)}<span>${t}</span></button>`;
 // every key and touch goes to the page first, not to the game underneath
 const keys=(n,f)=>{const h=e=>{if(!n.isConnected)return removeEventListener('keydown',h,true);if(e.repeat&&e.code!=='ArrowLeft'&&e.code!=='ArrowRight')return;if(f(e.code,e)){e.preventDefault();e.stopImmediatePropagation()}};addEventListener('keydown',h,true)};
