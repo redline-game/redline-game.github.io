@@ -43,8 +43,15 @@
 @media(max-height:480px){.ev-rw{gap:4px;padding-top:4px}.ev-rw>b{font-size:12px;max-width:5em}.ev-rw span{padding:3px 5px;gap:5px}.ev-rw i{width:20px;height:20px;font-size:12px}.ev-rw .ic{width:13px;height:13px}.ev-rw small{font-size:11px}}
 .slo{position:fixed;z-index:59;left:50%;bottom:clamp(12px,4vh,40px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 20px);padding:10px 12px 10px 16px;background:#1a1936;border:1.5px solid var(--k-edge,#7c4dff);color:#fff;box-shadow:0 10px 30px rgba(6,6,20,.5)}.slo p{margin:0 6px 0 0;font-size:var(--k-t2);line-height:1.2}.slo .k-btn{min-height:44px;padding:0 14px;white-space:nowrap}
 
-/* the lesson card: one line of keys, one quiet line under it */
-.hd-h.les kbd{font-size:1.08em;padding:.18em .7em;box-shadow:0 .16em 0 #9d93b8;transition:transform .06s,background .06s}.hd-h.les kbd.dn_{background:#ffc94d;box-shadow:none;transform:translateY(.14em)}
-.hd-h.les small{display:block;font-size:.86em;line-height:1.35;color:#cfc6ea}.hd-h.les small:empty{display:none}.hd-h.les.bad small{color:#ffc94d;font-weight:600}
-.hd-h.les.now{outline:.2em solid #ffc94d;clip-path:none}.hd-h button[hidden]{display:none}
+/* the lesson card: the name and what it is for on the left, the keys on the right with the word for what to do over each one */
+#hud .hd-h.les{display:grid;grid-template-columns:auto auto;align-items:center;gap:.1em 2em;padding:.95em 2em 1em;background:rgba(16,12,32,.9);clip-path:none;border-radius:.5em;border-left:.35em solid #ff4056;text-align:left}
+.hd-h.les b{font-size:2.1em;line-height:1;display:block}.hd-h.les b i{display:table;margin-bottom:.35em;padding:.22em .6em .18em;border-radius:.25em;background:#7a2cff;color:#fff;font-size:.46em;font-weight:700;line-height:1}.hd-h.les b span{display:block;margin-top:.4em;font-size:.56em;font-weight:600;font-style:normal;text-transform:none;color:#d8d0ee;line-height:1.15}
+#hud .hd-h.les p{line-height:1.2;font-size:1em;text-align:center}.lk{display:flex;align-items:flex-end;justify-content:center;gap:.7em}.lk>span{display:grid;grid-auto-flow:column;gap:.3em;justify-items:center}.lk em{grid-column:1/-1;grid-row:1;font-style:normal;font-size:1.02em;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#ffc94d}.lk u{text-decoration:none;font-size:1.7em;font-weight:700;line-height:1.55;color:#a99fce}.lk .w em{font-size:1.5em;color:#fff;line-height:1.9}
+.hd-h.les kbd{grid-row:2;font-size:1.65em;font-weight:800;line-height:1.1;padding:.32em .7em;margin:.1em 0 .14em;min-width:2em;border-radius:.32em;background:#fff;box-shadow:0 .14em 0 #8f84b4;transition:transform .06s,background .06s}.hd-h.les kbd.dn_{background:#ffc94d;box-shadow:none;transform:translateY(.12em)}
+.hd-h.les small{display:block;margin-top:.45em;font-size:.98em;font-weight:600;color:#cfc6ea}.hd-h.les small:empty{display:none}.hd-h.les.bad small{color:#ffc94d}
+.hd-h.les button{position:absolute;top:100%;right:.2em;padding:.5em .6em;font-size:.95em;text-shadow:0 1px 4px #000}.hd-h.les button+button{right:auto;left:0}.hd-h button[hidden]{display:none}
+.hd-h.les.now{border-left-color:#ffc94d;box-shadow:0 0 0 .18em #ffc94d}.hd-h.les.now b i{background:#ffc94d;color:#1b1230}.hd-h.les::after{height:.28em;background:#ffc94d;border-radius:0 0 0 .3em}
+body:not(.touch) #hud .hd-h.les p{white-space:nowrap}
+.touch #hud .hd-h.les{font-size:9.5px;max-width:min(470px,calc(100vw - 330px));gap:.1em 1.5em;padding:.6em 1.3em .65em;flex-wrap:nowrap}.touch #hud .hd-h.les p{order:0}.touch .hd-h.les button{padding:.4em .6em;font-size:1.1em}
+@media(orientation:portrait){.touch #hud .hd-h.les{max-width:calc(100vw - 20px)}}
 .touch .teach .hd-f{visibility:hidden}
