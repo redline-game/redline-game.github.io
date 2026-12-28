@@ -1,6 +1,10 @@
 import {EDITIONS} from '../sim/editions.js';import {checkName} from '../core/names.js';
 const K='redline.v2';const D={name:'Driver',car:'kestrel',paint:{rf180:0,strada:0,kestrel:0,solenne:0,vortex:0,ironvale:0,norden:0,arden:0,marlow:0,corvane:0,halden:0,brannock:0,harrow:0,falkner:0,kaido:0,ravento:0,seraph:0,monarch:0,castellan:0},best:{},friends:{},xp:0,cr:0,up:{},st:{races:0,wins:0,dist:0,time:0,drift:0,air:0,jumps:0,falls:0,top:0},ch:{},log:[],set:{quality:'auto',volume:.6,sfx:1,mus:.6,rumble:true,auto:true,driftAssist:true,abs:true,tc:false,units:'km/h',motion:1,steady:false,touch:'wheel',clips:true}};
-let s;try{s=JSON.parse(localStorage.getItem(K))}catch{}
+// what the player has (friends, cars, credits, times) lives here and an update never clears it. Rule for every new version: only add to it, never rename K and never drop a field; tools/check-saves.mjs watches this.
+// A second copy is made at each start. If the first one is ever missing or broken, the game goes on from the copy
+const good=x=>x&&typeof x==='object'&&!Array.isArray(x),get=k=>{try{const x=JSON.parse(localStorage.getItem(k));return good(x)?x:null}catch{return null}};
+let s=get(K);if(s){try{localStorage.setItem(K+'.copy',JSON.stringify(s))}catch{}}else if(s=get(K+'.copy')){try{localStorage.setItem(K,JSON.stringify(s))}catch{}}
+/* asks the browser not to tidy the save away when space runs low (Firefox would show a question for it) */try{if(!/Firefox/.test(globalThis.navigator?.userAgent||''))globalThis.navigator?.storage?.persist?.().catch(()=>{})}catch{}
 // coming from the old address of the game: its saved progress arrives after the # and is used only if nothing has been earned here yet.
 // Only plain numbers, switches and short simple words get through
 const clean=(v,d=0)=>{if(typeof v==='number')return Number.isFinite(v)?v:0;if(typeof v==='boolean'||v===null)return v;if(typeof v==='string')return/^[\w |.,:#+-]{0,60}$/.test(v)?v:'';if(d>6||typeof v!=='object')return 0;if(Array.isArray(v))return v.slice(0,4000).map(x=>clean(x,d+1));const o={};for(const k in v)if(/^[\w|.:-]{1,60}$/.test(k)&&k!=='__proto__'&&k!=='constructor'&&k!=='prototype')o[k]=clean(v[k],d+1);return o};
