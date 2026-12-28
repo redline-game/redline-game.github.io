@@ -3,14 +3,15 @@
 import * as THREE from 'three';import {S,save} from './store.js';import {DESIGNS} from '../render/designs.js';import {learnt,COURSE,lessonsHere} from './tutor.js';import {BOSSES,wins} from './bosses.js';import {hasDesign} from './career.js';
 const st=k=>S.st[k]||0;
 // what it takes, how far the player is, and how much is needed
-export const LEGEND={phoenix:['Finish every lesson of the driving school',()=>{const L=lessonsHere(COURSE);return L.filter(l=>learnt()[l.id]).length},()=>lessonsHere(COURSE).length],meteor:['Land the Grand slam: four different tricks in one jump',()=>S.combos?.['Grand slam']?1:0,()=>1],wolf:['Win 25 races',()=>st('wins'),()=>25],clock:['Make 10 perfect starts',()=>st('pst'),()=>10],kraken:['Own 10 cars',()=>S.own.length,()=>10],crown:['Beat all eight bosses',wins,()=>BOSSES.length]};
+export const LEGEND={phoenix:['Finish every lesson of the driving school',()=>{const L=lessonsHere(COURSE);return L.filter(l=>learnt()[l.id]).length},()=>lessonsHere(COURSE).length],meteor:['Land the Grand slam: four different tricks in one jump',()=>S.combos?.['Grand slam']?1:0,()=>1],wolf:['Win 25 races',()=>st('wins'),()=>25],clock:['Make 10 perfect starts',()=>st('pst'),()=>10],kraken:['Own 10 cars',()=>S.own.length,()=>10],crown:['Beat all eight bosses',wins,()=>BOSSES.length],
+ /* road: given by hand when the player collects it, see trophies.js */chequer:['Collect it on the Trophy Road at 265 trophies',()=>S.tr?.hi||0,()=>265,'road'],laurel:['Collect it on the Trophy Road at 880 trophies',()=>S.tr?.hi||0,()=>880,'road'],peaks:['Reach stage 15 in the Climb',()=>S.cl?.best||0,()=>15],castle:['Reach stage 25 in the Climb',()=>S.cl?.best||0,()=>25]};
 export const SECRETS={skulls:'It sleeps at the bottom of the biggest crater.',eye:'It watches Stunt World from high on the wall, far from every ramp.',ghosts:'After the last roof comes one more. Look in its far corner.',hole:'Two of the wildest tricks in one jump pull everything in.',maze:'Lost? Go back the way you came, and be quick about it. Do not turn round.',dream:'A stunt park is a strange place for a nap.'};
 export const got=k=>!!S.eng?.[k];
 // can this design be worn on every car?
 export const mayUse=d=>d[3]?got(d[0]):hasDesign(d[0],d[2]);
 export const give=k=>{if(got(k))return false;(S.eng&&typeof S.eng==='object'?S.eng:S.eng={})[k]=Date.now();save();return true};
 // legendary ones reached since the last look, as names
-export const reached=()=>{const out=[];for(const k in LEGEND)if(!got(k)&&LEGEND[k][1]()>=LEGEND[k][2]()&&give(k))out.push(nameOf(k));if(S.combos?.['Black hole']&&give('hole'))out.push(nameOf('hole'));return out};
+export const reached=()=>{const out=[];for(const k in LEGEND)if(!got(k)&&!LEGEND[k][3]&&LEGEND[k][1]()>=LEGEND[k][2]()&&give(k))out.push(nameOf(k));if(S.combos?.['Black hole']&&give('hole'))out.push(nameOf('hole'));return out};
 export const nameOf=k=>DESIGNS.find(d=>d[0]===k)?.[1]||k;
 // where they lie: [design, x, z, metres above the ground]
 const SPOT={stunt:[['skulls',255,-20,1.5],['eye',-252,236,1.5]],roofs:[['ghosts',50,376,1.5]]};

@@ -1,0 +1,44 @@
+// Trophies: every finished event wins some, from Silver up a last place loses a few. They move the player along the Trophy Road, a line of rewards without an end.
+// S.tr={n:now,hi:highest ever,got:{step:1},day:day of the last first win,k:last event,r:times in a row}. Rewards look at the highest ever, so losing trophies never takes one away.
+import {CARS} from '../sim/car.js';import {S,save} from './store.js';import {medal,routeOf} from './routes.js';import {levelOf,num,at5} from './skill.js';import {COST,owned,today,isWin,played} from './career.js';import {clamp,fmtInt} from '../core/util.js';
+export const LEAGUES=[{n:'Rookie',at:0,c:0xb98b6c},{n:'Bronze',at:100,c:0xd07a3a},{n:'Silver',at:300,c:0xb9c4d6},{n:'Gold',at:700,c:0xf2b632},{n:'Crystal',at:1500,c:0x4fd6e8},{n:'Master',at:3000,c:0xb05cff},{n:'Legend',at:5000,c:0xff3d5a}];
+// after Legend come Legend 2, 3 and so on, each 500 trophies longer than the one before
+const LAST=LEAGUES.length-1,LC=[0xff3d5a,0xff7a2e,0xffc93d,0x5fe08a,0x4fc3ff,0x8f7bff,0xff5fc4],legendAt=k=>5000+2500*k+250*k*(k-1);
+export const leagueOf=n=>{n=Math.max(0,+n||0);if(n<LEAGUES[LAST].at){let i=0;while(n>=LEAGUES[i+1].at)i++;const L=LEAGUES[i];return{i,n:L.n,at:L.at,to:LEAGUES[i+1].at,c:L.c}}let k=Math.max(0,Math.floor((-2250+Math.sqrt(2250**2+1000*(n-5000)))/500));while(n>=legendAt(k+1))k++;while(k&&n<legendAt(k))k--;return{i:LAST+k,n:k?'Legend '+(k+1):'Legend',at:legendAt(k),to:legendAt(k+1),c:LC[k%LC.length]}};
+const whole=v=>Number.isFinite(+v)?Math.max(0,Math.floor(+v)):0;
+// somebody who played before there were trophies starts with some, 400 at most. A damaged entry is put right in the same way
+export const seed=()=>{const s=S.st||{},a=S.arena||{};return Math.min(400,Math.round(whole(s.races)+whole(s.wins)*4+whole(s.medals)*2+whole(s.tagw)*3+whole(a.n)+whole(a.win)*3))};
+function T(){let t=S.tr;if(!t||typeof t!=='object'||Array.isArray(t)||!Number.isFinite(t.n)||t.n<0){const n=seed();t=S.tr={n,hi:Math.max(n,whole(t?.hi)),got:t?.got||{},day:''}}if(!Number.isFinite(t.hi)||t.hi<t.n)t.hi=t.n;if(!t.got||typeof t.got!=='object')t.got={};return t}
+T();
+export const trophies=()=>T().n,topTrophies=()=>T().hi;
+// ---- what an event is worth
+const PAY=[.8,1,1.25,1.5,1.8],/* how good the rivals should be in each league. Against much weaker ones a win is worth less, half at the least */WANT=[0,0,.5,1,1.5,2,2.5],MED=[2,5,7,10];
+const levelIn=o=>{const k=o.mode==='tag'?'tag':o.mode==='fight'?'fight':'race',l=o.mode==='tag'?o.level2??o.lv:o.lv;let x=typeof l==='number'?l:o.mode==='race'&&Number.isFinite(o.k)?levelOf(o.k):l!=null?num(k,l):1;return Number.isFinite(x)?clamp(x,-1,4.5):1};
+function worth(o,res,lg){const vs=o.mode==='race'||o.mode==='tag'||o.mode==='fight';
+ if(!vs){const v=o.mode==='stunt'?res.pts:o.mode==='drift'?res.score:o.mode==='clock'?res.far-400:res.time;if(!(v>0))return 0;return MED[routeOf(o.route).my&&!o.ev?1:medal(o.route,o.mode,res,o.lvl)]}
+ const n=Math.max(whole(res.n)||(res.table?.length||0),1),pos=whole(res.pos)||n,x=levelIn(o),l=Math.min(lg.i,LAST),net=!!o.net,k=net?1.1:at5(PAY,x)*clamp(1-(WANT[l]-x)*.22,.5,1);
+ // friends in a room: res.n says how many there are. It is not always known, so nobody loses anything there
+ if(net&&n<2)return res.n?2:pos===1?8:Math.max(2,7-pos);
+ const p=n>1?Math.min(1,(pos-1)/(n-1)):0,size=clamp(.8+(n-2)*.1,.8,1.2);if(pos===1)return n>1?10*k*size:3;
+ if(p<1)return Math.max(l<2?3:1,7*(1-p)**1.2*k*size);if(l<2)return 2;if(net||o.climb||o.boss!=null)return 0;return-(1+l)/Math.max(.8,k)}
+export function gain(o,res){if(!o||!res||o.free||o.school!=null)return null;const t=T(),from=t.n,lg=leagueOf(from);if(o.mode==='fight')played(o,res);
+ // the same road and kind again and again is worth a little less from the fourth time on, and so is something very short
+ const key=[o.route||o.arena||'',o.mode,o.party||''].join('|');t.r=t.k===key?whole(t.r)+1:0;t.k=key;let d=worth(o,res,lg);if(!Number.isFinite(d))d=0;
+ if(d>0){d*=Math.max(.5,.9**Math.max(0,t.r-2));if(Number.isFinite(res.time)&&o.mode!=='fight'&&!o.ko)d*=clamp(.4+res.time/75,.4,1);if(o.ev)d+=2;if(o.climb)d+=Math.min(6,whole(o.climb)/4);d=Math.max(1,d)}d=Math.round(d);
+ const first=d>0&&isWin(o,res)&&t.day!==today();if(first){t.day=today();d*=2}
+ t.n=Math.max(Math.min(lg.at,from),from+d);t.hi=Math.max(t.hi,t.n);save();const now=leagueOf(t.n);return{d:t.n-from,n:t.n,from,up:now.i>lg.i?now:null,first}}
+// is the double for the first win of the day still to be had?
+export const firstOpen=()=>T().day!==today();
+// ---- the road. By hand to the end of Gold: [trophies, kind, what, big]. Cars by their id, looks by the name they have in render/aura.js, engravings by their key
+const ROAD=[[4,'cr',200],[14,'cr',300],[28,'smoke','Turquoise'],[45,'cr',400],[60,'cr',400],[80,'car','marlow',1],[100,'cr',600],[125,'glow','Turquoise'],[150,'cr',500],[175,'aura','Bubbles',1],[205,'cr',500],[235,'cr',600],[265,'dsg','chequer',1],[300,'cr',1000],[335,'smoke','Orange'],[370,'cr',600],[410,'car','falkner',1],[450,'cr',700],[490,'glow','Sunset'],[530,'cr',700],[575,'aura','Confetti',1],[620,'cr',800],[660,'car','kaido',1],[700,'cr',1500],[760,'cr',800],[820,'cr',900],[880,'dsg','laurel',1],[940,'cr',900],[1000,'car','strada',1],[1070,'cr',1000],[1140,'cr',1000],[1220,'aura','Aurora',1],[1300,'cr',1100],[1400,'cr',1200],[1500,'cr',3000,1]];
+export const HAND=ROAD.length;const DSG={chequer:'Chequered flag',laurel:'Hall of fame'},KIND={smoke:'tyre smoke',glow:'light under the car',aura:'aura',dsg:'engraving'},money=v=>fmtInt(v)+' credits';
+export function step(i){i=Math.max(0,Math.floor(+i||0));if(i<HAND){const[at,kind,v,big]=ROAD[i],s={i,at,kind,v,n:kind==='cr'?money(v):kind==='car'?CARS[v].name:`${DSG[v]||v} ${KIND[kind]}`,big:!!big};if(kind==='car')s.alt=COST[v]/2;return s}
+ // for ever: five steps make a round, the last one is big. Every round the steps lie 10 trophies further apart and pay a little more
+ const m=i-HAND+1,b=Math.floor((m-1)/5),r=m-5*b,at=1500+500*b+25*b*(b-1)+r*(100+10*b),big=r===5,v=big?3000+250*b:1000+50*b;return{i,at,kind:'cr',v,n:money(v),big}}
+export const got=i=>!!T().got[i];
+export const ready=()=>{const t=T(),out=[];for(let i=0;step(i).at<=t.hi;i++)if(!t.got[i])out.push(i);return out};
+// takes the reward. A car the player already has turns into half its price
+export function claim(i){const t=T();if(!Number.isInteger(i)||i<0||t.got[i])return null;const s=step(i);if(s.at>t.hi)return null;t.got[i]=1;let out=s;
+ if(s.kind==='car'){if(owned(s.v)){S.cr+=s.alt;out={...s,kind:'cr',v:s.alt,n:money(s.alt),car:s.v}}else S.own.push(s.v)}
+ else if(s.kind==='cr')S.cr+=s.v;else if(s.kind==='dsg'){if(!S.eng||typeof S.eng!=='object')S.eng={};S.eng[s.v]||=Date.now()}
+ else{const k=s.kind[0]+':'+s.v;if(!Array.isArray(S.fxo))S.fxo=[];if(!S.fxo.includes(k))S.fxo.push(k)}save();return out}

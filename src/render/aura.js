@@ -1,24 +1,32 @@
 // Effects that go with the player's car: an aura of a few small lights, a glow on the ground, and coloured tyre smoke. All of them stay low and small, so the road is always clear to see.
 // The lights are moved by the shader alone: each one has a random start and repeats its own short life.
-import * as THREE from 'three';import {LITE,ECO} from '../core/quality.js';
-// [name, price, first colour, last colour, {n lights, r lives a second, up metres it rises, sw swirl, sz size, k shape: 0 dot 1 star 2 smoke 3 flash 4 petal, add glowing}, how to earn it]
-export const AURAS=[['None',0],['Embers',0,0xffb04a,0xff2a0c,{n:34,r:.7,up:.75,sw:.25,sz:.075,k:0,add:1}],['Frost',2500,0xe8fbff,0x5fc8ff,{n:34,r:.4,up:.4,sw:.5,sz:.1,k:1,add:1}],['Fireflies',2500,0xe8ff7a,0x6be84a,{n:20,r:.25,up:.35,sw:1.1,sz:.1,k:0,add:1}],['Petals',4000,0xffc2dc,0xff7ab8,{n:26,r:.35,up:.55,sw:.9,sz:.13,k:4}],['Storm',6000,0xffffff,0x6a7cff,{n:22,r:1.6,up:.25,sw:.1,sz:.3,k:3,add:1}],['Shadow',6000,0x1a0f2e,0x000000,{n:26,r:.45,up:.5,sw:.35,sz:.6,k:2}],['Stardust',9000,0xffe9a8,0xb98cff,{n:42,r:.35,up:.6,sw:1.4,sz:.11,k:1,add:1}],['Royal gold',0,0xfff0b0,0xd9a441,{n:42,r:.5,up:.85,sw:.7,sz:.12,k:1,add:1},'legend']];
-export const GLOWS=[['Off',0],['Violet',0,0x7a2cff],['Red',0,0xff1c34],['Ice',1500,0x4fc3ff],['Green',1500,0x2bff88],['Pink',1500,0xff3fa4],['Gold',3000,0xffb52e],['Rainbow',6000,null]];
-export const SMOKES=[['Normal',0],['Violet',800,0x8a4dff],['Red',800,0xff3040],['Blue',800,0x3f9dff],['Green',800,0x3fdf7a],['Pink',800,0xff6ab8],['Gold',2000,0xffc040],['Black',2000,0x15141c]];
+import * as THREE from 'three';import {LITE,ECO} from '../core/quality.js';import {S} from '../game/store.js';
+// [name, price, first colour, last colour, {n lights, r lives a second, up metres it rises, sw swirl, sz size, k shape: 0 dot 1 star 2 smoke 3 flash 4 petal 5 bubble 6 confetti, add glowing}, how to earn it: {t what to do, f true when done}]
+// New ones only at the end of a list: a saved game holds the numbers.
+const has=(k,n)=>Array.isArray(S.fxo)&&S.fxo.includes(k+':'+n),road=(k,n,at)=>({t:`Trophy Road, ${at} trophies`,f:()=>has(k,n)}),top=n=>({t:`Reach stage ${n} in the Climb`,f:()=>(S.cl?.best||0)>=n});
+// may this look be worn? k: a aura, g light under the car, s tyre smoke. p: its line in one of the lists. Needs nothing, a purchase, or something that has to be done
+export const fxOwned=(k,p)=>!p||(p[5]?!!p[5].f():!p[1]||has(k,p[0]))
+export const AURAS=[['None',0],['Embers',0,0xffb04a,0xff2a0c,{n:34,r:.7,up:.75,sw:.25,sz:.075,k:0,add:1}],['Frost',2500,0xe8fbff,0x5fc8ff,{n:34,r:.4,up:.4,sw:.5,sz:.1,k:1,add:1}],['Fireflies',2500,0xe8ff7a,0x6be84a,{n:20,r:.25,up:.35,sw:1.1,sz:.1,k:0,add:1}],['Petals',4000,0xffc2dc,0xff7ab8,{n:26,r:.35,up:.55,sw:.9,sz:.13,k:4}],['Storm',6000,0xffffff,0x6a7cff,{n:22,r:1.6,up:.25,sw:.1,sz:.3,k:3,add:1}],['Shadow',6000,0x1a0f2e,0x000000,{n:26,r:.45,up:.5,sw:.35,sz:.6,k:2}],['Stardust',9000,0xffe9a8,0xb98cff,{n:42,r:.35,up:.6,sw:1.4,sz:.11,k:1,add:1}],['Royal gold',0,0xfff0b0,0xd9a441,{n:42,r:.5,up:.85,sw:.7,sz:.12,k:1,add:1},{t:'Win 50 races',f:()=>(S.st.wins||0)>=50}],
+ ['Bubbles',0,0xdffbff,0x7fd8ff,{n:20,r:.3,up:.8,sw:.7,sz:.15,k:5},road('a','Bubbles',175)],['Confetti',0,0xffffff,0xffffff,{n:30,r:.45,up:.6,sw:.8,sz:.085,k:6},road('a','Confetti',575)],['Aurora',0,0x5cffb0,0x8a5cff,{n:26,r:.3,up:.7,sw:1.2,sz:.24,k:0,add:1,o:.32},road('a','Aurora',1220)],
+ ['Thin air',0,0xffffff,0xbfd4ff,{n:20,r:.35,up:.3,sw:.5,sz:.3,k:2,o:.6},top(10)],['Sky fire',0,0xbfe4ff,0x2a5cff,{n:36,r:.8,up:.7,sw:.2,sz:.12,k:0,add:1},top(20)],['Summit star',0,0xffffff,0xff5fd0,{n:38,r:.45,up:.9,sw:1,sz:.13,k:1,add:1},top(30)]];
+export const GLOWS=[['Off',0],['Violet',0,0x7a2cff],['Red',0,0xff1c34],['Ice',1500,0x4fc3ff],['Green',1500,0x2bff88],['Pink',1500,0xff3fa4],['Gold',3000,0xffb52e],['Rainbow',6000,null],['Turquoise',0,0x12e0c4,,,road('g','Turquoise',125)],['Sunset',0,0xff5a14,,,road('g','Sunset',490)]];
+export const SMOKES=[['Normal',0],['Violet',800,0x8a4dff],['Red',800,0xff3040],['Blue',800,0x3f9dff],['Green',800,0x3fdf7a],['Pink',800,0xff6ab8],['Gold',2000,0xffc040],['Black',2000,0x15141c],['Turquoise',0,0x25e0d0,,,road('s','Turquoise',28)],['Orange',0,0xff8420,,,road('s','Orange',335)]];
 export const tint=new THREE.Vector4(1,1,1,0);
 const seeds=n=>{let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647,a=new Float32Array(n*4);for(let i=0;i<n*4;i++)a[i]=r();return a};
 function lights(A,b){const[,,c1,c2,o]=A,n=ECO?Math.ceil(o.n*.5):o.n,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('sd',new THREE.BufferAttribute(seeds(n),4));
- const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:o.add?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{t:{value:0},v:{value:0},px:{value:600},fade:{value:1},b:{value:new THREE.Vector4(b.hw,b.z0,b.z1,o.sz)},q:{value:new THREE.Vector4(o.r,o.up,o.sw,o.k)},c1:{value:new THREE.Color(c1)},c2:{value:new THREE.Color(c2)}},
+ const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:o.add?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{t:{value:0},v:{value:0},px:{value:600},fade:{value:1},op:{value:o.o||1},b:{value:new THREE.Vector4(b.hw,b.z0,b.z1,o.sz)},q:{value:new THREE.Vector4(o.r,o.up,o.sw,o.k)},c1:{value:new THREE.Color(c1)},c2:{value:new THREE.Color(c2)}},
   vertexShader:`attribute vec4 sd;uniform float t,v,px;uniform vec4 b,q;varying float a,f;varying vec2 r;void main(){float T=t*q.x*(.7+.6*sd.w)+sd.x,k=floor(T);a=fract(T);f=fract(sd.z*7.+k*.37);
    /* start: somewhere on the outline of the car, a new place in every life */float g=(sd.y+fract(k*.618))*6.2832,w=(sd.z-.5)*2.;vec3 p=vec3(sign(cos(g))*pow(abs(cos(g)),.45)*(b.x+.08),.12+.45*f,mix(b.y,b.z,.5+.5*sin(g)));
    p.y+=q.y*a;p.x+=sin(t*1.3+sd.w*20.)*q.z*.12*(1.+a)+sign(p.x)*.12*a;p.z+=cos(t*1.1+sd.x*20.)*q.z*.12-a*min(v*.09,2.4);
    r=vec2(cos(t*(w*2.)+sd.x*6.),sin(t*(w*2.)+sd.x*6.));vec4 e=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*e;gl_PointSize=min(90.,b.w*(.8+.9*sd.w)*(q.w==2.?1.+a:1.)*px/max(.4,-e.z));}`,
-  fragmentShader:`uniform vec4 q;uniform vec3 c1,c2;uniform float fade;varying float a,f;varying vec2 r;void main(){vec2 u=(gl_PointCoord-.5)*2.;u=mat2(r.x,-r.y,r.y,r.x)*u;float d=length(u),o;
+  fragmentShader:`uniform vec4 q;uniform vec3 c1,c2;uniform float fade,op;varying float a,f;varying vec2 r;void main(){vec2 u=(gl_PointCoord-.5)*2.;u=mat2(r.x,-r.y,r.y,r.x)*u;float d=length(u),o;
    if(q.w==1.)o=max(0.,1.-d)*.35+smoothstep(.10,.0,abs(u.x)*(.35+abs(u.y)*2.))*max(0.,1.-abs(u.y))+smoothstep(.10,.0,abs(u.y)*(.35+abs(u.x)*2.))*max(0.,1.-abs(u.x));
    else if(q.w==2.)o=smoothstep(1.,.0,d)*.42;
    else if(q.w==3.){float z=.22*sin(u.y*9.+f*30.)+.12*sin(u.y*21.+f*50.);o=(smoothstep(.13,.0,abs(u.x-z))+smoothstep(.5,.0,abs(u.x-z))*.25)*smoothstep(1.,.6,abs(u.y))*step(.62,fract(f*13.+floor(a*7.)*.41));}
    else if(q.w==4.)o=smoothstep(1.,.85,length(vec2(u.x*1.7+u.y*u.y*.5,u.y)));
-   else o=smoothstep(1.,.0,d);o*=q.w==3.?1.:smoothstep(0.,.18,a)*smoothstep(1.,.5,a);o*=fade;if(o<.01)discard;gl_FragColor=vec4(mix(c1,c2,a),min(1.,o));
+   else if(q.w==5.)o=smoothstep(1.,.86,d)*(.1+.75*smoothstep(.6,.9,d))+.8*smoothstep(.2,.05,length(vec2(gl_PointCoord.x-.33,gl_PointCoord.y-.3)*2.));
+   else if(q.w==6.)o=step(abs(u.x),.62)*step(abs(u.y),.38);
+   else o=smoothstep(1.,.0,d);o*=q.w==3.?1.:smoothstep(0.,.18,a)*smoothstep(1.,.5,a);o*=fade*op;if(o<.01)discard;gl_FragColor=vec4(q.w==6.?.55+.45*cos(6.2832*(f+vec3(0.,.33,.67))):mix(c1,c2,a),min(1.,o));
    #include <colorspace_fragment>
   }`});
  const P=new THREE.Points(g,m);P.frustumCulled=false;P.renderOrder=6;return P}

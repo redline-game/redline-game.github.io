@@ -5,7 +5,7 @@ if(!S.ev||typeof S.ev!=='object'||Array.isArray(S.ev))S.ev={};const V=S.ev;if(!V
 export const key=()=>{if(!/^[0-9a-f]{24}$/.test(V.k||'')){V.k=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');save()}return V.k};
 // the clock of the server decides which day it is, as soon as it has answered once
 let off=0;export const now=()=>Date.now()+off,cur=week=>week==='park'?parkAt(now()):week==='bull'?bullAt(now()):idAt(week,now());
-export const post=async b=>{const B=base();if(!B)throw Error('no server');const t=Date.now(),r=await fetch(B+'/event',{method:'POST',body:JSON.stringify(b),headers:{'Content-Type':'text/plain'},signal:AbortSignal.timeout(8000)});let o={};try{o=await r.json()}catch{}if(o.s>1e12)off=Math.abs(o.s-t)>15000?o.s-Math.round((t+Date.now())/2):0;if(!r.ok){const e=Error('server '+r.status);e.code=r.status;throw e}return o};
+export const post=async b=>{const B=base();if(!B)throw Error('no server');const t=Date.now(),r=await fetch(B+'/event',{method:'POST',body:JSON.stringify(b),headers:{'Content-Type':'text/plain'},signal:AbortSignal.timeout(8000)});let o={};try{o=await r.json()}catch{}if(o.s>1e12)off=Math.abs(o.s-t)>15000?o.s-Math.round((t+Date.now())/2):0;if(!r.ok){const e=Error('server '+r.status);e.code=r.status;/* how much the list would take right now */e.max=o.max;throw e}return o};
 export const lists={};const put=(id,o)=>{lists[id]={...o,at:Date.now()};const m=V.r[id];if(m&&o.me){m.p=o.me.p;m.n=o.n;save()}return lists[id]};
 export const top=async id=>put(id,await post({a:'top',e:id,...(V.k?{k:V.k}:{})}));
 export const ghost=async(id,i)=>(await post({a:'ghost',e:id,id:i})).g;

@@ -43,6 +43,8 @@
  /* driving: pause, reset and the map stand side by side, so the nitro button has its corner for itself */
  .dash #pad .tp [data-p=KeyR]{top:var(--st)!important;right:calc(var(--sr) + 48px)!important}.dash #hud .hd-m{right:calc(var(--sr) + 98px)!important}
  .fr3{align-content:start}.fr3 .you{align-self:start}.fr3 .fr-m{align-self:start}
- .accn{top:44px!important;bottom:auto!important}
+ /* a slim note over the menu bar, so it never covers what is on the page */.accn{top:2px!important;bottom:auto!important;right:50%!important;transform:translateX(50%);padding:3px 12px;gap:8px;animation:accs 3.4s both!important}.accn .ic{width:20px;height:20px}.accn small{display:none!important}.accn b{font-size:14px;white-space:nowrap}
 }
 @media(max-height:480px),(max-width:700px){.lobby .opts .seg:has([data-v=trail]){display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.lobby .opts .seg:has([data-v=trail]) button{min-height:32px;white-space:nowrap}}
+
+@keyframes accs{0%,100%{opacity:0}8%,90%{opacity:1}}

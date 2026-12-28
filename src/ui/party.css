@@ -48,3 +48,7 @@
 .hd-h.les small{display:block;font-size:.86em;line-height:1.35;color:#cfc6ea}.hd-h.les small:empty{display:none}.hd-h.les.bad small{color:#ffc94d;font-weight:600}
 .hd-h.les.now{outline:.2em solid #ffc94d;clip-path:none}.hd-h button[hidden]{display:none}
 .touch .teach .hd-f{visibility:hidden}
+/* two buttons beside the title of a page stand next to each other */
+.pg .hdb+.hdb{margin-left:10px!important}
+/* the arrow to the next car keeps clear of the small cards at the top right */
+@media(max-height:760px) and (min-height:481px) and (min-width:861px){.fr .fa{top:60%}}
