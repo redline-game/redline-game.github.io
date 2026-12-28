@@ -1,6 +1,8 @@
 // What the menus say about each car. The numbers come from the same figures the physics use, so a longer bar really is a faster car.
-import {EDITIONS,LEGENDS} from '../sim/editions.js';import {CARS} from '../sim/car.js';import {S} from '../game/store.js';import {PARTS,parts,known} from '../game/upgrades.js';import {fmtInt} from '../core/util.js';
+import {EDITIONS,LEGENDS} from '../sim/editions.js';import {CARS} from '../sim/car.js';import {S} from '../game/store.js';import {PARTS,parts,known} from '../game/upgrades.js';import {fmtInt} from '../core/util.js';import {COST,needTro,troOk} from '../game/career.js';
 export const ORDER=['kestrel','rf180','marlow','norden','harrow','ironvale','falkner','kaido','strada','brannock','castellan','arden','corvane','vortex','ravento','solenne','seraph','halden','monarch',...LEGENDS];
+// what the button to buy a car says: the price, or what is missing
+export const deal=id=>troOk(id)?S.cr<COST[id]?['lock',`${fmtInt(COST[id])} credits`]:['car',`Buy for ${fmtInt(COST[id])}`]:['cup',`Reach ${fmtInt(needTro(id))} trophies`];
 const memo=new Map();
 // u: stages of the parts from the shop, see game/upgrades.js
 export function perf(id,u=S.up[id]||{}){const key=id+known(id)+Object.keys(PARTS).map(k=>u[k]||0).join();if(memo.has(key))return memo.get(key);const b=CARS[id],s={...b,...parts(id,u,known(id))},mu=s.mu,peak=L=>Math.max(...L.map(([r,t])=>r*t));

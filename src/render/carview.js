@@ -12,7 +12,7 @@ const PIPES={razor:[.1,.56],pearl:[.28,.5],channel:[.16,.47],hotrod:[.16,.3],est
 const WINGS={razor:[1.056,-1.88],goblin:[.88,-1.90],vortex:[1.0,-2.0]};
 export class CarView{
  constructor(spec){this.s=spec;this.g=new THREE.Group();this.body=new THREE.Group();this.g.add(this.body);this.fine=[];this.dmg=new THREE.Vector4()}
- async load(){const S=this.s,B=this.B=await carBody(S),U=this.u=carUniforms(B);if(S.art)this.art(S.art[0],S.art[1],S.art[2]);if(WINGS[S.model])U.uWg.value.set(0,...WINGS[S.model].map((v,i)=>v+(i?B.zs:0)),0);this.box=B.box;this.uPaint=U.uPaint;const add=(geo,o)=>{const m=new THREE.Mesh(geo,carMaterial(U,o));m.receiveShadow=!LITE;this.body.add(m);return m};
+ async load(){const S=this.s,B=this.B=await carBody(S),U=this.u=carUniforms(B);if(S.art)this.art(S.art[0],S.art[1],S.art[2]);if(S.fin)U.uFin.value.set(...S.fin);if(WINGS[S.model])U.uWg.value.set(0,...WINGS[S.model].map((v,i)=>v+(i?B.zs:0)),0);this.box=B.box;this.uPaint=U.uPaint;const add=(geo,o)=>{const m=new THREE.Mesh(geo,carMaterial(U,o));m.receiveShadow=!LITE;this.body.add(m);return m};
   // the body leans on its springs, the wheels stay on the road: the shader takes the lean out of them again
   const flat=()=>{this.body.updateMatrix();U.uB.value.copy(this.body.matrix).invert()};this.near=B.parts.map(p=>{const m=add(p.geo,p);m.castShadow=true;return m});if(B.glass){const m=add(B.glass,{glass:true});m.renderOrder=2;this.near.push(m);this.win=m}
   this.near[0].onBeforeRender=flat;this.isFar=false;if(LITE&&B.far){const m=this.lod=add(B.far,{});m.visible=false;m.onBeforeRender=flat}
@@ -30,7 +30,7 @@ export class CarView{
  // the player's choices from ui/menulook.js: finish [name,roughness,metal,clear coat,pearl], stripe number, stripe colour, wheel colour. Empty values mean the standard look
  // rivals in the light renderer: the soft dark patch under the car is enough, no detailed shadow
  plain(){if(LITE)this.g.traverse(o=>{if(o.isMesh)o.castShadow=false})}
- setLook(F,stripe,sc,rim){const u=this.u;if(!this.me){this.me=true;if(this.cab){const c=this.cab=this.cab();c.g.visible=false;this.body.add(c.g);c.g.traverse(o=>{if(o.isMesh)this.fine.push(o)})}}if(!F||F[1]==null)u.uFin.value.set(...GLOSS);else u.uFin.value.set(F[1],F[2]??.4,F[3]??1,F[4]||0);u.uSt.value=stripe||0;u.uSc.value.set(sc??0xe9e6ea);if(rim==null)u.uRim.value.w=0;else{const c=C.set(rim);u.uRim.value.set(c.r,c.g,c.b,1)}}
+ setLook(F,stripe,sc,rim){const u=this.u;if(!this.me){this.me=true;if(this.cab){const c=this.cab=this.cab();c.g.visible=false;this.body.add(c.g);c.g.traverse(o=>{if(o.isMesh)this.fine.push(o)})}}if(!F||F[1]==null)u.uFin.value.set(...(this.s.fin||GLOSS));else u.uFin.value.set(F[1],F[2]??.4,F[3]??1,F[4]||0);u.uSt.value=stripe||0;u.uSc.value.set(sc??0xe9e6ea);if(rim==null)u.uRim.value.w=0;else{const c=C.set(rim);u.uRim.value.set(c.r,c.g,c.b,1)}}
  // marks build up where the car was hit and stay until the race starts again
  marks(c){const p=c.p,l=this.lp,D=this.dmg;if(this.lc!==c||l&&c.speed<1&&(p[0]-l[0])**2+(p[2]-l[1])**2>9)this.wash();this.lc=c;this.lp=[p[0],p[2]];const h=c.hitF||0,sc=c.wallT>.12&&c.scrape>6;if((h>1.6||sc)&&c.hp){const R=c.R,d=[c.hp[0]-p[0],c.hp[1]-p[1],c.hp[2]-p[2]],x=d[0]*R[0]+d[1]*R[3]+d[2]*R[6],z=d[0]*R[2]+d[1]*R[5]+d[2]*R[8],a=h>1.6?Math.min(.4,h*.035):.004;if(Math.abs(z)>1.25)z>0?D.z=Math.min(1,D.z+a):D.w=Math.min(1,D.w+a);if(Math.abs(x)>.35)x>0?D.x=Math.min(1,D.x+a):D.y=Math.min(1,D.y+a)}this.u.uDm.value.copy(D)}
  wash(){this.dmg.set(0,0,0,0)}

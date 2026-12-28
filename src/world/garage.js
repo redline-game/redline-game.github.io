@@ -2,14 +2,17 @@
 import * as THREE from 'three';import {S} from '../game/store.js';import {LITE} from '../core/quality.js';import {damp,clamp} from '../core/util.js';import {WEATHER} from '../render/gfx.js';import {applyLook,burn} from '../ui/menulook.js';
 // lamps overhead and clear reflections in the paint
 Object.assign(WEATHER.shop,{sunI:1.7,env:.8,el:64});
+// the garages to choose from. p: price, tro: trophies it asks for. deck: made by tools/deck.py, the others by tools/rooms.py from the same point, so the car stands right in all of them
+export const ROOMS={shop:{n:'Tuning shop',d:'Tools, tyres and neon',p:0},deck:{n:'Sunset terrace',d:'High above the sea',p:0},loft:{n:'City loft',d:'The whole town at your feet',p:15000},ice:{n:'Ice hall',d:'Under the northern lights',p:35000},vault:{n:'The vault',d:'Where the rare ones sleep',p:90000,tro:1000}};
+const file=id=>`img/${id==='deck'?'deck':'g_'+id}${LITE?'_lite':''}.webp`,load=async id=>{const t=await new THREE.TextureLoader().loadAsync(file(id));t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=4;return t};
 const EYE=1.62,R=15,RAD=Math.PI/180;
 const vs='varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}';
 // the picture covers 176 x 112 degrees seen from the point where it was taken
-const fs=`varying vec3 w;uniform sampler2D map;uniform float hq,al;void main(){vec3 d=normalize(w-vec3(0.,${EYE},0.));vec2 u=vec2(atan(-d.x,d.z)/${(176*RAD).toFixed(5)}+.5,(asin(d.y)+${(62*RAD).toFixed(5)})/${(112*RAD).toFixed(5)});vec3 c=texture2D(map,u).rgb;
- float a=al;if(hq>.5)c=pow(c,vec3(2.2))*.86;gl_FragColor=vec4(c,a);}`;
+const fs=`varying vec3 w;uniform sampler2D map;uniform float hq,al,fd;void main(){vec3 d=normalize(w-vec3(0.,${EYE},0.));vec2 u=vec2(atan(-d.x,d.z)/${(176*RAD).toFixed(5)}+.5,(asin(d.y)+${(62*RAD).toFixed(5)})/${(112*RAD).toFixed(5)});vec3 c=texture2D(map,u).rgb;
+ float a=al;if(hq>.5)c=pow(c,vec3(2.2))*.86;gl_FragColor=vec4(c*fd,a);}`;
 export class Garage{
  constructor(gfx){this.gfx=gfx;this.scene=new THREE.Group();this.grip=1;this.t=0;this.k=0;this.pull=0;this.view='car';this.track={project:()=>({i:0,s:0,t:0,y:0})}}
- async build(){const map=await new THREE.TextureLoader().loadAsync(`img/deck${LITE?'_lite':''}.webp`);map.minFilter=THREE.LinearMipmapLinearFilter;map.anisotropy=4;const u=()=>({map:{value:map},hq:{value:LITE?0:1},al:{value:1}});
+ async build(){this.rm=this.first||'deck';const map=await load(this.rm).catch(()=>load(this.rm='deck'));this.tex={[this.rm]:map};this.pic={value:map};this.fd={value:1};this.want=this.rm;const u=()=>({map:this.pic,fd:this.fd,hq:{value:LITE?0:1},al:{value:1}});
   // walls and ceiling at arm's length of the camera point, floor flattened to the ground
   const P=[],I=[],A=88,B=48;for(let j=0;j<=B;j++)for(let i=0;i<=A;i++){const a=(-87.5+175*i/A)*RAD,e=(-88+137.5*j/B)*RAD/* below -62 the edge of the picture is stretched: plain dark floor */,c=Math.cos(e);let x=-Math.sin(a)*c,y=Math.sin(e),z=Math.cos(a)*c;let k=R;if(y<0)k=Math.min(R,EYE/-y);P.push(x*k,y*k+EYE,z*k)}for(let j=0;j<B;j++)for(let i=0;i<A;i++){const a=j*(A+1)+i,b=a+1,c=a+A+1,d=c+1;I.push(a,c,b,b,c,d)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);const back=new THREE.Mesh(g,new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:u(),side:THREE.DoubleSide,depthWrite:false,fog:false}));back.renderOrder=-10;back.frustumCulled=false;this.scene.add(back);
@@ -20,6 +23,8 @@ export class Garage{
   const sh=new THREE.Mesh(new THREE.PlaneGeometry(16,12).rotateX(-Math.PI/2).translate(-1,.004,8),new THREE.ShadowMaterial({opacity:.34,color:0x080a18}));sh.receiveShadow=true;sh.renderOrder=.8;this.scene.add(sh);
   this.mir=new THREE.Group();this.mir.scale.y=-1;this.scene.add(this.mir);
   this.dirty=true;return this}
+ // another garage: the old picture goes dark, the new one lights up. The last two stay in memory
+ async room(id){if(!ROOMS[id]||this.want===id)return;this.want=id;let t=this.tex[id];if(!t)try{t=await load(id)}catch{this.want=this.rm;return}this.tex[id]=t;if(this.want!==id)return;this.rm=id;this.next=t;if(CALM){this.pic.value=t;this.next=null}for(const k in this.tex)if(k!==id&&this.tex[k]!==this.pic.value){this.tex[k].dispose();delete this.tex[k]}}
  weather(){}
  ground(x,z,w,o){o.y=0;o.nx=0;o.ny=1;o.nz=0;o.mu=1;o.rr=.012;o.k=0}
  update(){}
@@ -35,7 +40,7 @@ export class Garage{
  drag(dx){this.turn=(this.turn||0)+dx;this.idle=0}
  // pages with their own full picture cover the workshop, so it need not be drawn
  rest(b){this.off=b}
- camera(C,dt){dt=Math.min(dt,.05);const on=!this.off;if(this.scene.visible!==on||this.v&&this.v.g.visible!==on){this.scene.visible=on;if(this.v)this.v.g.visible=on}if(!on)return;const V=VIEWS[this.view]||VIEWS.car,B=this.box||[0,0,1,1],A=innerWidth/innerHeight,m=CALM?0:S.set.motion>0?1:0;this.t+=dt;this.idle=(this.idle||0)+dt;if(this.dirty&&--this.dirty<=0||this.dirty===true){this.dirty=0;if(this.v)this.mirror()}
+ camera(C,dt){dt=Math.min(dt,.05);const on=!this.off;if(this.scene.visible!==on||this.v&&this.v.g.visible!==on){this.scene.visible=on;if(this.v)this.v.g.visible=on}if(!on)return;/* the change of the room */if(this.next){this.fd.value-=dt*6;if(this.fd.value<=.02){this.fd.value=.02;this.pic.value=this.next;this.next=null}}else if(this.fd.value<1)this.fd.value=Math.min(1,this.fd.value+dt*3.4);const V=VIEWS[this.view]||VIEWS.car,B=this.box||[0,0,1,1],A=innerWidth/innerHeight,m=CALM?0:S.set.motion>0?1:0;this.t+=dt;this.idle=(this.idle||0)+dt;if(this.dirty&&--this.dirty<=0||this.dirty===true){this.dirty=0;if(this.v)this.mirror()}
   this.k=damp(this.k,0,3.4,dt);if(V.spin&&this.idle>1.2)this.turn=(this.turn||0)+V.spin*m*dt;
   const w=Math.max(.2,B[2]-B[0]),h=Math.max(.2,B[3]-B[1]),up=A<.8&&V.w>4.5,vw=up?V.w*.84:V.w,tf=clamp(vw/2/(w*A)/10.2,Math.tan(FOV/2*RAD),.56),want={h:V.h+(up?.34:0)+(V.sway||0)*Math.sin(this.t*.22)*m+(this.turn||0),
    // far enough away that the car fits the free space both ways
@@ -46,4 +51,4 @@ export class Garage{
 }
 const CX=-1.15,CZ=6.7,H0=2.42,FOV=36,UP=new THREE.Vector3(0,1,0),CALM=!!globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches;
 // h: which way the nose points, w and t: metres that must fit across and up, y: camera height, p: the point on the car to look at
-const VIEWS={front:{h:2.36,sway:.2,w:6.5,t:2.6,y:1.35,p:[0,.62,0]},car:{h:2.36,sway:.2,w:5.3,t:2.1,y:1.15,p:[0,.5,0]},cars:{h:2.36,spin:.1,w:5,t:2.1,y:1.2,p:[0,.5,0]},paint:{h:2.1,spin:.16,w:5.2,t:2,y:1.35,p:[0,.5,0]},dsg:{h:1.72,sway:.3,w:5.3,t:2,y:1.25,p:[0,.5,0]},stripe:{h:2.75,sway:.25,w:5,t:2.3,y:2.1,p:[0,.45,.3]},rim:{h:1.72,sway:.1,w:2.7,t:1.25,y:.8,p:[.85,.4,1.25]},nit:{h:.42,sway:.16,w:3.6,t:1.7,y:1.05,p:[0,.45,-1.7]},e:{h:.72,sway:.12,w:4,t:1.8,y:1.75,p:[0,.55,-1]},g:{h:1.35,sway:.08,w:2.8,t:1.2,y:.75,p:[.85,.4,-1.2]},n:{h:.3,sway:.14,w:3.4,t:1.6,y:.95,p:[0,.5,-1.7]}};
+const VIEWS={room:{h:2.36,sway:.35,w:9.4,t:4.3,y:1.5,p:[0,1.25,0]},front:{h:2.36,sway:.2,w:6.5,t:2.6,y:1.35,p:[0,.62,0]},car:{h:2.36,sway:.2,w:5.3,t:2.1,y:1.15,p:[0,.5,0]},cars:{h:2.36,spin:.1,w:5,t:2.1,y:1.2,p:[0,.5,0]},paint:{h:2.1,spin:.16,w:5.2,t:2,y:1.35,p:[0,.5,0]},dsg:{h:1.72,sway:.3,w:5.3,t:2,y:1.25,p:[0,.5,0]},stripe:{h:2.75,sway:.25,w:5,t:2.3,y:2.1,p:[0,.45,.3]},rim:{h:1.72,sway:.1,w:2.7,t:1.25,y:.8,p:[.85,.4,1.25]},nit:{h:.42,sway:.16,w:3.6,t:1.7,y:1.05,p:[0,.45,-1.7]},e:{h:.72,sway:.12,w:4,t:1.8,y:1.75,p:[0,.55,-1]},g:{h:1.35,sway:.08,w:2.8,t:1.2,y:.75,p:[.85,.4,-1.2]},n:{h:.3,sway:.14,w:3.4,t:1.6,y:.95,p:[0,.5,-1.7]}};

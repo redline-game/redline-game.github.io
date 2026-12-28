@@ -50,5 +50,9 @@ export const hasDesign=(k,price)=>!price||!!S.dsg?.includes(k),buyDesign=(k,pric
 // a saved game from before cars had a price keeps every car it ever used
 if(!Array.isArray(S.own)){const o=new Set(['kestrel',S.car]);for(const k in S.up)if(Object.values(S.up[k]||{}).some(Boolean))o.add(k);for(const k in S.paint)if(S.paint[k])o.add(k);for(const l of S.log)o.add(l.c);for(const k in S.best)o.add(S.best[k]?.car);S.own=[...o].filter(k=>k in COST);save()}
 export const owned=id=>S.own.includes(id);
-export function buyCar(id){if(owned(id)||S.cr<COST[id])return false;S.cr-=COST[id];S.own.push(id);S.car=id;save();return true}
+// the ultra rare cars also ask for trophies. They are not spent: it is enough to have had that many once
+export const needTro=id=>EDITIONS[id]?.tro||0,troOk=id=>(S.tr?.hi||0)>=needTro(id),canBuy=id=>S.cr>=COST[id]&&troOk(id);
+export function buyCar(id){if(owned(id)||!canBuy(id))return false;S.cr-=COST[id];S.own.push(id);S.car=id;save();return true}
+// the garages: which ones the player has and which one is in use
+export const hasRoom=(id,p)=>!p||!!S.rooms?.includes(id),buyRoom=(id,p,tro=0)=>{if(hasRoom(id,p)||S.cr<p||(S.tr?.hi||0)<tro)return false;S.cr-=p;(Array.isArray(S.rooms)?S.rooms:S.rooms=[]).push(id);S.room=id;save();return true};
 export const favourite=()=>{const u=S.use||{};let b=null;for(const k in u)if(k in COST&&(!b||u[k]>u[b]))b=k;return b||S.car};

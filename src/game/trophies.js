@@ -30,15 +30,20 @@ export function gain(o,res){if(!o||!res||o.free||o.school!=null)return null;cons
 // is the double for the first win of the day still to be had?
 export const firstOpen=()=>T().day!==today();
 // ---- the road. By hand to the end of Gold: [trophies, kind, what, big]. Cars by their id, looks by the name they have in render/aura.js, engravings by their key
-const ROAD=[[4,'cr',200],[14,'cr',300],[28,'smoke','Turquoise'],[45,'cr',400],[60,'cr',400],[80,'car','marlow',1],[100,'cr',600],[125,'glow','Turquoise'],[150,'cr',500],[175,'aura','Bubbles',1],[205,'cr',500],[235,'cr',600],[265,'dsg','chequer',1],[300,'cr',1000],[335,'smoke','Orange'],[370,'cr',600],[410,'car','falkner',1],[450,'cr',700],[490,'glow','Sunset'],[530,'cr',700],[575,'aura','Confetti',1],[620,'cr',800],[660,'car','kaido',1],[700,'cr',1500],[760,'cr',800],[820,'cr',900],[880,'dsg','laurel',1],[940,'cr',900],[1000,'car','strada',1],[1070,'cr',1000],[1140,'cr',1000],[1220,'aura','Aurora',1],[1300,'cr',1100],[1400,'cr',1200],[1500,'cr',3000,1]];
-export const HAND=ROAD.length;const DSG={chequer:'Chequered flag',laurel:'Hall of fame'},KIND={smoke:'tyre smoke',glow:'light under the car',aura:'aura',dsg:'engraving'},money=v=>fmtInt(v)+' credits';
+const ROAD=[[4,'cr',200],[14,'cr',300],[28,'smoke','Turquoise'],[45,'cr',400],[60,'cr',400],[80,'car','marlow',1],[100,'cr',600],[125,'glow','Turquoise'],[150,'cr',500],[175,'aura','Bubbles',1],[205,'car','norden',1],[235,'cr',600],[265,'dsg','chequer',1],[300,'cr',1000],[335,'smoke','Orange'],[370,'car','rf180',1],[410,'car','falkner',1],[450,'cr',700],[490,'glow','Sunset'],[530,'car','ironvale',1],[575,'aura','Confetti',1],[620,'cr',800],[660,'car','kaido',1],[700,'cr',1500],[760,'cr',800],[820,'car','brannock',1],[880,'dsg','laurel',1],[940,'cr',900],[1000,'car','strada',1],[1070,'cr',1000],[1140,'car','castellan',1],[1220,'aura','Aurora',1],[1300,'cr',1100],[1400,'cr',1200],[1500,'car','oni',1]];
+// the first big steps after that are cars too, better and better ones
+const FAR=['corvane','blackjack','vortex','nova','solenne','wraith','halden','ryujin','monarch','circuit','valkyrie','aurum'];
+export const HAND=ROAD.length;/* these steps paid credits before. Whoever took the credits then (a 1) can still come for the car (a 2) */const NEW=new Set(ROAD.map((s,i)=>['norden','rf180','ironvale','brannock','castellan','oni'].includes(s[2])?i:-1).filter(i=>i>=0)),swapped=i=>NEW.has(i)||i>=HAND&&(i-HAND)%5===4&&(i-HAND-4)/5<FAR.length,has=(t,i)=>swapped(i)?t.got[i]===2:!!t.got[i];
+const DSG={chequer:'Chequered flag',laurel:'Hall of fame'},KIND={smoke:'tyre smoke',glow:'light under the car',aura:'aura',dsg:'engraving'},money=v=>fmtInt(v)+' credits';
 export function step(i){i=Math.max(0,Math.floor(+i||0));if(i<HAND){const[at,kind,v,big]=ROAD[i],s={i,at,kind,v,n:kind==='cr'?money(v):kind==='car'?CARS[v].name:`${DSG[v]||v} ${KIND[kind]}`,big:!!big};if(kind==='car')s.alt=COST[v]/2;return s}
  // for ever: five steps make a round, the last one is big. Every round the steps lie 10 trophies further apart and pay a little more
- const m=i-HAND+1,b=Math.floor((m-1)/5),r=m-5*b,at=1500+500*b+25*b*(b-1)+r*(100+10*b),big=r===5,v=big?3000+250*b:1000+50*b;return{i,at,kind:'cr',v,n:money(v),big}}
-export const got=i=>!!T().got[i];
-export const ready=()=>{const t=T(),out=[];for(let i=0;step(i).at<=t.hi;i++)if(!t.got[i])out.push(i);return out};
+ const m=i-HAND+1,b=Math.floor((m-1)/5),r=m-5*b,at=1500+500*b+25*b*(b-1)+r*(100+10*b),big=r===5;if(big&&FAR[b])return{i,at,kind:'car',v:FAR[b],n:CARS[FAR[b]].name,big,alt:COST[FAR[b]]/2};const v=big?3000+250*b:1000+50*b;return{i,at,kind:'cr',v,n:money(v),big}}
+export const got=i=>has(T(),i);
+// the next car that the road gives away
+export const nextCar=()=>{const h=T().hi;for(let i=0;i<HAND+5*FAR.length;i++){const s=step(i);if(s.kind==='car'&&s.at>h&&!owned(s.v))return s}return null};
+export const ready=()=>{const t=T(),out=[];for(let i=0;step(i).at<=t.hi;i++)if(!has(t,i))out.push(i);return out};
 // takes the reward. A car the player already has turns into half its price
-export function claim(i){const t=T();if(!Number.isInteger(i)||i<0||t.got[i])return null;const s=step(i);if(s.at>t.hi)return null;t.got[i]=1;let out=s;
+export function claim(i){const t=T();if(!Number.isInteger(i)||i<0||has(t,i))return null;const s=step(i);if(s.at>t.hi)return null;t.got[i]=swapped(i)?2:1;let out=s;
  if(s.kind==='car'){if(owned(s.v)){S.cr+=s.alt;out={...s,kind:'cr',v:s.alt,n:money(s.alt),car:s.v}}else S.own.push(s.v)}
  else if(s.kind==='cr')S.cr+=s.v;else if(s.kind==='dsg'){if(!S.eng||typeof S.eng!=='object')S.eng={};S.eng[s.v]||=Date.now()}
  else{const k=s.kind[0]+':'+s.v;if(!Array.isArray(S.fxo))S.fxo=[];if(!S.fxo.includes(k))S.fxo.push(k)}save();return out}
