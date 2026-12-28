@@ -124,6 +124,7 @@ export class Gfx{
  // The judgement waits for a clear drop in size, because a screen shows 60, 30 or 20 pictures a second and small gains stay hidden between those.
  adapt(dt){const ms=dt*1000,lim=LITE?18.6:22,lo=ECO?.5:.55;this.nf=(this.nf||0)+1;if(ms>lim)this.late=(this.late||0)+1;this.ac=(this.ac||0)+dt;if(this.ac<(ECO?.9:1.5))return;const f=(this.late||0)/this.nf,mean=this.ac/this.nf;this.ac=this.nf=this.late=0;if(this.noAdapt||this.still)return;this.hold=(this.hold||0)-1;
   const go=k=>{this.dyn=Math.min(1,Math.max(lo,k));this.calm=0;ECO?this.crop():this.resize()};
+  /* still late with the smallest picture: the page may offer leaner graphics */if(f>.5&&this.dyn<=lo+.01)this.slow=(this.slow||0)+1;
   if(f>.3){if(this.rose){this.wait=Math.min(60,(this.wait||8)*2);this.rose=false}const b=this.from;
    if(b&&b.dyn-this.dyn>=.3&&mean>b.mean*.9){this.from=null;this.hold=this.rest=Math.min(300,(this.rest||30)*2);go(b.dyn)}
    else if(this.dyn>lo&&!(this.hold>0)){this.from||={mean,dyn:this.dyn};go(this.dyn-(f>.7?.16:.08))}}

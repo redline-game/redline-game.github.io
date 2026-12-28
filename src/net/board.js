@@ -23,7 +23,7 @@ export function tidy(){const L=new Set();for(const[w,n]of[[false,8],[true,5],['p
 // ---- pay: the first finish of an event, days in a row, and the place when it is over
 export const FIRST={d:300,w:1000,p:300,b:400};
 export const prize=(id,p,n)=>{const k=id[0]==='w'?3:1;return k*(n>=5&&p===1?1500:n>=5&&p<=3?1000:p<=10&&n>=5?600:p<=n/2?300:150)};
-export function first(id){const m=V.r[id];if(!m||m.first)return 0;m.first=1;let c=FIRST[id[0]];if(id[0]==='d'){const n=+id.slice(1);V.row=V.last===n-1?Math.min(99,(V.row||0)+1):1;V.last=n;c+=50*Math.min(6,V.row-1)}if(id[0]==='b'){const n=+id.slice(1);V.brow=V.blast===n-1?Math.min(999,(V.brow||0)+1):1;V.blast=n;c+=100*Math.min(6,V.brow-1)}S.cr+=c;save();return c}
+export function first(id){const m=V.r[id];if(!m||m.first)return 0;m.first=1;let c=FIRST[id[0]];if(id[0]==='d'){const n=+id.slice(1);V.row=V.last===n-1?Math.min(99,(V.row||0)+1):1;V.last=n;c+=50*Math.min(6,V.row-1)}if(id[0]==='b'){const n=+id.slice(1);V.brow=V.blast===n-1?Math.min(999,(V.brow||0)+1):1;V.blast=n;V.btop=Math.max(V.btop||0,V.brow);c+=100*Math.min(6,V.brow-1)}S.cr+=c;save();return c}
 // days in a row with a daily Bullseye
 export const brow=()=>{const n=+cur('bull').slice(1);return V.blast===n||V.blast===n-1?V.brow||0:0};
 export const row=()=>{const n=+cur(false).slice(1);return V.last===n||V.last===n-1?V.row||0:0};

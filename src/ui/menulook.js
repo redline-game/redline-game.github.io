@@ -2,15 +2,21 @@
 // Works on the car that is already loaded. A car without any of these keeps its own materials and costs nothing extra.
 import * as THREE from 'three';import {PAINTS} from '../render/carview.js';import {S} from '../game/store.js';import {goalsOf,doneGoals,LESSONS,learnt} from '../game/parkrun.js';
 // more colours for every car, after its own six
-const MORE=[['Pearl',0xe6e3e8],['Silver',0x9a9ca8],['Graphite',0x33363f],['Black',0x0c0d12],['Midnight',0x151b3a],['Indigo',0x25306e],['Lake',0x1f5a86],['Ice',0x9dbdd2],['Lavender',0x7d72b4],['Violet',0x4b2a86],['Orchid',0x8e2f74],['Rose',0xc06a94],['Wine',0x7a0f1c],['Racing red',0x9a0c14],['Champagne',0xa98f62],['Sage',0x66786a],['Racing green',0x17402f],['Teal',0x1c5f62],/* earned in the stunt parks */['Lava',0x5e0a08],['City night',0x101a3c],['Old gold',0x8a6a24],['Emerald',0x0c5140]];
+const MORE=[['Pearl',0xe6e3e8],['Silver',0x9a9ca8],['Graphite',0x33363f],['Black',0x0c0d12],['Midnight',0x151b3a],['Indigo',0x25306e],['Lake',0x1f5a86],['Ice',0x9dbdd2],['Lavender',0x7d72b4],['Violet',0x4b2a86],['Orchid',0x8e2f74],['Rose',0xc06a94],['Wine',0x7a0f1c],['Racing red',0x9a0c14],['Champagne',0xa98f62],['Sage',0x66786a],['Racing green',0x17402f],['Teal',0x1c5f62],/* earned in the stunt parks */['Lava',0x5e0a08],['City night',0x101a3c],['Old gold',0x8a6a24],['Emerald',0x0c5140],/* earned with days in a row of the daily Bullseye */['Bullseye red',0xff1730],['Solar',0xffb000]];
 // what has to be done for a look: a goal in a stunt park, the tricks school, or a medal. Everything not named here is free
-export const LOCK={Lava:['mega','paint'],'City night':['r-streets','paint'],'Old gold':['big','paint'],Emerald:['r-tour','paint'],'Satin chrome':['lines','finish'],Crimson:['alley','wheels'],Champagne:['giga','wheels'],Petrol:['r-loops','wheels'],Moss:['r-leap','wheels'],'Violet fire':['school','nitro'],'White heat':['ten','nitro'],'Red flame':['crater','nitro'],'Green flame':['r-first','nitro'],'Gold flame':['r-big','nitro']};
+export const LOCK={Lava:['mega','paint'],'City night':['r-streets','paint'],'Old gold':['big','paint'],Emerald:['r-tour','paint'],'Satin chrome':['lines','finish'],Crimson:['alley','wheels'],Champagne:['giga','wheels'],Petrol:['r-loops','wheels'],Moss:['r-leap','wheels'],'Violet fire':['school','nitro'],'White heat':['ten','nitro'],'Red flame':['crater','nitro'],'Green flame':['r-first','nitro'],'Gold flame':['r-big','nitro'],'Ice flame':['s3','nitro'],'Bullseye red':['s7','paint'],'Rainbow flame':['s14','nitro'],Solar:['s30','paint']};
+// the longest row of days with a daily Bullseye so far
+export const ROW=[3,7,14,30],rowBest=()=>Math.max(S.ev?.btop||0,S.ev?.brow||0);export const rowGift=d=>Object.keys(LOCK).find(k=>LOCK[k][0]==='s'+d);
+export const won=d=>ROW.includes(d)&&d>=rowBest()?`${rowGift(d)} ${LOCK[rowGift(d)][1]==='nitro'?'for your nitro':'paint for every car'}`:'';const inRow=n=>/^s(\d+)$/.exec(LOCK[n]?.[0]);
 const ALLG=[...goalsOf('stunt').map(g=>[g,'Stunt World']),...goalsOf('roofs').map(g=>[g,'Rooftops'])];
 export const gift=id=>{const e=Object.entries(LOCK).find(([,v])=>v[0]===id);return e?`${e[0]} ${e[1][1]==='nitro'?'for your nitro':e[1][1]}`:''};
-export const free=n=>!LOCK[n]||(LOCK[n][0]==='school'?LESSONS.every(l=>learnt()[l.id]):!!doneGoals()[LOCK[n][0]]);
-export const how=n=>{if(LOCK[n][0]==='school')return'Finish the tricks school.';const[g,p]=ALLG.find(x=>x[0].id===LOCK[n][0]);return`${g.d} (${p}).`};
+export const free=n=>!LOCK[n]||(inRow(n)?rowBest()>=+inRow(n)[1]:LOCK[n][0]==='school'?LESSONS.every(l=>learnt()[l.id]):!!doneGoals()[LOCK[n][0]]);
+export const how=n=>{if(inRow(n))return`Play the daily Bullseye ${inRow(n)[1]} days in a row. Your best so far: ${rowBest()}.`;if(LOCK[n][0]==='school')return'Finish the tricks school.';const[g,p]=ALLG.find(x=>x[0].id===LOCK[n][0]);return`${g.d} (${p}).`};
 // the flame out of the pipes: colour near the pipe and at its end
-export const NIT=[['Blue',0x6a7cff,[.75,.85,2.2],[.38,.3,1.6]],['Violet fire',0x9a4dff,[1.5,.8,2.4],[.75,.12,1.7]],['White heat',0xf2f0ff,[1.9,1.9,2.2],[.75,.8,1.2]],['Red flame',0xe5142f,[2.3,.75,.7],[1.7,.06,.14]],['Green flame',0x1fbf7a,[.7,2.1,1.2],[.04,1.2,.55]],['Gold flame',0xd9b25a,[2.2,1.8,.9],[1.3,.8,.16]]];
+export const NIT=[['Blue',0x6a7cff,[.75,.85,2.2],[.38,.3,1.6]],['Violet fire',0x9a4dff,[1.5,.8,2.4],[.75,.12,1.7]],['White heat',0xf2f0ff,[1.9,1.9,2.2],[.75,.8,1.2]],['Red flame',0xe5142f,[2.3,.75,.7],[1.7,.06,.14]],['Green flame',0x1fbf7a,[.7,2.1,1.2],[.04,1.2,.55]],['Gold flame',0xd9b25a,[2.2,1.8,.9],[1.3,.8,.16]],['Ice flame',0x5fe6ff,[1.5,2.3,2.4],[.1,1.3,1.6]],['Rainbow flame',null,[1.9,1.9,1.9],[1.4,.2,1.4]]];
+// the rainbow turns through every colour while it burns
+const hue=(h,k)=>[0,2,4].map(o=>k*Math.max(0,Math.min(1,Math.abs(((h*6+o)%6+6)%6-3)-1)));
+export const burn=(v,t)=>{if(S.nit===7&&v?.nitro){const a=hue(t*.55,1.9),b=hue(t*.55+.28,1.7);v.nitro(a.map(x=>x+.5),b)}};
 for(const id in PAINTS)for(const m of MORE)if(!PAINTS[id].some(p=>p[0]===m[0]))PAINTS[id].push(m);
 // [name, roughness, metal, clear coat]
 export const FINISH=[['Gloss',null],['Metallic',.3,.82,1],['Satin',.46,.5,.12],['Matte',.78,.05,.01],['Chrome',.07,1,1],['Satin chrome',.3,1,.1]];

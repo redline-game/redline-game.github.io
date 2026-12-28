@@ -1,5 +1,5 @@
 // The showroom behind the menus: a terrace by the sea at sunset, made in Blender (tools/deck.py), laid as one picture onto walls and floor. The real car stands in it.
-import * as THREE from 'three';import {S} from '../game/store.js';import {LITE} from '../core/quality.js';import {damp,clamp} from '../core/util.js';import {WEATHER} from '../render/gfx.js';import {applyLook} from '../ui/menulook.js';
+import * as THREE from 'three';import {S} from '../game/store.js';import {LITE} from '../core/quality.js';import {damp,clamp} from '../core/util.js';import {WEATHER} from '../render/gfx.js';import {applyLook,burn} from '../ui/menulook.js';
 // lamps overhead and clear reflections in the paint
 Object.assign(WEATHER.shop,{sunI:1.7,env:.8,el:64});
 const EYE=1.62,R=15,RAD=Math.PI/180;
@@ -42,7 +42,7 @@ export class Garage{
    d:clamp(Math.max(vw/2/(w*A*tf),V.t/2/(h*tf)),2.7,10.5),y:V.y,px:V.p[0],py:V.p[1],pz:V.p[2],sx:B[0]+B[2]-1,sy:1-B[1]-B[3]},c=this.c||(this.c={...want});for(const n in want)c[n]=damp(c[n],want[n],n==='h'&&this.idle<.3?18:4.2,dt);
   const H=c.h-this.k*.55,g=this.v?.g;if(g){this.q||=new THREE.Quaternion();this.q.setFromAxisAngle(UP,H-H0);g.quaternion.premultiply(this.q);if(this.copy){this.copy.quaternion.copy(g.quaternion);this.copy.position.copy(g.position)}}
   // the part of the car to look at, turned with it
-  /* the nitro page shows the flame */const fl=this.view==='nit';if(this.v?.fl&&(fl||this.lit))for(const f of this.v.fl){f.visible=fl;if(fl)f.scale.set(1.4,1.4,1.15+.12*Math.sin(this.t*31)+.08*Math.sin(this.t*47))}this.lit=fl;const x=CX+c.px*Math.cos(H)+c.pz*Math.sin(H),z=CZ-c.px*Math.sin(H)+c.pz*Math.cos(H);C.position.set(x*.55+CX*.45+.35,c.y,z-c.d*(1+this.k*.12));C.up.set(0,1,0);C.fov=2*Math.atan(tf)/RAD;C.lookAt(x,c.py,z);C.rotateY(Math.atan(c.sx*A*tf));C.rotateX(-Math.atan(c.sy*tf));C.updateProjectionMatrix()}
+  /* the nitro page shows the flame */const fl=this.view==='nit';if(this.v?.fl&&(fl||this.lit))for(const f of this.v.fl){f.visible=fl;if(fl)f.scale.set(1.4,1.4,1.15+.12*Math.sin(this.t*31)+.08*Math.sin(this.t*47))}this.lit=fl;if(fl)burn(this.v,this.t);const x=CX+c.px*Math.cos(H)+c.pz*Math.sin(H),z=CZ-c.px*Math.sin(H)+c.pz*Math.cos(H);C.position.set(x*.55+CX*.45+.35,c.y,z-c.d*(1+this.k*.12));C.up.set(0,1,0);C.fov=2*Math.atan(tf)/RAD;C.lookAt(x,c.py,z);C.rotateY(Math.atan(c.sx*A*tf));C.rotateX(-Math.atan(c.sy*tf));C.updateProjectionMatrix()}
 }
 const CX=-1.15,CZ=6.7,H0=2.42,FOV=36,UP=new THREE.Vector3(0,1,0),CALM=!!globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches;
 // h: which way the nose points, w and t: metres that must fit across and up, y: camera height, p: the point on the car to look at

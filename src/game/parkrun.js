@@ -67,8 +67,9 @@ export class ParkRun{
  // roofs: which one the car stands on, and what happens to a car that misses
  sky(c){const g=this.g,W=g.world,r=W.roof(c.p[0],c.p[2]),i=r?this.P.roofs.indexOf(r):-1;if(i>=0&&!c.air&&!c.stick&&c.p[1]>r.y-.5){if(i!==this.rf){this.rf=i;this.roofs.add(i);if(g.cb.n)this.chain.push('#'+i)}return}if(i>=0&&c.p[1]>r.y-1)return;let y=this.rf>=0?this.P.roofs[this.rf].y:0;for(const q of this.P.roofs)if(Math.abs(c.p[0]-q.x)<q.a+45&&Math.abs(c.p[2]-q.z)<q.b+45)y=Math.min(y,q.y);if(c.p[1]<y-13){g.falls++;c.tr=null;g.airMax=0;this.from='';g.on('fall','Missed the roof');g.back2(12)}}
  // once per picture. Returns true when the round is over
- step(dt){const g=this.g,c=g.car,d=g.score.total;if(this.bs)return this.bs.step(dt);if(this.P.roofs)this.sky(c);this.sc?.step(dt);
-  /* friends see the points as they come */if(g.o.net&&(this.st-=dt)<=0){this.st=.4;const v=this.pts;if(v!==this.sent){this.sent=v;g.net.send({t:'pts',v})}}
+ tell(dt){const g=this.g;if(g.o.net&&(this.st-=dt)<=0){this.st=.4;const v=this.pts;if(v!==this.sent){this.sent=v;g.net.send({t:'pts',v})}}}
+ step(dt){const g=this.g,c=g.car,d=g.score.total;if(this.bs){this.tell(dt);return this.bs.step(dt)}if(this.P.roofs)this.sky(c);this.sc?.step(dt);
+  /* friends see the points as they come */this.tell(dt);
   if(d>this.bank){const v=d-this.bank;this.bank=d;this.slide=Math.max(this.slide,v);if(v>=150)this.put('drift');if(v>=150){g.cb.add(Math.min(500,Math.round(v/60)*10)*(this.tw==='drift'?2:1));this.sc?.did('drift')}}
   if(g.tricks>(this.tn||0)){for(let i=this.tn||0;i<g.tricks;i++){this.chain.push('trick');this.sc?.did('trick')}this.tn=g.tricks}this.look();if(g.cb.n)this.mult=Math.max(this.mult,g.cb.mult);
   this.P.LETTERS.forEach(([l,x,y,z],i)=>{if(this.got.has(i)||Math.hypot(c.p[0]-x,(c.p[1]-y)*.8,c.p[2]-z)>4.6)return;this.got.add(i);const s=g.world.lt?.[i];if(s)s.visible=false;const all=this.got.size===5;if(!g.o.free)g.cb.total+=LETTER+(all?WORD:0);c.nitro=1;g.on('letter',{l,n:this.got.size,all});if(all&&g.o.free){this.got.clear();for(const q of g.world.lt||[])q.visible=true}});
