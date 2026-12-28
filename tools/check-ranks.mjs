@@ -36,7 +36,7 @@ globalThis.location={hostname:'x',host:'x',protocol:'http:',hash:'',search:''};c
 globalThis.fetch=async(u,o)=>{if(!on)throw Error('off');if(!/event$/.test(u))return{ok:true,status:200,json:async()=>({})};const b=JSON.parse(o.body);calls.push(b);const[c,x]=old&&/^(x-|cw)/.test(b.e)?[404,{s:t}]:sv.call(b,'z'+Math.random());return{ok:c===200,status:c,json:async()=>x}};
 const R=await import('../src/net/ranks.js'),{S}=await import('../src/game/store.js'),{forget}=await import('../src/net/board.js'),T=await import('../src/game/trophies.js');
 const give=n=>{S.tr={...(S.tr||{}),n,hi:Math.max(n,S.tr?.hi||0)};return T.trophies()===n},step=()=>{t+=25e3},sent=()=>calls.filter(b=>b.a==='run'&&b.e==='x-t');
-ok('the ids fit',R.KINDS.map(R.idFor).join()===['x-t','x-c',climbAt(t),'x-m'].join());ok('nothing won: nothing sent',await R.share()===false&&!sent().length);
+ok('the ids fit',R.KINDS.map(R.idFor).join()===['x-t','x-c',climbAt(t)].join());ok('nothing won: nothing sent',await R.share()===false&&!sent().length);
 if(!give(40))ok('trophies() reads S.tr.n',false);else{
  ok('sends what is new',await R.share()===true&&sent().length===1);ok('and only once',(step(),await R.share()===false)&&sent().length===1);let l=await R.list('t');ok('the list, from the last answer',l.me.v===40&&l.n===1&&!calls.some(b=>b.a==='top'));t+=61e3;await R.list('t');await R.list('t');ok('a list is good for a minute',calls.filter(b=>b.a==='top').length===1);
  give(60);await R.share();give(80);ok('at most every 20 seconds',await R.share()===false&&sent().length===2);step();ok('then the newest',await R.share()===true&&sent().at(-1).v===80);
