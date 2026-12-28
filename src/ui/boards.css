@@ -39,7 +39,7 @@
 .lw-l li{display:grid;grid-template-columns:58px 70px minmax(0,1fr) auto minmax(96px,auto);align-items:center;gap:0 14px;height:48px;padding-right:18px;font-size:var(--f3);line-height:1.15;border-bottom:1px solid rgba(190,185,230,.13)}.lw-l:not(.t) li{grid-template-columns:58px 70px minmax(0,1fr) minmax(96px,auto)}
 .lw-l li>i{font-style:italic;font-weight:700;text-align:center;font-size:var(--f4);color:#cfcbe4}.lw-l img{width:70px;height:42px;object-fit:contain}.lw-l .lb-v{font-weight:700;font-style:italic;font-size:var(--f4);text-align:right;white-space:nowrap}.lw-l .lb-v small{margin-right:7px;font-size:var(--f1);font-style:normal;font-weight:600;color:#cfcbe4}
 /* medals */
-.lw-l :is(.p1,.p2,.p3)>i{justify-self:center;width:32px;height:32px;line-height:32px;border-radius:50%;color:#1d1630;background:var(--m);font-size:var(--f3)}.lw-l .p1{--m:#f0cd6b}.lw-l .p2{--m:#d5d9e6}.lw-l .p3{--m:#d99a6c}
+.lw-l :is(.p1,.p2,.p3)>i{justify-self:center;width:32px;height:32px;line-height:32px;border-radius:50%;color:#1d1630;background:var(--m);font-size:var(--f3)}.lw-l .p1{--m:linear-gradient(135deg,#fcf3d8,#dcc391 45%,#a3864f)}.lw-l .p2{--m:linear-gradient(135deg,#fff,#c9cbd8 45%,#8689a0)}.lw-l .p3{--m:linear-gradient(135deg,#f3d6bf,#b98b6c 45%,#82593f)}
 /* your own row sticks to the edge of the list, wherever you are in it */
 .lw-l .now{position:sticky;top:0;bottom:0;z-index:1;background:linear-gradient(90deg,#4f24a6,#7d1d50);box-shadow:inset 4px 0 0 #ff4a68,0 0 14px rgba(10,6,24,.75)}.lw-l .now .lb-v small,.lw-l .now>i{color:#fff}.lw-l .now:is(.p1,.p2,.p3)>i{color:#1d1630}.lb-n .lb-fr{background:#5b36c4}
 .lw-l .gap{display:block;height:24px;text-align:center;line-height:20px;color:#b9b6d3;letter-spacing:3px}

@@ -1,9 +1,9 @@
 // Trophies: every finished event wins some, from Silver up a last place loses a few. They move the player along the Trophy Road, a line of rewards without an end.
 // S.tr={n:now,hi:highest ever,got:{step:1},day:day of the last first win,k:last event,r:times in a row}. Rewards look at the highest ever, so losing trophies never takes one away.
 import {CARS} from '../sim/car.js';import {S,save} from './store.js';import {medal,routeOf} from './routes.js';import {levelOf,num,at5} from './skill.js';import {COST,owned,today,isWin,played} from './career.js';import {clamp,fmtInt} from '../core/util.js';
-export const LEAGUES=[{n:'Rookie',at:0,c:0xb98b6c},{n:'Bronze',at:100,c:0xd07a3a},{n:'Silver',at:300,c:0xb9c4d6},{n:'Gold',at:700,c:0xf2b632},{n:'Crystal',at:1500,c:0x4fd6e8},{n:'Master',at:3000,c:0xb05cff},{n:'Legend',at:5000,c:0xff3d5a}];
+export const LEAGUES=[{n:'Rookie',at:0,c:0x8a86a8},{n:'Bronze',at:100,c:0xc98b62},{n:'Silver',at:300,c:0xb4bace},{n:'Gold',at:700,c:0xdcc391},{n:'Crystal',at:1500,c:0xb7a4ee},{n:'Master',at:3000,c:0x8e4bff},{n:'Legend',at:5000,c:0xff3352}];
 // after Legend come Legend 2, 3 and so on, each 500 trophies longer than the one before
-const LAST=LEAGUES.length-1,LC=[0xff3d5a,0xff7a2e,0xffc93d,0x5fe08a,0x4fc3ff,0x8f7bff,0xff5fc4],legendAt=k=>5000+2500*k+250*k*(k-1);
+const LAST=LEAGUES.length-1,LC=[0xff3352,0xe8173a,0x8e4bff,0xb7a4ee,0xdcc391],legendAt=k=>5000+2500*k+250*k*(k-1);
 export const leagueOf=n=>{n=Math.max(0,+n||0);if(n<LEAGUES[LAST].at){let i=0;while(n>=LEAGUES[i+1].at)i++;const L=LEAGUES[i];return{i,n:L.n,at:L.at,to:LEAGUES[i+1].at,c:L.c}}let k=Math.max(0,Math.floor((-2250+Math.sqrt(2250**2+1000*(n-5000)))/500));while(n>=legendAt(k+1))k++;while(k&&n<legendAt(k))k--;return{i:LAST+k,n:k?'Legend '+(k+1):'Legend',at:legendAt(k),to:legendAt(k+1),c:LC[k%LC.length]}};
 const whole=v=>Number.isFinite(+v)?Math.max(0,Math.floor(+v)):0;
 // somebody who played before there were trophies starts with some, 400 at most. A damaged entry is put right in the same way

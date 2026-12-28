@@ -70,8 +70,12 @@ export const I={
  list:[...[6,19.5,33].flatMap((y,i)=>[['b',`M4 ${y}h9v9H2z`],['k',`M3 ${y+5}h10v4H2z`],['a',`M17 ${y}h${[29,24,27][i]}l-2 9H17z`],['k',`M17 ${y+5}h${[27.900,22.900,25.900][i]}l-.9 4H17z`]])],
  go:[['b','M4 6h10l12 18-12 18H4l12-18z'],['k','M16 24h10L14 42H4z'],['a','M21.500 6h10l12 18-12 18h-10l12-18z'],['k','M33.500 24h10l-12 18h-10z']],
  back:[['b','M44 6H34L22 24l12 18h10L32 24z'],['k','M32 24H22l12 18h10z'],['a','M26.500 6h-10l-12 18 12 18h10l-12-18z'],['k','M14.500 24h-10l12 18h10z']],
- // credits: a coin on a pile of two
- coin:[['b',disc(14.5,31.5,31.5)],['k',sec(14.5,0,45,225,31.5,31.5)],['x',disc(19,18.5,18.5)],['a',disc(17,18.5,18.5)],['k',sec(17,0,45,225,18.5,18.5)],['X',disc(13.4,18.5,18.5),1.500],['b',bolt(18.5,18.8,1.08)]],
+ // credits: a thick coin standing in front of another one, white with the accent on its face
+ coin:[['b',disc(14.5,31,28)],['k',disc(14.5,31,28)],['a',disc(17.5,19,21)],['k',sec(17.5,0,20,200,19,21)],['x',disc(13,19,21)],['b',bolt(19,21,1.15)]],
+ // what goes with a car, seen from above: lights all round it, a light under it, smoke from its tyres. The accent takes the colour of the reward
+ aura:[...car(24,25,.98),['b',star(7,12,6)+star(41,10,6.5)+star(42,37,6)+star(6,36,5.5)+disc(2,10,24)+disc(2,39,24)],['k',fac(7,12,6)+fac(41,10,6.5)+fac(42,37,6)+fac(6,36,5.5)]],
+ under:[['b','M14 2h20l9 9v26l-9 9H14l-9-9V11z'],['k','M24 2h10l9 9v26l-9 9H24z'],['x','M16 6.500h16l6.500 6.500v22L32 41.500H16L9.500 35V13z'],...car(24,24,.94)],
+ puff:[['b',disc(8,11,34)+'M0 0'],['b',disc(9.5,22,24)],['b',disc(6.5,8,20)],['k',sec(8,0,40,220,11,34)+sec(9.5,0,40,220,22,24)+sec(6.5,0,40,220,8,20)],['x',disc(12.5,33,33)],['a',ring(9.5,4,33,33)],['k',sec(9.5,4,20,200,33,33)],['a',disc(2,33,33)]],
  // race, pause and results
  play:[['b','M4 5h7.500v38H4z'],['k','M4 24h7.500v19H4z'],['a','M16 4l29 20-29 20z'],['k','M16 24h29L16 44z']],
  again:[['a',sec(20.5,14,50,312)],['k',sec(20.5,14,90,200)],['b','M25 1.500l3.500 20L46 9z'],['k','M28.500 21.500L46 9 26.600 11z']],

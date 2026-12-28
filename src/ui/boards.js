@@ -1,5 +1,5 @@
 // The Leaderboards page: four lists of the whole world (net/ranks.js) and the runs on each road that are kept in this browser. Also the small card with the first three that the results screen shows. What is kept and how: game/boards.js, looks: boards.css
-import './boards.css';import {ROUTES,RINGS,LEVELS,routeOf} from '../game/routes.js';import {CARS} from '../sim/car.js';import {S,save} from '../game/store.js';import {myRoutes} from '../game/mytrack.js';import {safeName} from '../core/names.js';
+import {leagueBadge} from './trophy.js';import './boards.css';import {ROUTES,RINGS,LEVELS,routeOf} from '../game/routes.js';import {CARS} from '../sim/car.js';import {S,save} from '../game/store.js';import {myRoutes} from '../game/mytrack.js';import {safeName} from '../core/names.js';
 import {boards,rows,modesOf,lapChoices,valueOf,BMODES,kept} from '../game/boards.js';import {fmtTime,fmtInt} from '../core/util.js';import {esc,WX,ORD,km,ico,pic,tabs,left} from './menukit.js';
 import {KINDS,list,peek,share,mine as own} from '../net/ranks.js';import {leagueOf} from '../game/trophies.js';import {eventOf} from '../game/events.js';import {cur,now} from '../net/board.js';
 export const show=(m,e)=>m==='drift'?fmtInt(e.score):m==='clock'?km(e.far):fmtTime(valueOf(m,e));
@@ -8,7 +8,7 @@ const RUN={race:'Finish a race here',time:'Finish a time trial here',lap:'Finish
 // ---- the world lists. n: title, s: short name on the tab, d: one line about it, u: one and many, go: what gets you higher
 const W={t:{n:'Trophies',s:'Trophies',ic:'cup',d:'Trophies won in every kind of race',u:['trophy','trophies'],go:'Race now'},c:{n:'The Climb',s:'The Climb',ic:'hill',d:'Highest stage ever reached',u:['stage','stages'],go:'Climb now'},
  cw:{n:'Climb this week',s:'Climb this week',ic:'time',d:'Highest stage this week',u:['stage','stages'],go:'Climb now'},m:{n:'Endless levels',s:'Levels',ic:'up',d:'All your endless levels together',u:['level','levels'],go:'Race now'}};
-const some=(w,v)=>`${fmtInt(v)} ${W[w].u[v===1?0:1]}`,hex=c=>'#'+(c>>>0).toString(16).padStart(6,'0').slice(-6),lg=v=>{const l=leagueOf(v);return`<span class="lw-g" style="--c:${hex(l.c)}"><i></i>${esc(l.n)}</span>`},climbs=w=>w[0]==='c';
+const some=(w,v)=>`${fmtInt(v)} ${W[w].u[v===1?0:1]}`,hex=c=>'#'+(c>>>0).toString(16).padStart(6,'0').slice(-6),lg=v=>{const l=leagueOf(v);return`<span class="lw-g">${leagueBadge(v,22)}${esc(l.n)}</span>`},climbs=w=>w[0]==='c';
 const worth=(w,v)=>climbs(w)?`<small>Stage</small>${fmtInt(v)}`:fmtInt(v);
 const nav=on=>`<nav class="lb-nav" aria-label="Lists">${[...KINDS.map(k=>[k,W[k].s,W[k].ic]),['road','Roads','road']].map(([k,t,i])=>`<button data-a="list" data-v="${k}" class="${k===on?'on':''}" ${k===on?'aria-current="page"':''}>${ico(i)}<span>${t}</span></button>`).join('')}</nav>`;
 // friends are known here by name only: the list does not say who somebody is
