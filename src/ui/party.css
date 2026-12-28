@@ -8,7 +8,7 @@
 /* Play with eight tiles */
 .p-modes .pmg.six{grid-template-rows:repeat(4,minmax(0,1fr))}.p-modes .pmg.six .pm.big{grid-row:1/5}.p-modes .pmg.six .pm.wd{grid-column:2/4}
 /* party modes */
-.p-party .list{grid-template-columns:repeat(2,minmax(0,1fr))}.p-party .rt{min-height:clamp(120px,27vh,230px)}.p-party .acts{margin-top:auto}
+.p-party .list{grid-template-columns:repeat(3,minmax(0,1fr))}.p-party .rt{min-height:clamp(120px,27vh,230px)}.p-party .acts{margin-top:auto}
 
 #ahud.rule :is(.ah-c>i,.ah-a>i){display:none}
 /* how far the lesson is done, along the foot of the hint */
@@ -29,3 +29,4 @@
 @media(max-height:480px){.cg h1{font-size:44px}.cg header{padding-top:8px}.cg header p{margin:2px 0 0;font-size:15px}.cg-n label{margin-bottom:5px;font-size:15px}.cg-n input[type=text],.cg-n .k-ar{height:46px;font-size:20px}.cg-n .k-ar{width:46px}.cg-n .k-btn{min-height:46px}.cg-n{width:min(520px,90vw)}}
 
 .congr .cg header p{color:#fff;text-shadow:0 1px 8px rgba(10,8,26,.75)}
+@media(max-width:860px) and (orientation:portrait){.p-party .list{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -1,5 +1,5 @@
 // A round in Stunt World: what counts, the letters, the goals and the clock. The chain itself is the same Combo as on the circuits.
-import {BASICS,BPAY} from './tutor.js';import {PARKS as LAY,lift} from '../world/park.js';import {S} from './store.js';import {clamp} from '../core/util.js';
+import {Bullseye} from './bullseye.js';import {BASICS,BPAY} from './tutor.js';import {PARKS as LAY,lift} from '../world/park.js';import {S} from './store.js';import {clamp} from '../core/util.js';
 export const ROUND=180,LETTER=500,WORD=3000;
 const ALLF=[...LAY.stunt.FEATS,...LAY.roofs.FEATS],NAMES=new Set(ALLF.map(f=>f.name)),GAP=Object.fromEntries(ALLF.filter(f=>f.g).map(f=>[f.name,f.g]));
 // big combos made of different things in ONE chain. T: what is in the chain so far, one entry each: a ramp name, 'loop', 'trick', 'drift', 'long'
@@ -52,22 +52,22 @@ export const goalsOf=id=>id==='roofs'?SKYG:GOALS_;export const GOALS=GOALS_;
 export const TWIST={loops:['Loop day','Every loop pays double'],tricks:['Trick day','Every trick pays double'],gaps:['Jump day','Every jump pays double'],drift:['Drift day','Every drift pays double'],one:['One shot','Only your best single combo counts']};
 export const doneGoals=()=>S.park&&typeof S.park==='object'&&S.park.goals||{};
 export class ParkRun{
- constructor(g){this.g=g;this.P=g.world.P;this.tw=g.o.tw||'';this.roofs=new Set();this.rf=-1;this.LN=linesOf(this.P.id);this.sc=g.o.school!=null?new School(this,g.o.school,g.o.basics):null;this.sent=-1;this.st=0;this.got=new Set();this.done=new Set();this.loops=new Set();this.times={};this.mult=0;this.long=0;this.slide=0;this.crater=false;this.bank=0;this.from='';this.over=0;this.lines=new Set();this.chain=[];this.hot=new Set();this.row=0;this.lt=-99;g.cb.w=9;g.cb.mx=12;this.last=6;this.new=[];const had=doneGoals();this.open=goalsOf(this.P.id).filter(q=>!had[q.id]);for(const s of g.world.lt||[])s.visible=true}
+ constructor(g){this.g=g;this.P=g.world.P;this.tw=g.o.tw||'';this.roofs=new Set();this.rf=-1;this.LN=linesOf(this.P.id);this.sc=g.o.school!=null?new School(this,g.o.school,g.o.basics):null;this.sent=-1;this.st=0;this.got=new Set();this.done=new Set();this.loops=new Set();this.times={};this.mult=0;this.long=0;this.slide=0;this.crater=false;this.bank=0;this.from='';this.over=0;this.lines=new Set();this.chain=[];this.hot=new Set();this.row=0;this.lt=-99;g.cb.w=9;g.cb.mx=12;this.last=6;this.new=[];const had=doneGoals();this.open=g.o.bull?[]:goalsOf(this.P.id).filter(q=>!had[q.id]);g.world.bull?.dispose();this.bs=g.o.bull?new Bullseye(this):null;for(const s of g.world.lt||[])s.visible=!this.bs}
  // the wheels leave the ground: which ramp was it?
  up(c){if(c.stick)return;const[x,,z]=c.p;let b=null,h=.5;for(const f of this.P.FEATS){const q=lift(f,x-c.v[0]*.05,z-c.v[2]*.05);if(q>h){h=q;b=f}}this.from=b?.name||'';this.x=x;this.z=z;this.tr=this.g.tricks}
  // back on the wheels after T seconds. A ramp pays less each time it is used again
- down(c,T){if(c.stick||T<.6)return;const g=this.g,n=this.from;this.from='';if(T>=3)this.put('long');this.long=Math.max(this.long,T);const far=Math.hypot(c.p[0]-this.x,c.p[2]-this.z),ok=n&&(!GAP[n]||far>GAP[n]*.9);let pts=T*110;if(ok){const k=this.times[n]=(this.times[n]||0)+1;pts+=(GAP[n]?GAP[n]*5:120)/k;this.done.add(n);this.put(n);if(n==='The Volcano'&&(g.tricks>this.tr||c.tr))this.crater=true}if(this.tw==='gaps')pts*=2;pts=Math.round(pts/10)*10;this.sc?.did('jump',T);g.cb.add(pts);g.on('jump',{name:ok?n:'',T,far,pts})}
+ down(c,T){if(this.bs)return this.bs.down(T);if(c.stick||T<.6)return;const g=this.g,n=this.from;this.from='';if(T>=3)this.put('long');this.long=Math.max(this.long,T);const far=Math.hypot(c.p[0]-this.x,c.p[2]-this.z),ok=n&&(!GAP[n]||far>GAP[n]*.9);let pts=T*110;if(ok){const k=this.times[n]=(this.times[n]||0)+1;pts+=(GAP[n]?GAP[n]*5:120)/k;this.done.add(n);this.put(n);if(n==='The Volcano'&&(g.tricks>this.tr||c.tr))this.crater=true}if(this.tw==='gaps')pts*=2;pts=Math.round(pts/10)*10;this.sc?.did('jump',T);g.cb.add(pts);g.on('jump',{name:ok?n:'',T,far,pts})}
  // out of a loop at full speed
  loop(i){const k=this.times['l'+i]=(this.times['l'+i]||0)+1;this.loops.add(i);const t=this.g.t;const A=this.P.alley,al=A&&i>=A[0]&&i<=A[1];this.row=al&&t-this.lt<7&&this.li!==i?this.row+1:al?1:0;this.sc?.did('loop');this.li=i;this.lt=t;this.put('loop');this.g.cb.add(Math.round((i===this.P.giant?40:20)*(this.tw==='loops'?2:1)/k)*10)}
  // one more thing in the running chain; a list that ended starts again
  put(k){const c=this.g.cb;if(!c.n){this.chain=[];this.hot.clear()}this.chain.push(k)}
  look(){const c=this.g.cb;if(!c.n){if(this.chain.length&&!this.g.car.air){this.chain=[];this.hot.clear()}return}for(const[n,d,p,ok]of this.LN)if(!this.hot.has(n)&&ok(this.chain,c.n)){this.hot.add(n);this.lines.add(n);c.add(p);this.g.on('line',{n,p,mult:c.mult});break}}
- get score(){const c=this.g.cb;return this.tw==='one'?c.best:c.total}
- get pts(){const c=this.g.cb;return this.tw==='one'?Math.max(c.best,c.worth):c.total+c.worth}
+ get score(){if(this.bs)return this.bs.score;const c=this.g.cb;return this.tw==='one'?c.best:c.total}
+ get pts(){if(this.bs)return this.bs.score;const c=this.g.cb;return this.tw==='one'?Math.max(c.best,c.worth):c.total+c.worth}
  // roofs: which one the car stands on, and what happens to a car that misses
  sky(c){const g=this.g,W=g.world,r=W.roof(c.p[0],c.p[2]),i=r?this.P.roofs.indexOf(r):-1;if(i>=0&&!c.air&&!c.stick&&c.p[1]>r.y-.5){if(i!==this.rf){this.rf=i;this.roofs.add(i);if(g.cb.n)this.chain.push('#'+i)}return}if(i>=0&&c.p[1]>r.y-1)return;let y=this.rf>=0?this.P.roofs[this.rf].y:0;for(const q of this.P.roofs)if(Math.abs(c.p[0]-q.x)<q.a+45&&Math.abs(c.p[2]-q.z)<q.b+45)y=Math.min(y,q.y);if(c.p[1]<y-13){g.falls++;c.tr=null;g.airMax=0;this.from='';g.on('fall','Missed the roof');g.back2(12)}}
  // once per picture. Returns true when the round is over
- step(dt){const g=this.g,c=g.car,d=g.score.total;if(this.P.roofs)this.sky(c);this.sc?.step(dt);
+ step(dt){const g=this.g,c=g.car,d=g.score.total;if(this.bs)return this.bs.step(dt);if(this.P.roofs)this.sky(c);this.sc?.step(dt);
   /* friends see the points as they come */if(g.o.net&&(this.st-=dt)<=0){this.st=.4;const v=this.pts;if(v!==this.sent){this.sent=v;g.net.send({t:'pts',v})}}
   if(d>this.bank){const v=d-this.bank;this.bank=d;this.slide=Math.max(this.slide,v);if(v>=150)this.put('drift');if(v>=150){g.cb.add(Math.min(500,Math.round(v/60)*10)*(this.tw==='drift'?2:1));this.sc?.did('drift')}}
   if(g.tricks>(this.tn||0)){for(let i=this.tn||0;i<g.tricks;i++){this.chain.push('trick');this.sc?.did('trick')}this.tn=g.tricks}this.look();if(g.cb.n)this.mult=Math.max(this.mult,g.cb.mult);
