@@ -1,12 +1,12 @@
-// The driver's place in first person: dashboard, live instruments, steering wheel and the driver's own hands. Everything is built here, no model is loaded.
+// The driver's place in first person: dashboard, live instruments and steering wheel. Everything is built here, no model is loaded.
 // All numbers are metres seen from the driver's eye: x to the left, y up, z ahead. ex: how far the eye sits left of the middle of the car
 import * as THREE from 'three';import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';import {LITE} from '../core/quality.js';import {S} from '../game/store.js';
 const V3=THREE.Vector3,M4=THREE.Matrix4,PI=Math.PI,cos=Math.cos,sin=Math.sin,min=Math.min,max=Math.max;
 // ---- the turn of the wheel ----
-// small steering shows fully, a full lock stops a little before a quarter turn, as in a racing car, so the hands never have to let go
+// small steering shows fully, a full lock stops a little before a quarter turn, as in a racing car
 export const wheelTurn=s=>1.35*Math.tanh(s*4.6/1.35);
 export class Turn{constructor(){this.a=this.v=0;this.t=0}
- // a soft spring: the hands follow the steering without steps or shaking, at any frame rate
+ // a soft spring: the wheel follows the steering without steps or shaking, at any frame rate
  to(s,now=performance.now()){const want=wheelTurn(s);let dt=(now-this.t)/1000;this.t=now;if(!(dt<.25)){this.a=want;this.v=0;return want}while(dt>0){const h=min(dt,.008);dt-=h;this.v+=((want-this.a)*520-this.v*44)*h;this.a+=this.v*h}return this.a}}
 // ---- building with corner colours ----
 const C=new THREE.Color(),lin=h=>{C.set(h);return[C.r,C.g,C.b]};
@@ -58,18 +58,6 @@ function wheel(p,sty){const s=STY[sty],[R,T]=RIM[sty],N=36,pts=[...Array(N)].map
  if(sty==='rally'){const b=new THREE.Shape();b.moveTo(-.017,-.026);b.lineTo(.017,-.026);b.lineTo(.013,-.172);b.lineTo(-.013,-.172);b.closePath();p.add('hard',plate(b,.006),DARK,at(0,0,.006))}
  // the middle
  {const h=new THREE.Shape(),w=.046,t=.036,b=-.040;h.moveTo(-w+.012,t);h.lineTo(w-.012,t);h.quadraticCurveTo(w,t,w,t-.012);h.lineTo(w*.80,b+.012);h.quadraticCurveTo(w*.70,b,w*.70-.012,b);h.lineTo(-w*.70+.012,b);h.quadraticCurveTo(-w*.70,b,-w*.80,b+.012);h.lineTo(-w,t-.012);h.quadraticCurveTo(-w,t,-w+.012,t);p.add('soft',plate(h,.016,.004),0x33323d,at(0,0,-.004),(x,y)=>.95+y*5);p.add('hard',cyl(.0195,.004,28),0x9b9da9,at(0,.002,-.0158));p.add('soft',cyl(.0172,.005,28),0x111015,at(0,.002,-.0162));p.add('glow',plate(EM(),.001,0),0xf02436,at(0,.0025,-.0192));p.add('soft',cyl(.030,.07,18),0x111015,at(0,0,.05))}}
-// ---- a gloved hand around the rim ---- side k: 1 left, -1 right. (ox,oy) is the rim there
-function hand(p,k,ox,oy,T,palm,back){const f=(x,y,z)=>[ox+k*x,oy+y,z];/* four fingers: from the knuckles over the far side of the rim, tips come round to the inside */const g=T+.0085;
- for(let i=0;i<4;i++){const y=.030-i*.0195,r=[.0086,.0091,.0090,.0078][i],L=[.96,1.06,1.02,.84][i],P=[];for(let j=0;j<=6;j++){const a=-.95+j/6*3.2*L;/* 0 is outside, half a turn is inside */P.push(f(cos(a)*g*(j<2?1.12:1),y+(j-2)*-.0006,sin(a)*g))}p.add('soft',tube(P,t=>r*(1.05-.16*t),8),palm,null,(x,Y,z)=>z>0?.7:1);/* a seam on each knuckle */p.add('soft',box(.012,.010,.006,.003),back,at(ox+k*(g+.0035),oy+y,-g*.62,0,k*.9,0))}
- // back of the hand and the palm: a soft wedge outside the rim, on the driver's side
- const B=new THREE.SphereGeometry(1,18,14);p.add('soft',B,palm,at(ox+k*(T+.017),oy-.002,-T-.010,0,k*.62,k*-.10).multiply(new M4().makeScale(.030,.047,.0175)),(x,y,z)=>.92+(y-oy)*2);
- p.add('soft',box(.024,.040,.004,.0018),back,at(ox+k*(T+.0195),oy+.002,-T-.0262,0,k*.62,k*-.10));
- // thumb: along the front of the rim, pointing up
- p.add('soft',tube([f(.020,-.028,-T-.010),f(.006,-.010,-T-.0125),f(-.0065,.012,-T-.009),f(-.0125,.034,-T-.004)],t=>.0112-.0028*t,9),palm);
- // wrist and cuff
- const w=wrist(k,ox,oy,T);p.add('soft',tube([f(.030,-.018,-T-.014),[w.x,w.y,w.z]],t=>.0245+.001*t,12),palm);
- p.add('trim',new THREE.TorusGeometry(.0262,.0042,8,20),0xffffff,new M4().compose(w,new THREE.Quaternion().setFromUnitVectors(new V3(0,0,1),new V3(...f(.030,-.018,-T-.014)).sub(w).normalize()),new V3(1,1,1)))}
-const wrist=(k,ox,oy,T)=>new V3(ox+k*.052,oy-.052,-T-.034);
 // ---- the dashboard ----
 function dash(p,sty,ex){const s=STY[sty],W=.74,c=-ex;/* the shape from the window down, [height, distance, colour, kind] */
  const Q=[[-.185,1.32,s.dash,.5],[-.176,1.08,s.dash,.85],[-.176,.93,s.dash,1],[-.181,.845,s.dash,1.05],[-.190,.812,s.dash,1.1],[-.204,.800,s.dash,.9],[-.216,.808,s.dash,.55],[-.222,.830,s.dash,.4],[-.232,.836,s.low,.5],[-.342,.822,s.low,.9],[-.352,.806,s.low,1.1],[-.372,.782,s.low,1.15],[-.400,.776,s.low,1],[-.440,.790,s.low,.7],[-.62,.86,s.low,.25]],n=28,P=[],I=[],K=[],cr=lin(0xffffff);
@@ -126,20 +114,13 @@ class Dials{constructor(sty,s){this.old=sty==='old';this.s=s;const c=this.c=docu
 // ---- put together ----
 const built={};const geos=(k,f)=>built[k]||(built[k]=(()=>{const p=new Pile();f(p);return p.done()})());
 const mesh=(G,trim,to)=>{const M=mats();for(const k in G){const m=new THREE.Mesh(G[k],k==='trim'?trim:M[k]);m.frustumCulled=false;to.add(m)}};
-const FA=new V3(),FB=new V3(),FQ=new THREE.Quaternion(),UPZ=new V3(0,0,1);
-// hands and arms for any wheel. turn: the group that spins, root: where the arms belong to, eye: the driver's eye in it, sty and R choose the grip
-export class Hands{constructor(turn,root,eye,sty,trim,hold,T=.0155){this.turn=turn;this.root=root;const H=hold||[1,-1].map(k=>rimAt(sty,k>0?.17:PI-.17)),key='h'+H.flat().map(v=>v.toFixed(3))+T;mesh(geos(key,p=>{H.forEach((q,i)=>hand(p,i?-1:1,q[0],q[1],T,0x4a4958,0xb01c2b))}),trim,turn);
-  // the sleeves: from the wrist to an elbow that stays where it is
-  this.w=H.map((q,i)=>wrist(i?-1:1,q[0],q[1],T));this.e=[1,-1].map(k=>new V3(eye[0]+k*.34,eye[1]-.66,eye[2]+.10));const g=geos('arm',p=>{const N=20;p.add('soft',tube([[0,0,-.004],[0,0,.25],[0,0,.6],[0,0,1]],t=>.0262+.026*t,14),0x3a3948);p.add('trim',tube([[0,.0262,0],[0,.0345,.3],[0,.0465,.7],[0,.0535,1]],.0042,6),0xffffff)});
-  this.a=[0,1].map(()=>{const o=new THREE.Group();mesh(g,trim,o);root.add(o);return o})}
- step(){this.turn.updateWorldMatrix(true,false);const I=this.inv||(this.inv=new M4());I.copy(this.root.matrixWorld).invert().multiply(this.turn.matrixWorld);for(let i=0;i<2;i++){FA.copy(this.w[i]).applyMatrix4(I);const o=this.a[i];o.position.copy(FA);FB.copy(this.e[i]).sub(FA);const L=FB.length();o.quaternion.copy(FQ.setFromUnitVectors(UPZ,FB.divideScalar(L)));o.scale.set(1,1,L)}}}
 const trimOf=()=>{const m=mats().trim();return m};
 // the whole place. eye: where the driver looks from, in the car
 export function cockpit(s,eye,k=1){const sty=styleOf(s.id),g=new THREE.Group(),trim=trimOf(),D=new Dials(sty,s);g.position.set(...eye);g.scale.setScalar(k);const ex=eye[0]/k;
  mesh(geos('d'+sty+ex.toFixed(2),p=>dash(p,sty,ex)),trim,g);
  const face=(w,h,a,b,m,u)=>{const q=new THREE.Mesh(D.face(w,h,a,b,u),D.mat);q.applyMatrix4(m);q.frustumCulled=false;g.add(q)};face(.300,.1312,0,224/384,at(0,-.268,.762,.24).multiply(at(0,0,-.0185)));face(.200,.106,224/384,1,at(mid(ex),-.268,.768,.18,.24).multiply(at(0,0,-.0110)),302/512);
- const tilt=new THREE.Group(),turn=new THREE.Group();tilt.position.set(0,-.318,.545);tilt.rotation.x=.40;tilt.add(turn);g.add(tilt);mesh(geos('w'+sty,p=>wheel(p,sty)),trim,turn);const H=new Hands(turn,g,[0,0,0],sty,trim,null,RIM[sty][1]);
- return{g,trim,step(c,a,now){turn.rotation.z=-a;H.step();D.step(c,now)}}}
+ const tilt=new THREE.Group(),turn=new THREE.Group();tilt.position.set(0,-.318,.545);tilt.rotation.x=.40;tilt.add(turn);g.add(tilt);mesh(geos('w'+sty,p=>wheel(p,sty)),trim,turn);
+ return{g,trim,step(c,a,now){turn.rotation.z=-a;D.step(c,now)}}}
 const mid=ex=>-ex-.02;
-// only hands, for cars that keep the cabin of their own model. at: middle of the wheel, hold: how far left and right the hands are
-export function onlyHands(at0,tilt,eye,hold,T,spin){const g=new THREE.Group(),t=new THREE.Group(),turn=new THREE.Group(),trim=trimOf();t.position.set(...at0);t.rotation.x=tilt;t.add(turn);g.add(t);const H=new Hands(turn,g,eye,'gt',trim,[[hold[0],hold[1],0],[-hold[0],hold[1],0]],T);return{g,trim,own:!spin,step(c,a){turn.rotation.z=-a;H.step();if(spin)spin.rotation.z=-a}}}
+// for cars that keep the cabin of their own model. g: what to show, spin: the wheel in it, if it is not the one of the car's own model
+export function ownCabin(g=new THREE.Group(),spin){return{g,trim:trimOf(),own:!spin,step(c,a){if(spin)spin.rotation.z=-a}}}
