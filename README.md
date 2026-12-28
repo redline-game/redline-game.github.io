@@ -24,7 +24,7 @@ W A S D drive, hold Space to drift, Shift nitro, C view, R reset on the spot, Es
 Models, sounds, textures and the font are by their own authors under Creative Commons and open licences. See [ASSETS.md](ASSETS.md).
 
 ## Driving school
-Eight short lessons for new players: gas, steer, brake, drift, fill the nitro, use it, jump, flip. It is on the start page until it is done or skipped, and always under Play. The lessons are in `src/game/tutor.js`.
+Eight short lessons for new players: gas, steer, brake, drift, fill the nitro, use it, jump, flip. It opens by itself on the first visit and never again. The lessons are in `src/game/tutor.js`.
 
 ## Party modes
 Bomb Rush, Shapeshift, Sumo and Fire Trails, all against the computer. The list is in `src/game/party.js`.

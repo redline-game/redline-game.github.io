@@ -12,5 +12,5 @@ export const BASICS=[
  {id:'b-jump',did:'jump',n:'Jump',at:RAMP,tank:1,say:{k:'Hold {up} and drive straight over the ramp',g:'Hold <kbd>RT</kbd> and drive straight over the ramp',t:'Hold Gas and drive straight over the ramp'}},
  {id:'b-trick',did:'trick',n:'Flip',at:RAMP,tank:1,say:{k:'Jump again. In the air, hold {down} and tap {hb}',g:'Jump again. In the air, hold <kbd>LT</kbd> and tap <kbd>A</kbd>',t:'Jump again. In the air, tap Brake'}}];
 export const BPAY=100;
-// shown on the start page until it is done, skipped, or somebody has raced already
+// somebody who has not done the school and never raced
 export const fresh=()=>!S.tut&&!S.st.races;

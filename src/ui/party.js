@@ -8,7 +8,6 @@ export const PartyPage={
    this.go({route:p.r,weather:R.weather,car:p.c,party:p.m,key:'|'+p.m,...(p.m==='bomb'?{mode:'clock',bomb:true}:{mode:'race',swap:true,n:+p.n,lv:chosen('race'),k:paceOf(num('race',chosen('race')))})})}},'',null,{art:M.art,title:'Party modes'})},
  // eight short lessons in the usual car
  learn(){this.go({route:'stunt',mode:'stunt',car:S.car,weather:'day',free:true,school:0,basics:true})},
- learned(cr){this.page('learned','home',`<h2>You can drive</h2><p>${cr?`You earned ${cr} credits. `:''}Remember: drifts and stunts fill your nitro. Save it for the straights.</p><div class="acts"><button class="btn pri big" data-a="race" autofocus>First race${ico('go')}</button><button class="btn big" data-a="home">Main menu</button></div>`,{race:()=>this.play(Math.min(this.level()-1,44)),home:()=>this.home(),back:()=>this.home()},'',null,{art:'c_neon',title:'Driving school'})},
- // skipped: it stays on the Play page
- skipLearn(){S.tut=1;save()}
+ // done, or left early: straight to the start page, where a small card asks for a name without stopping anybody
+ learned(){S.tut=1;S.nmq=1;save();this.home()}
 };
