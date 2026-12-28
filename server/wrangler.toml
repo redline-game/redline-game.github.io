@@ -1,4 +1,4 @@
-# Puts the friend rooms online:  cd server && npx wrangler deploy
+# Every change on the branch main puts the friend rooms online by itself (Cloudflare builds the folder server). By hand:  cd server && npx wrangler deploy
 name = "redline-rooms"
 main = "worker.js"
 compatibility_date = "2026-01-01"
