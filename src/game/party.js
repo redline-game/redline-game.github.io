@@ -9,4 +9,6 @@ export const PARTY={
 // speed limit in metres a second after t seconds, and how many seconds the fuse lasts
 export const FUSE=8,limit=t=>Math.min(46,24+t*.13);
 export const EVERY=14;
+// In a room with friends the two fights travel as the length of the round, which a car fight does not use. So every server that knows car fights knows them too
+export const NETRULE={2:'sumo',5:'trail'},NETMINS={sumo:2,trail:5},ruleOf=c=>c?.mode==='fight'?NETRULE[c.mins]||'':'';
 export const deal=(first,n=3)=>{const L=Object.keys(CARS).filter(k=>k!==first),o=[first];while(o.length<=n)o.push(L.splice(Math.random()*L.length|0,1)[0]);return o};

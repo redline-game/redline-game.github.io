@@ -1,6 +1,6 @@
 # Redline Frontier
 
-**Very hard beta, version 1. Test only, not final.** Expect bugs, unfinished parts and a steep difficulty.
+**Early version.** Expect a few bugs and unfinished parts.
 
 A browser racing game: stunt circuits, drifting and car fights. Built with Three.js and Vite.
 

@@ -11,7 +11,7 @@ const mark=(x,w,h)=>{const s=h/34;x.font=`italic 700 ${s}px "Barlow Semi Condens
 const give=(blob,file)=>{const f=new File([blob],file,{type:blob.type});if(document.body.classList.contains('touch')&&navigator.canShare?.({files:[f]}))return navigator.share({files:[f]}).catch(()=>{});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
 const stamp=()=>new Date().toISOString().slice(0,16).replace(/[T:]/g,'-');
 // ---- after the race
-export function askClip(ui,done){const g=ui.g,T=g.tape;let m=null,p=null;try{if(online()&&T&&T.n>80&&!g.bot&&S.set.clips!==false&&!g.o?.rep&&g.o?.route!=='sky'){p=T.pack();m=moments(p,1,LEN)[0]}}catch(e){console.error(e)}
+export function askClip(ui,done){const g=ui.g,T=g.tape;let m=null,p=null;try{if(online()&&T&&T.n>80&&!g.bot&&S.set.clips!==false&&!g.o?.rep&&!g.o?.bull){p=T.pack();m=moments(p,1,LEN)[0]}}catch(e){console.error(e)}
  if(!m||m[3]<WORTH||p.track===''||m[1]-m[0]<3)return done();document.querySelector('.fbn')?.remove();const R=watchLast(g,{p,from:m[0],to:m[1],loop:true});if(!R)return done();
  let over=false;const end=()=>{if(over)return;over=true;if(g.rp===R)R.close();p=null;if(ui.screen==='clip')done()};
  const n=ui.show('clip',`<main class="scr clp"><div class="clp-t"><small>Your best moment</small><b>${esc(m[2])}</b></div><section class="clp-b"><h2>Post this clip?</h2><p>Everyone can watch it for one day, with your driver name.</p><div>${btn('yes','check','Yes, post it','k-redb')}${btn('no','exit','No, delete it')}</div><p class="err" role="status"></p></section></main>`,{no:()=>{/* deleted for good: the replay screen does not offer it again either */T.no=true;end()},

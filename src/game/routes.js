@@ -37,13 +37,14 @@ export const PARK={id:'stunt',name:'Stunt World',ring:true,park:true,laps:1,lap:
 export const ROOFS={id:'roofs',name:'Rooftops',ring:true,park:true,laps:1,lap:1,weather:'neon',text:'Ten roofs high over the city at night. Jump from house to house.',stunt:[7000,25000,60000]};export const PARKS={stunt:PARK,roofs:ROOFS};
 // only for Bullseye, so it stands in none of the lists
 export const ISLANDS={id:'sky',name:'Sky Islands',ring:true,park:true,laps:1,lap:1,weather:'cloud',text:'Islands that float above the clouds.',stunt:[2000,4000,6500]};
-export const routeOf=id=>id==='sky'?ISLANDS:Object.hasOwn(PARKS,id)?PARKS[id]:ALL.find(r=>r.id===id)||ROUTES[0];
+/* the islands of one day, for the daily Bullseye (daily.js) */const DAYS={},dayOf=id=>DAYS[id]||(DAYS[id]={...ISLANDS,id,base:'sky',name:'Daily Bullseye'});
+export const routeOf=id=>id==='sky'?ISLANDS:/^day\d+$/.test(id)?dayOf(id):Object.hasOwn(PARKS,id)?PARKS[id]:ALL.find(r=>r.id===id)||ROUTES[0];
 // The career. Every level states one clear goal; k is the pace of the quickest rival (1 = the computer's best lap).
 // Later levels in a chapter raise the pace or add rivals, and each chapter opens with an easier one in a new skill.
 export const CHAPTERS=['First laps','Finding grip','Air time','Street circuits','Big stunts','The pass at night','New ground','Beat the clock','Drift school','Neon nights','Far places','Other worlds'];
 // laps: fewer laps than usual. lvRoute(level) is the road with the right number of laps
 export const LEVELS=[
- {ch:0,r:'neon',m:'race',laps:1,n:3,k:.74,name:'First Night',tip:'Hold the gas and stay in the race. Let go of it in a loop and the car falls off.'},
+ {ch:0,r:'neon',m:'race',laps:1,n:3,k:.66,name:'First Night',tip:'Hold the gas and stay in the race. Let go of it in a loop and the car falls off.'},
  {ch:0,r:'cedar',m:'time',name:'First Drive',tip:'Brake before the hairpins, then use full throttle once the car points at the exit.'},
  {ch:0,r:'twins',m:'race',n:3,k:.83,name:'Loop the Loop',tip:'Stay on the boost pads before each loop and hold the throttle all the way round.'},
  {ch:1,r:'cedar',m:'drift',name:'Side On',tip:'Turn, then hold Space to slide. Steer to change the line, let go of Space to straighten up.'},

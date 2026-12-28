@@ -31,3 +31,11 @@
 .congr .cg header p{color:#fff;text-shadow:0 1px 8px rgba(10,8,26,.75)}
 @media(max-width:860px) and (orientation:portrait){.p-party .list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .bmd{display:flex;justify-content:space-between;padding:8px 2px 4px;font-size:var(--k-t2);font-weight:600;color:#d2cfe8}.bmd span{display:flex;align-items:center;gap:7px}.bmd .md{opacity:.45}.bmd .got{color:#fff}.bmd .got .md{opacity:1}
+/* today's Bullseye on the start page and its shots on the event page */
+.fpd{border-color:#ff4a68!important;background:linear-gradient(100deg,rgba(229,20,47,.62),rgba(122,44,255,.5)),rgba(24,20,48,.8)!important}.fpd.did{background:rgba(24,20,48,.8)!important}.fpd small.k-red{color:#ffd9de}.fpd.did small.k-red{color:#d2cfe8}
+.ev-sh{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.ev-sh li{padding:6px 0;text-align:center;font-size:var(--k-t1);font-weight:700;background:#201f40;color:#9a96b8}.ev-sh .sh1{background:#4a3c8c;color:#fff}.ev-sh .sh2{background:#e5142f;color:#fff}.ev-sh .sh0{color:#ff8b98}
+@media(max-height:480px){.fpd small.k-red{display:none}.fpd small:first-of-type{display:block;font-size:12px;margin-top:0}}
+.ev-vs{display:flex;align-items:center;gap:10px;margin:0;padding:8px 12px;background:rgba(229,20,47,.28);border-left:3px solid #ff4a68;font-size:var(--k-t2)}.ev-vs .ic{width:22px;height:22px}.ev-a .ev-sr{align-self:stretch;justify-content:center}
+.pp-s{display:flex;gap:8px;margin:0 0 10px}.pp-s input{flex:1;min-width:0;height:44px;font-size:18px;font-weight:600;padding:0 12px}.pp-s .k-btn{min-height:44px}.pp-ok{font-style:normal;font-weight:700;color:#9be8b8}@media(max-height:480px){.pp-s{margin-bottom:6px}.pp-s input,.pp-s .k-btn{height:36px;min-height:36px;font-size:16px}}
+.ev-a:has(.ev-sr) :is(.ev-f,.ev-s){display:none}.p-party .acts{display:flex;flex-wrap:nowrap;gap:8px}.p-party .acts .btn.big{flex:1 1 auto;min-width:0;padding-inline:12px}
+@media(max-height:480px){.fr .fa{top:64%}.fps .fpd b{font-size:15px;white-space:nowrap}.ev-a:has(.ev-vs) :is(.ev-y,.ev-m){display:none}.ev-a:has(.ev-sr) .ev-m{display:none}.ev-a .ev-sr{min-height:38px}.ev-vs{padding:5px 10px}}

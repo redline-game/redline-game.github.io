@@ -9,8 +9,8 @@ const PACE5=[.80,.89,.95,1,1.05];
 export const paceOf=x=>at5(PACE5,x);
 export const levelOf=k=>{let i=0;while(i<3&&k>PACE5[i+1])i++;return i+(k-PACE5[i])/(PACE5[i+1]-PACE5[i])};
 if(!S.sk||typeof S.sk!=='object')S.sk={};if(!S.lvp||typeof S.lvp!=='object')S.lvp={};
-for(const k of['race','tag','fight']){if(!(S.sk[k]>=LOW&&S.sk[k]<=TOP))S.sk[k]=1;if(S.lvp[k]!=='me'&&!KEYS.includes(S.lvp[k]))S.lvp[k]=/* new players start on Hard, whoever has raced before keeps what they had */S.st?.races?'normal':'hard'}
-if(!KEYS.includes(S.lvp.career))S.lvp.career='hard';
+for(const k of['race','tag','fight']){if(!(S.sk[k]>=LOW&&S.sk[k]<=TOP))S.sk[k]=1;if(S.lvp[k]!=='me'&&!KEYS.includes(S.lvp[k]))S.lvp[k]='normal'}
+if(!KEYS.includes(S.lvp.career))S.lvp.career='normal';
 export const chosen=k=>S.lvp[k];export const choose=(k,v)=>{S.lvp[k]=v;save()};
 // name of a level, or 'me' -> number
 export const num=(k,v)=>v==='me'?S.sk[k]:Math.max(0,KEYS.indexOf(v));
