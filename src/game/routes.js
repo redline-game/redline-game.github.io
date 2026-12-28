@@ -12,13 +12,13 @@ const RL={neon:[3780,'neon',162],tide:[3868,'neon',193],crown:[4726,'day',218],p
 const FARW={jungle:'jungle',dunes:'dunes',salt:'salt',toxic:'toxic',moon:'moon',aurora:'aurora',reef:'deep'};
 // ---- Medal goals. They all come from the recorded computer laps (public/ghosts/index.json, filled into PACE when the game loads), so they stay right when a road
 // changes and the laps are recorded again. tools/check-goals.mjs drives a clumsy, a medium and a good driver to check them.
-//  time:  recorded Kestrel time x 1.60 (bronze), x 1.27 (silver), x 1.07 (gold). Mountain roads have no stunts that carry you along: x 1.76, 1.35, 1.13
+//  time:  recorded Kestrel time x 1.62 (bronze), x 1.29 (silver), x 1.085 (gold). Mountain roads have no stunts that carry you along: x 1.76, 1.35, 1.13
 //  clock: metres = average speed of the recorded laps x 25 s, 55 s, 140 s
 //  drift: roads: recorded drift score x .10, .42, .80. Circuits: slideScore() below, the score of made-up drivers who slide through the bends that are tight enough for them.
 //         It follows the simulated drivers of the check tool closely; the goals ask for about three quarters of what those reach, bronze for a fifth of silver.
 export const PACE={};
 const REC={cedar:45.3,hairpin:60.4,mountain:172.9,night:73.7},DRE={cedar:3340,hairpin:6890,mountain:16200,night:7040};
-const TF=[1.6,1.27,1.07],TR=[1.76,1.35,1.13],CF=[25,55,140],DF=[.1,.42,.8],nice=v=>{const q=v<2000?100:v<10000?250:1000;return Math.max(q,Math.round(v/q)*q)};
+const TF=[1.62,1.29,1.085],TR=[1.76,1.35,1.13],CF=[25,55,140],DF=[.1,.42,.8],nice=v=>{const q=v<2000?100:v<10000?250:1000;return Math.max(q,Math.round(v/q)*q)};
 // seconds the computer needs for the whole event
 export const recorded=r=>PACE[r.id+'|time']?.kestrel?.time||(r.my?r.lap*r.laps/36:r.ring?RL[r.id]?.[2]||r.lap*r.laps/42:REC[r.id]);
 // a: angle in degrees. part: how much of a bend is a slide, falling from full at radius r0 to nothing at r1 (wide bends are too quick to slide). The chain grows as in drift.js

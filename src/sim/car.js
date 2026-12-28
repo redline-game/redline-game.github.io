@@ -79,6 +79,8 @@ export class Car{
   this.gear=1;this.oe=100;this.steer=0;this.sh=0;this.cl=1;this.u=this.ur=this.uy=this.gm=0;this.nitro=0;this.nx=0;this.rubT=0;this.na=0;this.dr=0;this.ds=1;this.da=0;this.ns=0;this.nt=0;this.ht=0;this.ft=0;this.rl=0;this.co=0;this.wc=0;this.dax=0;this.day=0;this.daz=0;this.stick=false;this.airT=0;this.hit=0;this.rpm=900;this.beta=0;this.auto=true;this.as={abs:true,tc:false,stab:false,steer:true};this.thr=0;this.R=new Float64Array(9);this.surf={y:0,nx:0,ny:1,nz:0,mu:1,rr:0,k:0};this.time=0}
  place(x,y,z,h,pitch=0){this.p=[x,y+this.s.cg+.02,z];const c=Math.cos(h/2),s=Math.sin(h/2),cp=Math.cos(-pitch/2),sp=Math.sin(-pitch/2);this.q=[c*sp,s*cp,-s*sp,c*cp];this.v=[0,0,0];this.w=[0,0,0];this.gear=1;this.oe=100;this.steer=0;this.sh=0;this.u=this.ur=this.uy=this.gm=this.dr=this.na=this.wc=this.dax=this.day=this.daz=0;this.stick=false;this.weak=null;this.drop=0;this.airT=0;this.ti=-1;this.launch=0;this.push=0;for(const w of this.wh){w.om=0;w.x=w.px=.06;w.hint=-1}this.rot()}
  rot(){const[x,y,z,w]=this.q,R=this.R;R[0]=1-2*(y*y+z*z);R[1]=2*(x*y-z*w);R[2]=2*(x*z+y*w);R[3]=2*(x*y+z*w);R[4]=1-2*(x*x+z*z);R[5]=2*(y*z-x*w);R[6]=2*(x*z-y*w);R[7]=2*(y*z+x*w);R[8]=1-2*(x*x+y*y)}
+ // nitro won by a stunt, a barrel, a close pass. Half of what it used to be, so nobody can hold the key all race
+ gain(v){this.nitro=Math.min(1,this.nitro+v*.5)}
  get fwd(){return[this.R[2],this.R[5],this.R[8]]}
  get speed(){const v=this.v;return Math.hypot(v[0],v[1],v[2])}
  get vf(){const R=this.R,v=this.v;return v[0]*R[2]+v[1]*R[5]+v[2]*R[8]}
@@ -100,15 +102,15 @@ export class Car{
   else{const s=inp.steer*this.ds,full=(S.super?.66:.68)*B.slide*clamp(1.12-sp/210,.74,1);
    this.ns=s>.06?Math.max(0,this.ns-dt*4):this.ns+dt;this.nt=inp.throttle>.3||inp.hb?Math.max(0,this.nt-dt*4):this.nt+dt;
    this.rl=inp.hb?0:this.rl+dt;this.co=s<-.6?this.co+dt:0; // how long the opposite way has been held: a tap corrects, a hold swings the car over
-   const keep=inp.hb?.6:.6*clamp(1.45-this.ns,0,1);let t=s>=0?full*(keep+(1-keep)*s):full*(keep+s*1.5);t*=clamp(1.5-this.nt*1.6,0,1);if(this.rl>.12)t=0;
-   this.da+=(t-this.da)*(1-Math.exp(-dt*(this.rl>.12?6.5:t>this.da?(this.ft>0?11:7):s<-.2?(this.co>.14?16:7):this.nt>.5?6:2.8)));
-   if(this.da<0){this.ds*=-1;this.da=-this.da;this.ns=0;this.ft=this.co>.14?.55:0;this.co=0}this.ft=Math.max(0,this.ft-dt);
+   const keep=inp.hb?.6:.6*clamp(1.45-this.ns,0,1);let t=s>=0?full*(keep+(1-keep)*s):full*(keep+s*1.5);t*=clamp(1.5-this.nt*1.6,0,1);if(this.rl>.22)t=0;
+   this.da+=(t-this.da)*(1-Math.exp(-dt*(this.rl>.22?6:t>this.da?(this.ft>0?11:7):s<-.2?(this.co>.2?14:5.5):this.nt>.5?6:2.8)));
+   if(this.da<0){this.ds*=-1;this.da=-this.da;this.ns=0;this.ft=this.co>.2?.55:0;this.co=0}this.ft=Math.max(0,this.ft-dt);
    if(!inp.hb&&(Math.abs(an)<.1&&this.da<.12||this.rl>1.2))this.dr=0}
   // with the gas down the handbrake only starts the slide, then the engine carries it
   const hbk=!inp.hb?0:inp.throttle>.3?(this.dr?clamp(1.35-this.ht*2.6,0,1):sp<7?.12:1):1;
   if(sp>3){const c=((v[2]*this.dax-v[0]*this.daz)*ay+(v[1]*this.daz-v[2]*this.day)*ax+(v[0]*this.day-v[1]*this.dax)*az)/(sp*sp);this.wc+=(clamp(c,-2.5,2.5)-this.wc)*Math.min(1,dt*14)}else this.wc=0;
   // nitro: a tank that sliding refills quickly and time refills slowly
-  /* a start boost is nitro for free: it pushes by itself and leaves the tank alone */const lb=this.launch>0;if(lb)this.launch-=dt;/* an empty tank stays shut until the button is let go and a little is back, so holding it down is not endless nitro. Rubbing a barrier shuts it too */if(this.nitro<=0)this.nx=1;else if(!inp.nitro&&this.nitro>.12)this.nx=0;const nb=lb||inp.nitro&&!this.nx&&!(this.rubT>.22)&&this.nitro>0&&inp.throttle>.2&&this.gear>0;this.na=damp(this.na,nb?1:0,nb?9:6,dt);if(nb){this.nk=Math.max(0,(this.nk??1)-dt/.32);this.nr=0}else{this.nr=(this.nr||0)+dt;if(this.nr>1.2)this.nk=1}if(lb);else if(nb)this.nitro=Math.max(0,this.nitro-dt/(3.4*(S.tank||1)));else this.nitro=Math.min(1,this.nitro+dt*(.05*(S.gs||1)+(this.dr&&Math.abs(an)>.2?.26*(S.gd||1)*Math.min(1,sp/25):0)+(S.ga&&this.air&&!this.stick&&sp>8?S.ga:0)+(S.gb&&inp.brake>.5&&vf>12&&!this.air?S.gb:0)));
+  /* a start boost is nitro for free: it pushes by itself and leaves the tank alone */const lb=this.launch>0;if(lb)this.launch-=dt;/* an empty tank stays shut until the button is let go and a little is back, so holding it down is not endless nitro. Rubbing a barrier shuts it too */if(this.nitro<=0)this.nx=1;else if(!inp.nitro&&this.nitro>.2)this.nx=0;const nb=lb||inp.nitro&&!this.nx&&!(this.rubT>.22)&&this.nitro>0&&inp.throttle>.2&&this.gear>0;this.na=damp(this.na,nb?1:0,nb?9:6,dt);if(nb){this.nk=Math.max(0,(this.nk??1)-dt/.32);this.nr=0}else{this.nr=(this.nr||0)+dt;if(this.nr>2.6)this.nk=1/* tapping the key does not bring the first kick back */}if(lb);else if(nb)this.nitro=Math.max(0,this.nitro-dt/(3.4*(S.tank||1)));else this.nitro=Math.min(1,this.nitro+dt*(/* waiting gives next to nothing, and nothing right after a burn: turbo is earned by driving well */(this.nr>1.5?.02:0)*(S.gs||1)+(this.dr&&Math.abs(an)>.2?.21*(S.gd||1)*Math.min(1,sp/22):0)+(S.ga&&this.air&&!this.stick&&sp>8?S.ga:0)+(S.gb&&inp.brake>.5&&vf>12&&!this.air?S.gb:0)));
   // steering: limited by speed, with castor that turns the wheels towards the direction of travel
   const lim=this.as.steer?Math.min(this.dr?S.steer:.38+.14*clamp((sp-9)/7,0,1),Math.atan((S.wb[0]+S.wb[1])*13/Math.max(sp*sp,9))+.2):lerp(S.steer,.13,clamp((sp-4)/46,0,1)**.62);
   const ab=Math.abs(this.beta),into=inp.steer*this.beta<0;let tgt=inp.steer*lim*(this.as.steer&&into&&vf>3?1-clamp((ab-.42)/.3,0,1)*1.5:1);if(this.as.steer&&vf>3)tgt+=clamp(this.beta*.92-wy_*.10,-.78,.78)*clamp((sp-3)/6,0,1); // self-aligning
@@ -183,11 +185,11 @@ export class Car{
   // The nose turns first and the car goes where it points: a yaw push only, all sideways force comes from the tyres.
   if(gm>.001&&!this.air&&!this.stick&&vf>0){const lf=Math.min(1,load/(S.m*G0*.8)),b0=-B.lead*this.uy*clamp(sp/20,0,1),want=this.u*AG*lf/Math.max(sp,6)+(this.beta-b0)*15,q=clamp((want-wy_)*32,-60,60)*S.I[1]*gm*lf;Tx+=ax*q;Ty+=ay*q;Tz+=az*q}
   // in a slide the engine and the wheel still push the car round a little
-  if(this.dr&&!this.air&&sp>4&&vf>0&&this.as.steer){const k=clamp((sp-3)/6,0,1)*clamp((.95-Math.abs(an))/.25,0,1)*Math.min(1,load/(S.m*6)),want=inp.steer*S.m*k*(inp.steer*this.ds>0?7:3.5)*(1-(this.edge||0));const lx=ay*v[2]-az*v[1],ly=az*v[0]-ax*v[2],lz=ax*v[1]-ay*v[0],l=want/(Math.hypot(lx,ly,lz)||1);Fx+=lx*l;Fy+=ly*l;Fz+=lz*l}
+  if(this.dr&&!this.air&&sp>4&&vf>0&&this.as.steer){const k=clamp((sp-3)/6,0,1)*clamp((.95-Math.abs(an))/.25,0,1)*Math.min(1,load/(S.m*6)),want=inp.steer*S.m*k*(inp.steer*this.ds>0?8.2:4.4)*(1-(this.edge||0));const lx=ay*v[2]-az*v[1],ly=az*v[0]-ax*v[2],lz=ax*v[1]-ay*v[0],l=want/(Math.hypot(lx,ly,lz)||1);Fx+=lx*l;Fy+=ly*l;Fz+=lz*l}
   if(!D3&&uy<.8){let l=Math.hypot(uz,ux),gx=-uz,gz=ux;if(l<.05){gx=fx;gz=fz;l=1}const k=S.I[1]*(14+34*(.8-uy))/l,D=S.I[1]*5;Tx+=gx*k-w[0]*D;Tz+=gz*k-w[2]*D}
   if(D3){const f=this.xf||(this.xf={F:[0,0,0],T:[0,0,0]});world.stunt(this,inp,dt,f);Fx+=f.F[0];Fy+=f.F[1];Fz+=f.F[2];Tx+=f.T[0];Ty+=f.T[1];Tz+=f.T[2]}
   // a slide scrubs a little speed, never the whole run, as long as the gas is down
-  if(this.dr&&inp.throttle>.3&&!(inp.brake>.3)&&sp>4&&(!(this.wallT>.1)||this.stick)){const k=1/Math.hypot(v[0],v[1],v[2]),a=(Fx*v[0]+Fy*v[1]+Fz*v[2])*k/S.m+FALL*Math.max(0,v[1]*k),lo=sp<16?1.5:-1.2-1.6*Math.abs(an);if(a<lo){const f=(lo-a)*S.m*k;Fx+=v[0]*f;Fy+=v[1]*f;Fz+=v[2]*f}}
+  if(this.dr&&inp.throttle>.3&&!(inp.brake>.3)&&sp>4&&(!(this.wallT>.1)||this.stick)){const k=1/Math.hypot(v[0],v[1],v[2]),a=(Fx*v[0]+Fy*v[1]+Fz*v[2])*k/S.m+FALL*Math.max(0,v[1]*k),lo=sp<16?1.5:-.9-1.25*Math.abs(an);if(a<lo){const f=(lo-a)*S.m*k;Fx+=v[0]*f;Fy+=v[1]*f;Fz+=v[2]*f}}
   // integrate
   this.dax=Fx/S.m;this.day=Fy/S.m;this.daz=Fz/S.m;const im=dt/S.m;v[0]+=Fx*im;v[1]+=Fy*im;v[2]+=Fz*im;
   // torque to body frame (Ixx pitch about X(left), Iyy yaw, Izz roll about Z(fwd))

@@ -1,0 +1,11 @@
+// Party modes: goofy rules on the normal roads and arenas. bomb and swap are races (game.js), sumo and trail are car fights (sim/brawl.js).
+import {CARS} from '../sim/car.js';
+export const PARTY={
+ bomb:{n:'Bomb Rush',art:'c_caldera',i:'fire',s:'Slow down and you blow up',tip:'There is a bomb in your car. Stay above the speed limit or the fuse burns down. The limit keeps rising.',road:true},
+ swap:{n:'Shapeshift',art:'c_twins',i:'spin',s:'Your car keeps changing',tip:'Every few seconds your car turns into a different one. Get used to it fast, and win anyway.',road:true},
+ sumo:{n:'Sumo',art:'a_ice',i:'crash',s:'Push everyone off the ice',tip:'Nobody takes damage. Shove the others off the edge while the ice breaks away.',arena:'ice'},
+ trail:{n:'Fire Trails',art:'a_roof',i:'lines',s:'Every car leaves a deadly trail',tip:'Touch a trail and you are out, your own too. Cut the others off. The jump pads carry you over.',arena:'roof'}};
+// speed limit in metres a second after t seconds, and how many seconds the fuse lasts
+export const FUSE=8,limit=t=>Math.min(46,24+t*.13);
+export const EVERY=14;
+export const deal=(first,n=3)=>{const L=Object.keys(CARS).filter(k=>k!==first),o=[first];while(o.length<=n)o.push(L.splice(Math.random()*L.length|0,1)[0]);return o};

@@ -1,0 +1,21 @@
+/* start page: calm button, the car high and large, one small card on the right */
+.k-btn.fgo:focus-visible{outline:0;filter:brightness(1.12)}.pm.big:focus-visible{outline:0}.pg :is(.btn.pri,.k-go):focus-visible{outline:2px solid #a378ff;outline-offset:3px}
+.fr{grid-template-columns:minmax(230px,20.6vw) minmax(0,1fr) minmax(250px,auto)}.fr .stage{margin:-24px 0 clamp(104px,19vh,210px)}
+.fcar{justify-self:start;text-align:left}.fa{top:44%}
+.fp1{position:absolute;right:0;top:0;z-index:2;width:clamp(190px,17vw,300px);min-height:72px;display:flex;align-items:center;gap:12px;padding:10px 14px}.fp1 .ic{flex:none;width:36px;height:36px;color:#fff}.fp1 b{display:block;font-size:var(--k-t4);font-weight:700;text-transform:uppercase;line-height:1}.fp1 small{display:block;margin-top:3px;font-size:var(--k-t2);font-weight:600;color:#d2cfe8;line-height:1.15}
+.fsk{display:block;margin:0 0 8px auto;min-height:34px;padding:0 4px;font-size:var(--k-t2);font-weight:600;color:#e4e1f4}.fsk:hover{text-decoration:underline}.p-home:not(.still) .fp1{animation:inr .45s .08s var(--ez) both}
+/* Play with nine tiles */
+.p-modes .pmg.six{grid-template-rows:repeat(4,minmax(0,1fr))}.p-modes .pmg.six .pm.big{grid-row:1/5}
+/* party modes */
+.p-party .list{grid-template-columns:repeat(2,minmax(0,1fr))}.p-party .rt{min-height:clamp(120px,27vh,230px)}.p-party .acts{margin-top:auto}
+.p-learned .body{display:grid;place-content:center;justify-items:center;text-align:center;gap:12px}.p-learned h2{margin:0;font-size:clamp(44px,6vw,92px);line-height:.95}.p-learned p{margin:0;max-width:34em;font-size:var(--k-t3);color:#e4e1f4}.p-learned .acts{justify-content:center;flex-wrap:wrap;margin-top:10px}
+#ahud.rule :is(.ah-c>i,.ah-a>i){display:none}
+/* how far the lesson is done, along the foot of the hint */
+.hd-h::after{content:"";position:absolute;left:0;bottom:0;height:.32em;width:100%;background:#58b4f5;transform:scaleX(var(--f,0));transform-origin:0 50%;transition:transform .15s}
+/* the nitro tank as a bar beside the speed: blue when it can be used, grey until there is enough */
+.hd-b{position:absolute;right:calc(var(--sr) + 13.6em);bottom:var(--st);width:14em;display:grid;gap:.3em}.hd-b small{font-size:.95em;font-weight:700;font-style:italic;text-transform:uppercase;text-align:right;text-shadow:0 1px 4px #000}.hd-b>i{position:relative;display:block;height:.85em;background:rgba(24,24,28,.8);transform:skewX(-14deg);overflow:hidden}.hd-b u{position:absolute;inset:0;background:linear-gradient(90deg,#2f86d8,#7fd0ff);transform-origin:100% 50%;text-decoration:none}.hd-b.off u{background:#8b8b98}.hd-b.go u{background:#e9f7ff}.touch .hd-b{display:none}.over .hd-b{opacity:0}
+@media(max-height:480px){.fr .stage{margin:-4px 0 58px}.fp1{width:170px;min-height:46px;padding:5px 10px}.fp1 small{display:none}.fp1 .ic{width:24px;height:24px}.fp1 b{font-size:17px}.fsk{min-height:24px;margin-bottom:2px}.p-party .rt{min-height:78px}.p-learned h2{font-size:34px}}
+@media(max-width:860px) and (orientation:portrait){.fp1{position:relative;width:100%}.fcar{justify-self:auto}.p-modes .pmg.six{grid-template-rows:200px repeat(4,140px)}.p-modes .pmg.six .pm.big{grid-row:auto}.p-party .rt{min-height:110px}}
+.fgo b.lrn{font-size:clamp(27px,2.7vw,46px);white-space:nowrap}@media(max-height:480px){.fgo b.lrn{font-size:20px}}
+.rz-a .pri:focus-visible,.pz-b.pri:focus-visible{box-shadow:none!important;border-color:transparent!important;--ed:#ff4a5e!important}
+@media(max-height:480px){.fr{grid-template-columns:200px minmax(0,1fr) auto}}@media(max-height:480px) and (max-width:760px){.fr{grid-template-columns:178px minmax(0,1fr) auto}}

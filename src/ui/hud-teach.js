@@ -1,5 +1,5 @@
 // First-minutes teaching: one short hint at a time, the first time it is useful. It goes away once done, and all hints can be skipped.
-import {S,save} from '../game/store.js';import {LESSONS} from '../game/parkrun.js';
+import {S,save} from '../game/store.js';
 const K=c=>`<kbd>${c}</kbd>`;
 // what to press, for keys (k), a gamepad (g) and fingers (t)
 const H={
@@ -17,7 +17,7 @@ export class Teach{
  skip(){const s=this.ui.g.pk?.sc;if(s)return s.skip();this.D.off=1;this.dirty=true;this.end()}
  open(id){const u=this.ui,h=H[id],m=u.touch.on?'t':u.g.input.pads()?'g':'k';this.id=id;this.t=0;this.seen[id]=(this.seen[id]||0)+1;this.n.children[0].textContent=h.h;this.n.children[1].innerHTML=m==='t'?h.t():h[m].replace(/\{(\w+)\}/g,(_,a)=>K(u.g.input.label(a).replace(/[<&]/g,c=>`&#${c.charCodeAt(0)};`)));this.n.children[2].textContent=m==='k'?`${u.g.input.label('hide')}: skip hints`:'Skip hints';this.n.classList.add('on');this.box.classList.add('teach');u.touch.point(id==='air'||id==='drift'?'br':id==='nitro'?'n':'')}
  // the tricks school: what to do in this lesson, for as long as it lasts
- lesson(s){const u=this.ui,m=u.touch.on?'t':u.g.input.pads()?'g':'k',id='L'+s.i+m+(s.ok?1:0);if(this.id===id)return;this.id=id;const L=LESSONS[s.i];if(s.ok){this.n.classList.remove('on');this.box.classList.remove('teach');u.touch.point('');return}this.n.children[0].textContent=L.n;this.n.children[1].innerHTML=L.say[m].replace(/\{(\w+)\}/g,(_,a)=>K(u.g.input.label(a).replace(/[<&]/g,c=>`&#${c.charCodeAt(0)};`)));this.n.children[2].textContent=m==='k'?`${u.g.input.label('hide')}: next lesson`:'Next lesson';this.n.classList.add('on');this.box.classList.add('teach');u.touch.point(L.id==='trick'||L.id==='drift'?'br':'')}
+ lesson(s){const u=this.ui,m=u.touch.on?'t':u.g.input.pads()?'g':'k';{const f=s.now.go?Math.round(s.f*50)/50:0;if(f!==this.lf)this.n.style.setProperty('--f',this.lf=f)}const id='L'+s.i+m+(s.ok?1:0);if(this.id===id)return;this.id=id;const L=s.now;if(s.ok){this.n.classList.remove('on');this.box.classList.remove('teach');u.touch.point('');return}this.n.children[0].textContent=L.n;this.n.children[1].innerHTML=L.say[m].replace(/\{(\w+)\}/g,(_,a)=>K(u.g.input.label(a).replace(/[<&]/g,c=>`&#${c.charCodeAt(0)};`)));this.n.children[2].textContent=m==='k'?`${u.g.input.label('hide')}: next lesson`:'Next lesson';this.n.classList.add('on');this.box.classList.add('teach');u.touch.point(/trick|drift|brake|fill/.test(L.id)?'br':/turbo/.test(L.id)?'n':'')}
  // steering was switched while the steering hint is up
  redo(){if(this.id==='steer'&&this.ui.touch.on)this.n.children[1].innerHTML=H.steer.t()}
  end(ok){if(!this.id)return;if(ok&&this.id!=='stuck'){this.D[this.id]=1;this.dirty=true}this.id='';this.gap=1.2;this.n.classList.remove('on');this.box.classList.remove('teach');this.ui.touch.point('')}
