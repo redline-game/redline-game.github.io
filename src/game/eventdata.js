@@ -23,7 +23,7 @@ export const ROADS={"skyline":[9264,205.6,[200,800,2500]],
  "aurora":[7292,149.3,[200,1000,3750]],
  "reef":[8240,203,[400,2000,8750]]};
 // how much slower or faster than the Kestrel a car is
-export const SLOW={"rf180":1.195,"strada":1.101,"kestrel":1,"solenne":0.965,"vortex":0.966,"ironvale":1.113,"norden":1.094,"arden":1.043,"marlow":1.145,"corvane":0.983,"halden":0.951,"brannock":1.084,"harrow":1.104,"falkner":1.103,"kaido":1.069,"ravento":0.972,"seraph":0.972,"monarch":0.956};
+export const SLOW={"rf180":1.195,"strada":1.101,"kestrel":1,"solenne":0.965,"vortex":0.966,"ironvale":1.113,"norden":1.094,"arden":1.043,"marlow":1.145,"corvane":0.983,"halden":0.951,"brannock":1.084,"harrow":1.104,"falkner":1.103,"kaido":1.069,"ravento":0.972,"seraph":0.972,"monarch":0.956,"castellan":1.06};
 // [name, place, pieces, car, metres of one lap, seconds for both laps]
 export const WEEKS=[
  ["Iron Serpent",0,"AljLclhLos","kestrel",2766,117.7],

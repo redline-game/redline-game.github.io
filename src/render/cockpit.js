@@ -35,7 +35,7 @@ const STY={
  old:{dash:0x37322f,low:0x4d3a31,seam:0xa8683c,rim:0x6e4a34,grip:0x6e4a34,classic:1},
  // rally: round suede wheel, switches in reach
  rally:{dash:INK2,low:INK2,seam:0xb3202e,rim:0x45424d,grip:0x45424d,rally:1}};
-const OLD=new Set(['marlow','falkner','brannock','duchess','grim']),RALLY=new Set(['norden','viper']);
+const OLD=new Set(['marlow','falkner','castellan','brannock','duchess','grim']),RALLY=new Set(['norden','viper']);
 export const styleOf=id=>OLD.has(id)?'old':RALLY.has(id)?'rally':'gt';
 // ---- steering wheel ---- around its own middle, its face looks to -z
 const RIM={gt:[.172,.0155],rally:[.176,.0155],old:[.186,.0112]};

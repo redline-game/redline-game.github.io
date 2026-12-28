@@ -9,12 +9,13 @@ export const STEER=9,WING=10,CABIN=11;
 const TAIL=1,HEAD=2,RIM=3,SMOKE=4;
 // c colour, r roughness, m metal, p paint, k kind, a see-through (goes to the glass mesh), t keep its picture, b picture becomes corner colours, w part
 const K={red:{c:[.16,.004,.008],r:.16,m:0,k:TAIL},lens:{c:[.55,.58,.62],r:.05,m:0,a:.16},mirror:{c:[.16,.17,.20],r:.07,m:1},black:{c:[.012,.012,.014],r:.32,m:0},tyre:{c:[.017,.017,.019],r:.82,m:0}};
-// the surfaces of the cars from tools/sf_blender.py
+// the usual surfaces of a car
 const STD={CarPaint:{p:1},Windows:{c:[.012,.014,.018],r:.04,m:0,a:.8,win:1},Taillight:K.red,amber:{c:[.5,.12,.01],r:.15,m:0},HeadAlpha:K.lens,LedWhite:{c:[.8,.84,.9],r:.2,m:0,k:HEAD},mirror:K.mirror,Tyre:K.tyre,trim_gloss:K.black,trim_matte:{c:[.02,.02,.022],r:.7,m:0},panel_gap:{c:[.006,.006,.007],r:.8,m:0},carbon:{c:[.022,.023,.026],r:.35,m:.2},chrome:{c:[.4,.41,.44],r:.24,m:.95},rim_paint:{c:[.05,.05,.056],r:.35,m:.7,k:RIM},rim_machined:{c:[.62,.63,.67],r:.25,m:.9,k:RIM},Disc:{c:[.3,.3,.32],r:.35,m:.9},Caliper:{c:[.2,.006,.012],r:.3,m:.1},Cabin:{c:[.03,.028,.034],r:.8,m:0,w:CABIN}};
-const STRAIGHT=new Set(['ravento','seraph','monarch','kaido','falkner']);// front wheels already point ahead
+const STRAIGHT=new Set(['razor','pearl','channel','hotrod','estate','flow','grand']);// front wheels already point ahead
+const VD=(rim,cal=[.2,.006,.012],second=[.05,.05,.056])=>({...STD,Second:{c:second,r:.25,m:.1},Accent:{c:[.23,.115,.04],r:.3,m:.8},LampDark:{c:[.05,.004,.007],r:.14,m:0,k:SMOKE},Wing:{c:[.022,.023,.026],r:.35,m:.2,w:WING},rim_paint:{c:rim,r:.28,m:.85,k:RIM},rim_dark:{c:[.05,.05,.056],r:.4,m:.6},Caliper:{c:cal,r:.3,m:.1}});
 const RULES={
- ravento:STD,seraph:STD,falkner:STD,kaido:{...STD,rim_paint:{c:[.4,.41,.44],r:.32,m:.8,k:RIM}},monarch:{...STD,'car-body':{t:1,mask:1,r:.4,m:0},'body-b':{t:2,mask:1,r:.4,m:0}},
- s13:{CarPaint:{p:1},Windows:{c:[.012,.014,.018],r:.05,m:0,a:.8,win:1},Taillight:K.red,TailAlpha:{c:[.35,.01,.015],r:.12,m:0,a:.35},HeadAlpha1:K.lens,HeadAlpha3:{...K.lens,a:.3},HeadIns2:{c:[.72,.74,.78],r:.18,m:.7,k:HEAD},HeadInsi:{c:[.5,.51,.54],r:.2,m:.9},Mirror:K.mirror,CarPaint2:{c:[.05,.05,.056],r:.42,m:.3},Plate:{c:[.035,.036,.042],r:.55,m:0},Plateb:{c:[.035,.036,.042],r:.55,m:0},Grill:K.black,Caliper:{c:[.3,.3,.32],r:.35,m:.8},'Rims.001':{c:[.55,.56,.6],r:.3,m:.85,k:RIM},Rims:{c:[.4,.41,.44],r:.32,m:.85,k:RIM},DOut:{c:[.3,.3,.31],r:.4,m:.9},Tyre:K.tyre,material:{c:[.35,.35,.37],r:.28,m:.95},UnderBody:{c:[.008,.008,.009],r:.8,m:0},HeadlightInside:{c:[.03,.03,.034],r:.4,m:0},FrontIndi2:{c:[.45,.10,.01],r:.15,m:0}},
+ // the cars from tools/vinish-car.mjs: two paints, wheels in their own metal
+ razor:VD([.03,.03,.034],[.5,.01,.012],[.05,.05,.056]),pearl:VD([.55,.56,.6]),channel:VD([.12,.125,.14]),flow:VD([.55,.56,.6],[.6,.36,.02]),estate:VD([.23,.115,.04],[.6,.36,.02]),hotrod:VD([.62,.63,.67],[.35,.008,.015],[.72,.66,.50]),grand:VD([.62,.63,.67],[.2,.2,.21],[.012,.014,.03]),
  coupe:{'car-body':{t:1,mask:1},interior:{b:1,w:CABIN},media:{c:[.01,.012,.018],r:.2,m:0,w:CABIN},mechanics:{b:1},'front-grille-texture':K.black,'black-metal':K.black,'Glass_ext-tinted':{c:[.012,.014,.018],r:.04,m:0,a:.8,win:1},Glass_ext:{c:[.012,.014,.018],r:.04,m:0,a:.5,win:1},'Glass_-_Clear_-_Ridged':{c:[.6,.63,.68],r:.15,m:.5,k:HEAD},'Glass_-_Clear':K.lens,'Glass_-_Clear_-_Bumps':{c:[.6,.63,.68],r:.2,m:.4,k:HEAD},mirror:K.mirror,'Glass_-_Clear_-_Ridged_-_UV':{c:[.05,.006,.008],r:.2,m:0},'Glass_-_Red':K.red,'Glass_-_Red_-_Rough':K.red,'Rubber_-_Black':K.black,wipers:K.black,'wheel-brake-disc':{t:2,k:RIM},'tire-low.001':K.tyre},
  goblin:{SuperBody:{t:1},SuperPaint:{p:1},Glass_ext_S:{c:[.012,.014,.018],r:.03,m:0,a:.6,win:1},Tyre_S:K.tyre},
  hyper:{CarPaint_H:{p:1},Glass_ext_H:{c:[.012,.014,.018],r:.03,m:0,a:.66,win:1},Taillight_H:K.red,HeadAlpha_H:K.lens,LedWhite:{c:[.8,.84,.9],r:.2,m:0,k:HEAD},TrimDark:{r:.5,m:0},TrimMetal:{r:.28,m:.95}},
@@ -31,7 +32,7 @@ const RULES={
 // corrections for single triangles. c: centre, col: colour of the picture there, t: lowest and highest corner. Returns a new rule or nothing
 const inner=(M,x,y,z0,z1)=>(N,c,col,lo,hi)=>!/^(CarPaint|Windows|Cabin|car-body)$/.test(N)&&lo[0]>-x&&hi[0]<x&&lo[1]>.2&&hi[1]<y&&lo[2]>z0&&hi[2]<z1?{...(RULES[M][N]||{}),w:CABIN}:0;
 const FIX={
- ravento:inner('ravento',.86,1.0,-.75,1.1),seraph:inner('seraph',.86,1.2,-1.3,1.25),monarch:inner('monarch',.8,1.12,-.4,1.1),kaido:inner('kaido',.74,1.05,-1.2,.75),falkner:inner('falkner',.68,1.02,-1.1,.6),
+ ...Object.fromEntries([['razor',.93],['pearl',.98],['channel',.93],['flow',.93],['estate',1.12,.32],['hotrod',1.05,.28],['grand',1.05,.3]].map(([k,y,z=.95])=>[k,k==='pearl'?(N,c,col,lo,hi)=>/* from inside, the black edge of its glass would hide the road */N==='trim_gloss'&&c[1]>.68&&c[2]>-.45&&c[2]<1.25&&Math.abs(c[0])<.74?{...RULES.pearl[N],w:CABIN}:inner(k,.8,y,-.85,z)(N,c,col,lo,hi):inner(k,.8,y,-.85,z)])),
  // the lamp strips above the dark panels were white, and so were the exhaust ends between them. The panes of those panels become red lamp glass
  goblin:(N,c,col,lo,hi)=>{const x=Math.abs(c[0]);if(N==='Glass_ext_S')return c[2]<-1.6?{c:[.16,.002,.004],r:.3,m:0,a:.9,k:TAIL}:0;if(N!=='SuperBody')return;if(lo[1]>.855&&hi[1]<.915&&lo[2]>-2.13&&hi[2]<-1.785)return{t:1,w:WING};
   if(lo[0]>-.78&&hi[0]<.78&&lo[1]>.24&&hi[1]<.87&&lo[2]>-.44&&hi[2]<1.13)return{t:1,w:CABIN};if(c[2]>-1.7)return;if(x>.47&&x<.91&&c[1]>.55&&c[1]<.745&&c[2]<-1.8&&Math.max(...col)<.0025)return{c:[.045,.004,.006],r:.14,m:0,k:SMOKE};if(x>.43&&x<.86&&c[1]>.62&&c[1]<.86&&c[2]<-1.85&&Math.min(...col)>.12)return K.red;if(x<.40&&c[1]>.5&&c[1]<.76&&Math.min(...col)>.3)return{c:[.10,.10,.115],r:.3,m:.95}},
@@ -44,7 +45,6 @@ const FIX={
  wedge:(N,c,col,lo,hi)=>!/^(CarPaint|Windows|Cabin)$/.test(N)&&lo[0]>-.8&&hi[0]<.8&&lo[1]>.22&&hi[1]<.97&&lo[2]>-.75&&hi[2]<1?{...(RULES.wedge[N]||{}),w:CABIN}:0,
  tourer:(N,c,col,lo,hi)=>!/^(CarPaint|Windows|Cabin)$/.test(N)&&lo[0]>-.74&&hi[0]<.74&&lo[1]>.22&&hi[1]<.93&&lo[2]>-1.5&&hi[2]<.2?{...(RULES.tourer[N]||{}),w:CABIN}:0,
  fast:(N,c,col,lo,hi)=>!/^(CarPaint|Windows|Cabin)$/.test(N)&&lo[0]>-.74&&hi[0]<.74&&lo[1]>.22&&hi[1]<.99&&lo[2]>-1.6&&hi[2]<.62?{...(RULES.fast[N]||{}),w:CABIN}:0,
- s13:(N,c,col,lo,hi)=>!/^(CarPaint|Windows)$/.test(N)&&lo[0]>-.8&&hi[0]<.8&&lo[1]>.2&&hi[1]<.84&&lo[2]>-.6&&hi[2]<.78?{...(RULES.s13[N]||{}),w:CABIN}:0
 };
 const pics=new Map();
 // a small copy of a picture whose points can be read
@@ -57,7 +57,7 @@ async function build(S){const root=await model(S.model);root.updateMatrixWorld(t
  const v=new V3(),n=new V3(),box=WN.map(()=>new THREE.Box3()),sb=new THREE.Box3();for(const{o,w}of all)if(w>0&&w<5)box[w-1].expandByObject(o);else if(w===STEER)sb.expandByObject(o);const ax=box.map(b=>b.getCenter(new V3())),zs=S.wb[0]-ax[0].z,rad=box.map(b=>(b.max.y-b.min.y)/2),at=ax.map((c,i)=>[c.x,c.y,i<2?S.wb[0]:-S.wb[1]]);
  const yaw=ax.map((c,i)=>{if(i>1||STRAIGHT.has(S.model))return 0;let xx=0,zz=0,xz=0;for(const{o,w}of all)if(w===i+1){const A=o.geometry.attributes.position;for(let k=0;k<A.count;k+=3){v.fromBufferAttribute(A,k).applyMatrix4(o.matrixWorld).sub(c);xx+=v.x*v.x;zz+=v.z*v.z;xz+=v.x*v.z}}return .5*Math.atan2(2*xz,zz-xx)});
  const G=new Map(),grp=k=>{let g=G.get(k);if(!g)G.set(k,g={P:[],N:[],C:[],K:[],W:[],U:[],I:[]});return g};
- for(const{o,w}of all){const g=o.geometry,A=g.attributes.position,B=g.attributes.normal,T=g.attributes.uv,Q=g.attributes.color,mt=o.material,rule=R[mt.name]||{},ix=g.index,cnt=ix?ix.count:A.count,nm=new THREE.Matrix3().getNormalMatrix(o.matrixWorld);
+ for(const{o,w}of all){const g=o.geometry,A=g.attributes.position,B=g.attributes.normal,T=g.attributes.uv,Q=g.attributes.color,mt=o.material,rule=R[mt.name]||{};/* a legend with a wing of its own does not need the one of the car */if(mt.name==='Wing'&&S.d?.kit?.wing)continue;const ix=g.index,cnt=ix?ix.count:A.count,nm=new THREE.Matrix3().getNormalMatrix(o.matrixWorld);
   const cp=pixels(rule.t&&!fix?null:mt.map),rp=rule.b?pixels(mt.roughnessMap||mt.metalnessMap):null,seen=new Map(),lin=x=>x**2.2;
   const wi=w>4&&w<9?w-5:w>0&&w<5?w-1:-1,cs=wi>=0?Math.cos(-yaw[wi]):1,sn=wi>=0?Math.sin(-yaw[wi]):0;
   const P=new Float32Array(A.count*3);for(let i=0;i<A.count;i++){v.fromBufferAttribute(A,i).applyMatrix4(o.matrixWorld);if(wi>=0){v.sub(ax[wi]);const x=v.x*cs+v.z*sn;v.z=-v.x*sn+v.z*cs;v.x=x+at[wi][0];v.y+=at[wi][1];v.z+=at[wi][2]}else v.z+=zs;P[i*3]=v.x;P[i*3+1]=v.y;P[i*3+2]=v.z}
@@ -161,7 +161,7 @@ export function onSurface(parts,x,y,s){let b=0;for(const{geo}of parts){const A=g
 
 // ---- the driver's place in first person ----
 // where the driver's eye sits (car metres) and how big the cockpit of render/cockpit.js is in this car
-const CAB={brannock:[.95,[.37,1.02,-.58]],strada:[1,[.42,1.06,-.36]],rf180:[.92,[.36,1.08,-.2]],kestrel:[.9,[.33,.92,.24]],vortex:[.86,[.35,.84,.1]],norden:[.95,[.37,1.1,-.2]],arden:[.98,[.37,1.02,-.32]],marlow:[.92,[.37,1.0,-.78]],corvane:[.9,[.36,.93,-.12]],ravento:[.92,[.42,.96,.2]],seraph:[.95,[.4,1.0,.25]],monarch:[.88,[.36,.92,.1]],kaido:[.94,[.36,1.09,-.1]],falkner:[.9,[.34,1.05,.02]]};like(CAB);
+const CAB={brannock:[.95,[.37,1.02,-.58]],strada:[1,[.42,1.06,-.36]],rf180:[0.9,[0.335,0.93,-0.1]],kestrel:[.9,[.33,.92,.24]],vortex:[.86,[.35,.84,.1]],norden:[.95,[.37,1.1,-.2]],arden:[.98,[.37,1.02,-.32]],marlow:[.92,[.37,1.0,-.78]],corvane:[.9,[.36,.93,-.12]],ravento:[0.9,[0.335,0.91,0.06]],seraph:[0.9,[0.335,0.99,-0.08]],monarch:[0.9,[0.335,0.92,-0.02]],kaido:[0.9,[0.335,1.04,-0.45]],castellan:[0.9,[0.335,1.02,-0.45]],falkner:[0.9,[0.335,1.03,-0.38]]};like(CAB);
 // true for a piece of the car's own model that would stick through the steering wheel or the dials: it is left out in first person
 function pokes(id,t){const c=CAB[id];if(!c)return false;const[k,e]=c,q=t.map(p=>p.map((v,i)=>(v-e[i])/k));for(let i=0;i<3;i++){const v=q.map(p=>p[i]),lo=[-.27,-.5,.2][i],hi=[.27,-.115,.8][i];if(Math.max(...v)<lo||Math.min(...v)>hi)return false}for(let a=0;a<=8;a++)for(let b=0;a+b<=8;b++){const u=a/8,w=b/8,f=i=>q[0][i]*(1-u-w)+q[1][i]*u+q[2][i]*w;if(Math.abs(f(0))<.27&&f(1)<-.115&&f(1)>-.5&&f(2)>.2&&f(2)<.8)return true}return false}
 // cars that keep the cabin of their own model: how far the top of the wheel leans to the front

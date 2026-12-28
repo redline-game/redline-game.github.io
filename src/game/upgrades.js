@@ -25,6 +25,7 @@ export const SECRET={
  brannock:{n:'Second tank',d:'Nitro lasts 60% longer',f:o=>{o.tank=(o.tank||1)*1.6}},
  falkner:{n:'Widowmaker boost',d:'Nitro pushes 25% harder and lasts 25% longer',f:o=>{o.np=(o.np||1)*1.25;o.tank=(o.tank||1)*1.25}},
  kaido:{n:'Night runner',d:'Drifting fills the nitro faster, and it comes back by itself twice as fast',f:o=>{o.gd=1.6;o.gs=2}},
+ castellan:{n:'Long legs',d:'The nitro tank lasts 40% longer',f:o=>{o.tank=(o.tank||1)*1.4}},
  arden:{n:'Storm battery',d:'Hard braking fills the nitro',f:o=>{o.gb=.3}}};
 for(const id in EDITIONS){const x=SECRET[EDITIONS[id].of];if(x)SECRET[id]=x}
 export const known=id=>!!(SECRET[id]&&S.seen?.[id]);

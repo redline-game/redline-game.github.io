@@ -44,7 +44,7 @@ export const medals=()=>LEVELS.reduce((a,_,i)=>a+lvMedal(i),0);
 export const chNeed=c=>NEED[c]||0;
 export const evOpen=(i,n=medals())=>n>=chNeed(LEVELS[i].ch)||!!S.best[lvKey(i)]||i>0&&!!S.best[lvKey(i-1)];
 // Cars are bought with credits. The Kestrel is free, and every car can be tried in a quick race before you buy it.
-export const COST={kestrel:0,rf180:1500,marlow:2000,norden:2500,harrow:3000,ironvale:3500,strada:5000,brannock:7000,arden:8500,corvane:10000,vortex:12000,solenne:16000,halden:20000,falkner:4000,kaido:4500,ravento:14000,seraph:18000,monarch:26000};for(const id in EDITIONS)COST[id]=EDITIONS[id].cost;
+export const COST={kestrel:0,rf180:1500,marlow:2000,norden:2500,harrow:3000,ironvale:3500,strada:5000,brannock:7000,arden:8500,corvane:10000,vortex:12000,solenne:16000,halden:20000,falkner:4000,kaido:4500,ravento:14000,seraph:18000,monarch:26000,castellan:7800};for(const id in EDITIONS)COST[id]=EDITIONS[id].cost;
 // designs for the paint, bought once and good for every car. A legend brings its own
 export const hasDesign=(k,price)=>!price||!!S.dsg?.includes(k),buyDesign=(k,price)=>{if(hasDesign(k,price)||S.cr<price)return false;S.cr-=price;(S.dsg||=[]).push(k);save();return true};
 // a saved game from before cars had a price keeps every car it ever used

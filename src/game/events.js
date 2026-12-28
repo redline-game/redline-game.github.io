@@ -21,14 +21,15 @@ const PLN=['row','cross','stairs','arrow','back'],BWX=['cloud','aurora','golden'
 // the park challenge: one park, one car, and a twist that says what pays. Points, so more is better
 const TW=['loops','tricks','one','gaps','drift'],PG={stunt:[15000,50000,130000],roofs:[9000,30000,70000]},PW={stunt:['day','golden','dusk'],roofs:['neon','ember']};
 // Rivals: one list per circuit that never ends, any car, with upgrades. id: r-neon
+/* cars that came later stay out of the draw, so the events of past and coming days keep their cars */const DEALT=Object.keys(SLOW).filter(c=>c!=='castellan');
 const FAST=Math.min(...Object.values(SLOW));export const RIVALS=Object.keys(ROADS).map(r=>'r-'+r);
 // The world lists: x-t trophies, x-c best stage of the Climb, x-m levels, and cw3 the best stage of week 3 (the same week as w3). More is better in all of them. The rules: server/board.js
 export const WORLD=['x-t','x-c','x-m'];
 export function eventOf(id){{const w=/^(?:x-([tcm])|c(w\d{1,5}))$/.exec(id);if(w){const n=w[2]?+w[2].slice(1):0,start=w[2]?T0+n*WEEK:0;return{id,world:w[1]||'cw',week:false,n,name:'',mode:'world',start,end:w[2]?start+WEEK:Infinity,car:null,wx:null,goal:[]}}}if(RIVALS.includes(id)){const route=id.slice(2),[len,k]=ROADS[route],sec=k*FAST;return{id,rival:true,week:false,n:0,name:'',start:0,end:Infinity,route,mode:'time',car:null,wx:null,len,sec,goal:G.map(f=>Math.round(sec*f))}}const m=/^([dwpb])(\d{1,5})$/.exec(id);if(!m)return null;const n=+m[2];
  if(m[1]==='b'){const idea=deal(Object.keys(BULL),n,41),start=T0+n*DAY;return{id,week:false,bull:true,n,idea,name:BULL[idea].n,plan:deal(PLN,n,43),start,end:start+DAY,route:'day'+n,mode:'stunt',car:deal(BCAR,n,47),wx:deal(BWX,n,53),len:0,sec:180,drift:null,goal:[2000,4000,6500]}}
- if(m[1]==='p'){const route=n%2?'roofs':'stunt',tw=deal(TW,n,23),k=tw==='one'?.3:1,start=T0+n*DAY;return{id,week:false,park:true,n,name:'',start,end:start+DAY,route,mode:'stunt',car:deal(Object.keys(SLOW),n,29),wx:PW[route][n%PW[route].length],tw,len:0,sec:180,drift:null,goal:PG[route].map(v=>Math.round(v*k/500)*500)}}
+ if(m[1]==='p'){const route=n%2?'roofs':'stunt',tw=deal(TW,n,23),k=tw==='one'?.3:1,start=T0+n*DAY;return{id,week:false,park:true,n,name:'',start,end:start+DAY,route,mode:'stunt',car:deal(DEALT,n,29),wx:PW[route][n%PW[route].length],tw,len:0,sec:180,drift:null,goal:PG[route].map(v=>Math.round(v*k/500)*500)}}
  if(m[1]==='w'){const[name,place,parts,car,lap,sec]=WEEKS[n%WEEKS.length],start=T0+n*WEEK;return{id,week:true,n,name,start,end:start+WEEK,mode:'time',car,place,parts,laps:2,track:PC[place]+2+parts,wx:null,len:lap*2,sec,goal:G.map(f=>Math.round(sec*f))}}
- const route=deal(Object.keys(ROADS),n,3),car=deal(Object.keys(SLOW),n,11),[len,k,drift]=ROADS[route],/* a drift day needs a road with enough tight bends */mode=n%3===2&&drift[2]>=4000?'drift':'time',sec=k*SLOW[car],start=T0+n*DAY;
+ const route=deal(Object.keys(ROADS),n,3),car=deal(DEALT,n,11),[len,k,drift]=ROADS[route],/* a drift day needs a road with enough tight bends */mode=n%3===2&&drift[2]>=4000?'drift':'time',sec=k*SLOW[car],start=T0+n*DAY;
  return{id,week:false,n,name:'',start,end:start+DAY,route,mode,car,wx:OWN.includes(route)?null:SKY[Math.floor(rnd(n*31+5)()*997)%SKY.length],len,sec,goal:mode==='drift'?drift:G.map(f=>Math.round(sec*f))}}
 export const idAt=(week,t)=>(week?'w':'d')+Math.max(0,Math.floor((t-T0)/(week?WEEK:DAY)));
 export const parkAt=t=>'p'+Math.max(0,Math.floor((t-T0)/DAY));
