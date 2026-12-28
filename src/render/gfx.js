@@ -95,6 +95,7 @@ const sky=n=>skies[n]||(skies[n]=(async()=>{const r=await fetch(`sky/${n}.webp`)
  const t=new THREE.DataTexture(d,W,H,THREE.RGBAFormat,THREE.HalfFloatType);t.colorSpace=THREE.LinearSRGBColorSpace;t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.flipY=true;t.mapping=THREE.EquirectangularReflectionMapping;t.needsUpdate=true;return t})().catch(e=>{delete skies[n];throw e}));
 // average light a surface facing up and one facing down receives from a sky picture
 function skyLight(t){let d=t.image.data,W=t.image.width,H=t.image.height,lin;if(!d){d=t.image.getContext('2d').getImageData(0,0,W,H).data;lin=v=>(v/255)**2.2}else lin=THREE.DataUtils.fromHalfFloat;const o=[[0,0,0],[0,0,0]],w=[0,0];const sx=Math.max(1,W>>6),sy=Math.max(1,H>>6);for(let y=0;y<H;y+=sy){const a=Math.PI*(.5-(y+.5)/H),k=Math.abs(Math.sin(a))*Math.cos(a),h=a>0?0:1;for(let x=0;x<W;x+=sx){const i=(y*W+x)*4;for(let e=0;e<3;e++)o[h][e]+=Math.min(12,lin(d[i+e]))*k;w[h]+=k}}return o.map((c,h)=>c.map(v=>v/w[h]))}
+const PHONE=!!globalThis.matchMedia?.('(pointer:coarse)').matches;
 export class Gfx{
  constructor(canvas){
   const r=this.r=new THREE.WebGLRenderer({canvas,antialias:LITE&&!ECO,powerPreference:'high-performance',stencil:false});
@@ -122,7 +123,9 @@ export class Gfx{
  sharp(on){if(on===!!this.still)return;this.still=on;if(on)this.was=this.dyn;this.dyn=on?1:this.was??this.dyn;ECO?this.crop():this.resize()}
  // dynamic resolution: a smaller picture when many frames are late, back up after a calm spell. A clearly smaller picture that is hardly faster means the processor is the brake: then the sharp picture comes back and stays for a good while.
  // The judgement waits for a clear drop in size, because a screen shows 60, 30 or 20 pictures a second and small gains stay hidden between those.
- adapt(dt){const ms=dt*1000,lim=LITE?18.6:22,lo=ECO?.5:.55;this.nf=(this.nf||0)+1;if(ms>lim)this.late=(this.late||0)+1;this.ac=(this.ac||0)+dt;if(this.ac<(ECO?.9:1.5))return;const f=(this.late||0)/this.nf,mean=this.ac/this.nf;this.ac=this.nf=this.late=0;if(this.noAdapt||this.still)return;this.hold=(this.hold||0)-1;
+ // right after a road was built many frames are late for a moment. That says nothing about the phone, so the picture stays sharp for the first seconds
+ settle(){this.nf=this.late=this.ac=0;this.hold=Math.max(this.hold||0,4);if(!ECO&&this.dyn<1&&!this.still){this.dyn=Math.min(1,this.dyn+.16);this.resize()}}
+ adapt(dt){const ms=dt*1000,lim=LITE?18.6:22,/* phones: never so coarse that the edges turn into steps */lo=ECO?.5:PHONE?.74:.55;this.nf=(this.nf||0)+1;if(ms>lim)this.late=(this.late||0)+1;this.ac=(this.ac||0)+dt;if(this.ac<(ECO?.9:1.5))return;const f=(this.late||0)/this.nf,mean=this.ac/this.nf;this.ac=this.nf=this.late=0;if(this.noAdapt||this.still)return;this.hold=(this.hold||0)-1;
   const go=k=>{this.dyn=Math.min(1,Math.max(lo,k));this.calm=0;ECO?this.crop():this.resize()};
   /* still late with the smallest picture: the page may offer leaner graphics */if(f>.5&&this.dyn<=lo+.01)this.slow=(this.slow||0)+1;
   if(f>.3){if(this.rose){this.wait=Math.min(60,(this.wait||8)*2);this.rose=false}const b=this.from;

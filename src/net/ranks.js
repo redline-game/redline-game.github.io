@@ -3,7 +3,7 @@ import {post,key,cur} from './board.js';import {S,save} from '../game/store.js';
 // the order matters: the Climb of all time goes first, because the server compares the week with it
 export const KINDS=['t','c','cw'];
 export const idFor=kind=>kind==='cw'?'c'+cur(true):'x-'+kind;
-const NOW={t:trophies,c:()=>climb()?.best,cw:()=>climb()?.week};
+const NOW={/* trophies that were a gift do not count here */t:()=>trophies()-(S.vip?.t||0),c:()=>climb()?.best,cw:()=>climb()?.week};
 export const mine=kind=>{try{return Math.max(0,Math.floor(+NOW[kind]()||0))}catch{return 0}};
 // S.rk: {k: the word it was sent with, n: the name, s: {list: the value the server has}}
 const kept=()=>{let m=S.rk;if(!m||typeof m!=='object'||Array.isArray(m)||!m.s||typeof m.s!=='object')m=S.rk={k:'',n:'',s:{}};

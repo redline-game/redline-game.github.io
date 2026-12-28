@@ -158,3 +158,5 @@
 #ui .btn.pri:not(:disabled),#ui .btn.go:not(:disabled){background:linear-gradient(100deg,#6a24e8,#7d1a60 34%,#e8173a 78%);color:#fff;border:1.5px solid #ff4056;box-shadow:none;--ib:#1b1038}#ui .btn.pri:not(:disabled):hover,#ui .btn.go:not(:disabled):hover{filter:brightness(1.14)}
 #ui .btn:disabled{background:#1a1730;color:#8d88a8;border:1.5px solid rgba(190,185,230,.2)}#ui .btn .ic{color:currentColor}
 #ui .fgo,#ui .k-go{background:linear-gradient(100deg,#6a24e8,#7d1a60 34%,#e8173a 78%)!important}#ui kbd{border-radius:0!important}.ced header p{text-shadow:0 1px 4px #000,0 0 10px rgba(0,0,0,.7)}
+/* the button for the view stands under the other two instead of on the car */
+.dash #pad .tp [data-p=KeyC]{left:auto;bottom:auto;right:var(--sr);top:calc(var(--st) + 96px)}

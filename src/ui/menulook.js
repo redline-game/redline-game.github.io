@@ -10,7 +10,7 @@ export const ROW=[3,7,14,30],rowBest=()=>Math.max(S.ev?.btop||0,S.ev?.brow||0);e
 export const won=d=>ROW.includes(d)&&d>=rowBest()?`${rowGift(d)} ${LOCK[rowGift(d)][1]==='nitro'?'for your nitro':'paint for every car'}`:'';const inRow=n=>/^s(\d+)$/.exec(LOCK[n]?.[0]);
 const ALLG=[...goalsOf('stunt').map(g=>[g,'Stunt World']),...goalsOf('roofs').map(g=>[g,'Rooftops'])];
 export const gift=id=>{const e=Object.entries(LOCK).find(([,v])=>v[0]===id);return e?`${e[0]} ${e[1][1]==='nitro'?'for your nitro':e[1][1]}`:''};
-export const free=n=>!LOCK[n]||(inRow(n)?rowBest()>=+inRow(n)[1]:LOCK[n][0]==='school'?schooled():!!doneGoals()[LOCK[n][0]]);
+export const free=n=>!LOCK[n]||!!S.vip||(inRow(n)?rowBest()>=+inRow(n)[1]:LOCK[n][0]==='school'?schooled():!!doneGoals()[LOCK[n][0]]);
 export const how=n=>{if(inRow(n))return`Play the daily Bullseye ${inRow(n)[1]} days in a row. Your best so far: ${rowBest()}.`;if(LOCK[n][0]==='school')return'Finish the tricks school.';const[g,p]=ALLG.find(x=>x[0].id===LOCK[n][0]);return`${g.d} (${p}).`};
 // the flame out of the pipes: colour near the pipe and at its end
 export const NIT=[['Blue',0x6a7cff,[.75,.85,2.2],[.38,.3,1.6]],['Violet fire',0x9a4dff,[1.5,.8,2.4],[.75,.12,1.7]],['White heat',0xf2f0ff,[1.9,1.9,2.2],[.75,.8,1.2]],['Red flame',0xe5142f,[2.3,.75,.7],[1.7,.06,.14]],['Green flame',0x1fbf7a,[.7,2.1,1.2],[.04,1.2,.55]],['Gold flame',0xd9b25a,[2.2,1.8,.9],[1.3,.8,.16]],['Ice flame',0x5fe6ff,[1.5,2.3,2.4],[.1,1.3,1.6]],['Rainbow flame',null,[1.9,1.9,1.9],[1.4,.2,1.4]]];

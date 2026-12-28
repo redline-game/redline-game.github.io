@@ -42,7 +42,7 @@ export function pay(i,m){const l=LEVELS[i];return reward(l.m,m,lvMedal(i),l.m===
 const NEED=[0,1,3,4,7,9,11,14,17,20,24,28];
 export const medals=()=>LEVELS.reduce((a,_,i)=>a+lvMedal(i),0);
 export const chNeed=c=>NEED[c]||0;
-export const evOpen=(i,n=medals())=>n>=chNeed(LEVELS[i].ch)||!!S.best[lvKey(i)]||i>0&&!!S.best[lvKey(i-1)];
+export const evOpen=(i,n=medals())=>!!S.vip||n>=chNeed(LEVELS[i].ch)||!!S.best[lvKey(i)]||i>0&&!!S.best[lvKey(i-1)];
 // Cars are bought with credits. The Kestrel is free, and every car can be tried in a quick race before you buy it.
 export const COST={kestrel:0,rf180:1500,marlow:2000,norden:2500,harrow:3000,ironvale:3500,strada:5000,brannock:7000,arden:8500,corvane:10000,vortex:12000,solenne:16000,halden:20000,falkner:4000,kaido:4500,ravento:14000,seraph:18000,monarch:26000,castellan:7800};for(const id in EDITIONS)COST[id]=EDITIONS[id].cost;
 // designs for the paint, bought once and good for every car. A legend brings its own

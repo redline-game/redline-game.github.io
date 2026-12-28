@@ -48,3 +48,5 @@
 @media(max-height:480px),(max-width:700px){.lobby .opts .seg:has([data-v=trail]){display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.lobby .opts .seg:has([data-v=trail]) button{min-height:32px;white-space:nowrap}}
 
 @keyframes accs{0%,100%{opacity:0}8%,90%{opacity:1}}
+
+@media(max-height:345px) and (orientation:landscape){.dash #pad .tp [data-p=KeyC]{top:var(--st)!important;right:calc(var(--sr) + 96px)!important}.dash #hud .hd-m{right:calc(var(--sr) + 146px)!important}}
