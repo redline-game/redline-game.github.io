@@ -63,3 +63,5 @@
 @media(max-width:700px){.tr-pg,.tr-nl{display:none}.tr-al>div,.tr-wo>div{grid-template-columns:1fr}.tr-top{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.tr-ov,.tr-ov *,.tr-s,.tr-s *{animation:none!important;transition:none!important}.tr-fx{display:none}}
 @media(min-height:346px) and (max-height:480px){.tr-in.one{--co:58px;--dt:56px}}
+/* prices are written as everywhere else: the number and a small CR behind it */
+.tr-gl article em .cr small,.tr-en em .cr small{display:inline;font-size:.7em;color:inherit}.tr-gl .cr,.tr-en .cr{white-space:nowrap}.tr-al .cr{color:#fff}
