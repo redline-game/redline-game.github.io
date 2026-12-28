@@ -1,5 +1,5 @@
 // The page of the party modes, and the page after the driving school.
-import './party.css';import {PARTY} from '../game/party.js';import {RINGS,routeOf} from '../game/routes.js';import {S,save,bestKey} from '../game/store.js';import {choices,choose,chosen,paceOf,num} from '../game/skill.js';import {owned} from '../game/career.js';import {CARS} from '../sim/car.js';import {ORDER} from './menucars.js';import {ico,pic,pick,val} from './menukit.js';
+import './party.css';import {PARTY} from '../game/party.js';import {RINGS,routeOf} from '../game/routes.js';import {S,save,bestKey,randomName} from '../game/store.js';import {choices,choose,chosen,paceOf,num} from '../game/skill.js';import {owned} from '../game/career.js';import {CARS} from '../sim/car.js';import {ORDER} from './menucars.js';import {esc,ico,pic,pick,val} from './menukit.js';
 export const PartyPage={
  party(id){const p=this.py||(this.py={m:'bomb',r:'neon',n:'4'});if(id)p.m=id;const M=PARTY[p.m],K=M.road?'race':'fight',cars=ORDER.filter(owned),R=routeOf(p.r),b=M.road&&S.best[bestKey(p.r,p.m==='bomb'?'clock':'race')+'|'+p.m],re=()=>this.keep(()=>this.party());if(!owned(p.c))p.c=S.car;
   this.page('party','modes',`<div class="two"><div class="side"><div class="list">${Object.entries(PARTY).map(([k,m])=>`<button class="row rt ${k===p.m?'on':''}" data-a="m" data-v="${k}" aria-pressed="${k===p.m}">${pic(m.art)}<span><b>${m.n}</b><small>${m.s}</small></span></button>`).join('')}</div></div>
@@ -9,5 +9,9 @@ export const PartyPage={
  // eight short lessons in the usual car
  learn(){this.go({route:'stunt',mode:'stunt',car:S.car,weather:'day',free:true,school:0,basics:true})},
  // done, or left early: straight to the start page, where a small card asks for a name without stopping anybody
- learned(){S.tut=1;S.nmq=1;save();this.home()}
+ learned(cr=0){S.tut=1;S.nmq=1;save();this.cong=cr;this.home()},
+ // the car in its spotlight, confetti, and one line to pick a name. The menu slides in afterwards
+ congrats(){const done=()=>{const b=this.root.querySelector('#cnm');if(!this.named(b))return b.focus();S.nmq=0;save();this.ding();this.screen='';this.home()},c=['#7a2cff','#ff4056','#ffffff','#58b4f5','#ffc94d'];
+  const n=this.page('home','home',`<div class="cg"><div class="cg-f" aria-hidden="true">${Array.from({length:44},(_,i)=>`<i style="left:${(i*37)%100}%;background:${c[i%5]};--t:${(2.6+i%7*.35).toFixed(2)}s;--w:${(i%11*.13).toFixed(2)}s;--x:${(i%9-4)*22}px"></i>`).join('')}</div><header><h1>Congrats!</h1><p>You completed the tutorial${this.cong?`. +${this.cong} credits`:''}</p></header><div class="stage"></div><section class="cg-n"><label for="cnm">Now pick your racer name</label><div><input type="text" id="cnm" maxlength="16" value="${esc(S.name)}" spellcheck="false" autocomplete="off"><button class="k-ar" data-a="rnd" aria-label="Another name">${ico('dice')}</button><button class="k-btn k-mag" data-a="ok" autofocus>Let’s go${ico('go')}</button></div><small class="nmw" role="alert"></small></section></div>`,{rnd:()=>{this.root.querySelector('#cnm').value=randomName()},ok:done},'congr',null,{view:'front'});
+  const b=n.querySelector('#cnm');b.addEventListener('keydown',e=>{if(e.code==='Enter'){e.preventDefault();done()}});if(!this.touch.on){b.focus({preventScroll:true});b.select()}}
 };
