@@ -35,7 +35,9 @@ export function addRoute(d,lap,weather){addCircuit(d);let r=ALL.find(x=>x.id===d
 // the open park has no road and no laps, so it stands in none of the lists above
 export const PARK={id:'stunt',name:'Stunt World',ring:true,park:true,laps:1,lap:1,weather:'day',text:'One big open park. Jump, flip, loop and drift.',stunt:[10000,40000,120000]};
 export const ROOFS={id:'roofs',name:'Rooftops',ring:true,park:true,laps:1,lap:1,weather:'neon',text:'Ten roofs high over the city at night. Jump from house to house.',stunt:[7000,25000,60000]};export const PARKS={stunt:PARK,roofs:ROOFS};
-export const routeOf=id=>Object.hasOwn(PARKS,id)?PARKS[id]:ALL.find(r=>r.id===id)||ROUTES[0];
+// only for Bullseye, so it stands in none of the lists
+export const ISLANDS={id:'sky',name:'Sky Islands',ring:true,park:true,laps:1,lap:1,weather:'cloud',text:'Islands that float above the clouds.',stunt:[2000,4000,6500]};
+export const routeOf=id=>id==='sky'?ISLANDS:Object.hasOwn(PARKS,id)?PARKS[id]:ALL.find(r=>r.id===id)||ROUTES[0];
 // The career. Every level states one clear goal; k is the pace of the quickest rival (1 = the computer's best lap).
 // Later levels in a chapter raise the pace or add rivals, and each chapter opens with an easier one in a new skill.
 export const CHAPTERS=['First laps','Finding grip','Air time','Street circuits','Big stunts','The pass at night','New ground','Beat the clock','Drift school','Neon nights','Far places','Other worlds'];

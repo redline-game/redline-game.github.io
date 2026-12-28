@@ -30,3 +30,4 @@
 
 .congr .cg header p{color:#fff;text-shadow:0 1px 8px rgba(10,8,26,.75)}
 @media(max-width:860px) and (orientation:portrait){.p-party .list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bmd{display:flex;justify-content:space-between;padding:8px 2px 4px;font-size:var(--k-t2);font-weight:600;color:#d2cfe8}.bmd span{display:flex;align-items:center;gap:7px}.bmd .md{opacity:.45}.bmd .got{color:#fff}.bmd .got .md{opacity:1}
