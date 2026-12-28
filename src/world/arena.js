@@ -8,7 +8,7 @@ export class Arena{
  // a band that follows the floor, from radius r0 to r1 and angle a0 to a1
  band(r0,r1,a0,a1,m,up=.025,nr=1,uv=0){const na=Math.max(2,Math.ceil((a1-a0)*(ECO?14:22))),P=[],U=[],I=[];for(let i=0;i<=nr;i++)for(let j=0;j<=na;j++){const r=r0+(r1-r0)*i/nr,a=a0+(a1-a0)*j/na,x=Math.sin(a)*r,z=Math.cos(a)*r;P.push(x,this.sim.h(x,z)+up,z);U.push(uv?x/uv:0,uv?z/uv:0)}for(let i=0;i<nr;i++)for(let j=0;j<na;j++){const a=i*(na+1)+j,b=a+1,c=a+na+1,d=c+1;I.push(a,c,b,b,c,d)}return this.mesh(P,U,I,m)}
  async load(){this.M=await loadFor(this.kind);return this}
- move(dt){moveMap(this,this.kind,this.sim,dt)}
+ move(dt,eye){moveMap(this,this.kind,this.sim,dt,eye)}
  build(){if(this.A.floor){buildMap(this,this.kind,this.M);fogPatch(this.scene);return this}const A=this.A,T=2*PI,flat=c=>new THREE.MeshBasicMaterial({color:c}),floor=pbr('concrete',{color:0xe2dfea}),top=A.rise;
   this.band(A.pit||.01,A.R+.35,0,T,floor,0,ECO?14:22,7).name='floor';
   // rings painted on the floor, violet inside, red at the edge

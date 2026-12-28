@@ -1,7 +1,7 @@
 // The screen while a race or a fight is getting ready: the picture of the road like the opening of a film, its name, the goal and then a tip in one line. Looks: loading.css.
 // The bar has one part per real step of the game (watch() below listens to them). Nothing in here waits or runs on a timer.
 import './loading.css';
-import {circuitOf} from '../world/ring.js';import {LEVELS,goals,lvRoute} from '../game/routes.js';import {S} from '../game/store.js';import {ARENAS} from '../sim/brawl.js';import {esc,MODES,GOAL} from './menukit.js';import {fmtTime} from '../core/util.js';import {PARTY} from '../game/party.js';
+import {circuitOf} from '../world/ring.js';import {LEVELS,goals,lvRoute} from '../game/routes.js';import {S} from '../game/store.js';import {PLACES} from '../sim/brawl.js';import {esc,MODES,GOAL} from './menukit.js';import {fmtTime} from '../core/util.js';import {PARTY} from '../game/party.js';
 const onTouch=()=>!!globalThis.document?.body?.classList.contains('touch'),say=t=>esc(onTouch()?t.replace(/\bSpace\b/g,'Drift'):t),pl=(n,a,b=a+'s')=>`${n} ${n===1?a:b}`,WORD=['no','one','two','three','four','five','six','seven','eight'],few=n=>WORD[n]||n;
 // ---- what is on a circuit, counted from the road itself (a tip can need one of these)
 export const stunts=id=>{const c=circuitOf(id),n={};for(const L of Object.values(c?.on||{}))for(const[t]of L){const k=/^(loop|coil|lean|wings)$/.test(t)?'loop':/^(jump|mega|kick)$/.test(t)?'jump':t;n[k]=(n[k]||0)+1}return n};
@@ -54,7 +54,7 @@ export function loading(o,R0,room){const lv=o.lvl||LEVELS[o.level],R=lv&&!o.lvl?
  return`<main class="scr lx x-${k}" data-r="${R.id}">${o.bl===2?pic('sky2','c_sky2'):pic(R.base||R.id,'c_'+(R.base||R.id))}${words(name+(lv&&lv.name!==R.name?`, ${esc(R.name)}`:''),title,goalLine({...o,mode:m},R),tips({...o,mode:m},R)[0],who)}${foot(raceSteps(o,R))}</main>`}
 // a car fight. p: {arena,car,n,lives,level}
 const FT={bowl:'Turn a rival sideways first. Then one push sends them through a gap.',pit:'Keep the hole behind your rival, never behind you.',ice:'Brake early. On ice the car keeps going for a long time.',roof:'Jump from a blue pad when somebody charges at you.',docks:'Wait at the end of a bridge. There is little room to dodge.',steel:'Watch the beam. Push rivals into its way when it comes round.',tiles:'Never stop on a red tile. Look two tiles ahead.'};
-export function fightLoading(p){const A=ARENAS[p.arena];return`<main class="scr lx x-fight" data-r="a_${p.arena}">${pic('a_'+p.arena,'a_'+p.arena)}${words(p.rule?PARTY[p.rule].n:'Car fight',A.name,p.rule?PARTY[p.rule].tip:'Push them off or wreck them. The last car left wins.',FT[p.arena]||A.tip)}${foot(fightSteps(p.n+1))}</main>`}
+export function fightLoading(p){const A=PLACES[p.arena];return`<main class="scr lx x-fight" data-r="a_${p.arena}">${pic('a_'+p.arena,'a_'+p.arena)}${words(p.cup?`Tournament, round ${p.cup.i} of ${p.cup.n}`:p.rule?PARTY[p.rule].n:'Car fight',p.cup&&p.rule?PARTY[p.rule].n:A.name,p.rule?PARTY[p.rule].tip:'Push them off or wreck them. The last car left wins.',FT[p.arena]||A.tip||PARTY[p.rule].tip)}${foot(fightSteps(p.n+1))}</main>`}
 // ---- the bar. The game's own functions are listened to, once; only the screen that is up now gets told
 let cur=null;
 export function watch(g){if(g.lxw)return;g.lxw=1;const tap=(o,k,before,after)=>{const f=o[k];if(typeof f!=='function')return;o[k]=function(...a){const c=cur;before?.(c,a);const p=f.apply(this,a);if(after&&p?.then)p.then(()=>{if(c&&c===cur)after(c,a)},()=>{});return p}};
