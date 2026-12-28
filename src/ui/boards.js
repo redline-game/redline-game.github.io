@@ -7,7 +7,7 @@ const who=e=>esc(e.pace?e.name:safeName(e.name,'Driver')),day=d=>d?new Date(d).t
 const RUN={race:'Finish a race here',time:'Finish a time trial here',lap:'Finish any circuit event here',drift:'Finish a drift run here',clock:'Drive Beat the clock here'},WHAT={race:'Fastest finish',time:'Fastest time',lap:'Fastest single lap, from any mode',drift:'Most points',clock:'Farthest'};
 // ---- the world lists. n: title, s: short name on the tab, d: one line about it, u: one and many, go: what gets you higher
 const W={t:{n:'Trophies',s:'Trophies',ic:'cup',d:'Trophies won in every kind of race',u:['trophy','trophies'],go:'Race now'},c:{n:'The Climb',s:'The Climb',ic:'hill',d:'Highest stage ever reached',u:['stage','stages'],go:'Climb now'},
- cw:{n:'Climb this week',s:'Climb this week',ic:'time',d:'Highest stage this week',u:['stage','stages'],go:'Climb now'},m:{n:'Endless levels',s:'Levels',ic:'up',d:'All your endless levels together',u:['level','levels'],go:'Race now'}};
+ cw:{n:'Climb this week',s:'Climb this week',ic:'time',d:'Highest stage this week',u:['stage','stages'],go:'Climb now'}};
 const some=(w,v)=>`${fmtInt(v)} ${W[w].u[v===1?0:1]}`,hex=c=>'#'+(c>>>0).toString(16).padStart(6,'0').slice(-6),lg=v=>{const l=leagueOf(v);return`<span class="lw-g">${leagueBadge(v,22)}${esc(l.n)}</span>`},climbs=w=>w[0]==='c';
 const worth=(w,v)=>climbs(w)?`<small>Stage</small>${fmtInt(v)}`:fmtInt(v);
 const nav=on=>`<nav class="lb-nav" aria-label="Lists">${[...KINDS.map(k=>[k,W[k].s,W[k].ic]),['road','Roads','road']].map(([k,t,i])=>`<button data-a="list" data-v="${k}" class="${k===on?'on':''}" ${k===on?'aria-current="page"':''}>${ico(i)}<span>${t}</span></button>`).join('')}</nav>`;

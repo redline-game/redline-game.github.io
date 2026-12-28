@@ -204,4 +204,4 @@ button.tile:hover{transform:translateY(-5px)}button.tile:hover img,.tp2:hover im
 .tabs .gph{margin-left:auto;color:#fff}.phc{position:fixed;inset:0;z-index:60;display:grid;place-items:center;align-content:center;gap:14px;background:rgba(8,6,20,.88);padding:16px}.phc img{max-width:min(92vw,1100px);max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px);border-radius:8px;box-shadow:0 10px 50px #000}.phc div{display:flex;gap:12px}
 .lobby .det .acts .btn{min-width:0;padding-left:12px;padding-right:12px;white-space:nowrap}.lobby .det .acts{flex-wrap:nowrap}.lobby .det .acts .btn.big{font-size:clamp(14px,1.35vw,20px)}
 @media(max-height:700px) and (min-height:501px){.p-garage .cc.ds img,.p-garage .cc.ds .dn0{height:32px}.p-garage .cc.ds>span{padding:3px 8px 5px}.dsg{gap:5px}.dsk{min-height:32px}}
-@media(max-height:720px) and (min-height:501px){.chl{gap:12px}.chl header{margin-bottom:7px}.p-chal .ccard{padding-top:12px;padding-bottom:12px}}
+@media(max-height:720px) and (min-height:501px){.chl{gap:12px}.chl header{margin-bottom:7px}.t-today .ccard{padding-top:12px;padding-bottom:12px}}

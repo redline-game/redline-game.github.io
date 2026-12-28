@@ -27,7 +27,7 @@
  .ev-a>.ev-p{flex:1 0 52px;min-height:52px}.ev-a .k-tabs button{min-height:29px}.ev-a .ev-f{display:none}.ev-a .ev-m li{padding:3px 6px;font-size:12px}.ev-a .k-go{min-height:40px}.ev-y{font-size:13px}.ev-b .lb-0{padding:0;min-height:0}.ev-b .lb-0>.ic{width:26px;height:26px}.ev-b footer{display:none}.ev-b{overflow:hidden}.ev-b header .k-btn{min-height:30px}
  /* stunt parks, rivals, challenges, build */
  .pk .k-go{min-height:40px}.pk-l>.pk-p{flex-basis:44px;min-height:44px}.pk .k-pick{min-height:38px}.rv-g .k-go,.rv-g .k-pick{min-height:40px}.rv-p{flex-basis:52px;min-height:52px}
- .p-chal .cg{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));justify-items:stretch;overflow:visible;gap:8px}.p-chal .ccard{min-width:0;width:auto;padding:9px 11px}.p-chal .ccard h2{font-size:15px}.p-chal .body{overflow-y:auto}
+ .t-today .cg{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));justify-items:stretch;overflow:visible;gap:8px}.t-today .ccard{min-width:0;width:auto;padding:9px 11px}.t-today .ccard h2{font-size:15px}.t-today .body{overflow-y:auto}
  .srow{padding:7px 0}.stabs button{min-height:34px!important}
  .slo{bottom:6px;padding:6px 8px 6px 12px}.pcd{top:44px}
 }
