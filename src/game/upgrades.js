@@ -1,6 +1,6 @@
 // The shop: twelve parts for every car, five stages each. One list for the physics and for the pages, so what the shop says is what the car does.
 // Off in friend races and car fights, so those stay even.
-import {CARS} from '../sim/car.js';import {S} from './store.js';
+import {EDITIONS} from '../sim/editions.js';import {CARS} from '../sim/car.js';import {S} from './store.js';
 export const STEPS=5;
 // g: shelf, n: name, d: what it does, i: icon, v: where the garage camera looks, w: price factor
 export const PARTS={
@@ -26,6 +26,7 @@ export const SECRET={
  falkner:{n:'Widowmaker boost',d:'Nitro pushes 25% harder and lasts 25% longer',f:o=>{o.np=(o.np||1)*1.25;o.tank=(o.tank||1)*1.25}},
  kaido:{n:'Night runner',d:'Drifting fills the nitro faster, and it comes back by itself twice as fast',f:o=>{o.gd=1.6;o.gs=2}},
  arden:{n:'Storm battery',d:'Hard braking fills the nitro',f:o=>{o.gb=.3}}};
+for(const id in EDITIONS){const x=SECRET[EDITIONS[id].of];if(x)SECRET[id]=x}
 export const known=id=>!!(SECRET[id]&&S.seen?.[id]);
 // after an event: true the first time a secret comes out
 export const reveal=id=>{if(!SECRET[id]||known(id))return false;(S.seen||(S.seen={}))[id]=1;return true};

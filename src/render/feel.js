@@ -1,11 +1,11 @@
 // What makes a car feel heavy, fast and solid: body movement on its springs, sparks, air rushing past, tricks, and rivals that fade when they block the view.
 // Everything here is only drawn. Nothing changes how the car drives.
-import * as THREE from 'three';
+import {like} from '../sim/editions.js';import * as THREE from 'three';
 import {clamp,damp,smooth} from '../core/util.js';import {LITE,ECO} from '../core/quality.js';
 const V3=THREE.Vector3;
 // how softly each car sits: soft old cars lean and dive a lot, hypercars stay flat. hz: how quickly the body swings back
 // third: the same for diving and squatting
-const SOFT={norden:[1.6,1.6,.3],arden:[1.1,2.3,.7],kestrel:[.95,2.3,.9],solenne:[.95,2.6,1.2],vortex:[.95,2.6,1],strada:[1.15,2.2,.6],ironvale:[1.7,1.7,.5],rf180:[1.3,1.9,.2],marlow:[1.5,1.7,.4],corvane:[.95,2.4,1],halden:[.7,2.8,1.4],brannock:[1.65,1.7,.5],harrow:[1.9,1.5,.2],falkner:[1.4,1.8,.4],kaido:[1.25,2,.4],ravento:[.95,2.5,1],seraph:[1,2.4,1],monarch:[.9,2.7,1.2]};
+const SOFT=like({norden:[1.6,1.6,.3],arden:[1.1,2.3,.7],kestrel:[.95,2.3,.9],solenne:[.95,2.6,1.2],vortex:[.95,2.6,1],strada:[1.15,2.2,.6],ironvale:[1.7,1.7,.5],rf180:[1.3,1.9,.2],marlow:[1.5,1.7,.4],corvane:[.95,2.4,1],halden:[.7,2.8,1.4],brannock:[1.65,1.7,.5],harrow:[1.9,1.5,.2],falkner:[1.4,1.8,.4],kaido:[1.25,2,.4],ravento:[.95,2.5,1],seraph:[1,2.4,1],monarch:[.9,2.7,1.2]});
 // a smooth shake: the same moment always gives the same value, so it never looks like single jumps
 export const jitter=(t,k)=>(Math.sin(t*61+k*2.1)+Math.sin(t*97+k*4.7)*.7+Math.sin(t*139+k*7.3)*.4)/2.1;
 export class Body{

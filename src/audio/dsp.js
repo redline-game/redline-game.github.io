@@ -1,5 +1,6 @@
 // Sound workshop, plain arithmetic with no browser parts: it runs in a worker while the menu is open, and in node for tests.
 // Cars and the world are built only from the recordings in public/snd (see ASSETS.md). Menu sounds are synthesised here, music in score.js.
+import {like} from '../sim/editions.js';
 export const SR=32000;
 const TAU=Math.PI*2,clamp=(x,a,b)=>x<a?a:x>b?b:x;
 export const rnd=s=>{let a=s>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}};
@@ -55,6 +56,7 @@ export const VOICES={
 export const BANDS=[.13,.25,.42,.66,.96];
 const REC={engine:[88,2],low:[70.3,2],idle:[43,2],r8:[172,5],v10:[290,2.5],v12:[140,3]};
 // one loop of one car at one engine speed
+like(VOICES);
 export function engine(R,id,b,red,ch=0){const V=VOICES[id],rpm=red*BANDS[b],cyc=120/rpm,n=Math.round(Math.max(1,Math.round(1.5/cyc))*cyc*SR),N=n+FD,o=new Float32Array(N),rev=rpm/60;
  V.ord.forEach(([k,g,s,w],i)=>{if(b===0&&s==='low')s='idle';g*=w?w[b]:1;if(!g||!R[s])return;const f=REC[s][0],r=rev*k/f;const x=read(R[s],r,.31+i*.77+ch*1.13,N);add(o,gain(x,g/rms(x)))});
  // the rough edge of gas and metal that does not change pitch with the engine

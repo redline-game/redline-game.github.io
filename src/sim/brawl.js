@@ -1,6 +1,6 @@
 // Car fights: up to six cars in a bowl with open edges. Ram the others, push them over the edge, use your car's own power.
 // Everything here is plain numbers, so a whole fight can be tried out without drawing it. Angles: yaw 0 looks along +z, steer +1 is left.
-import {CARS} from './car.js';import {clamp,damp,wrap} from '../core/util.js';
+import {like} from './editions.js';import {CARS} from './car.js';import {clamp,damp,wrap} from '../core/util.js';
 const PI=Math.PI,G=22,CR=1.12,OFF=1.2,rad=d=>d*PI/180,DR=22,DZ=31,Q4=[[1,0],[-1,0],[0,1],[0,-1],[0,0]],polar=(n,r,o=0)=>Array.from({length:n},(_,i)=>[Math.sin((i+o)*2*PI/n)*r,Math.cos((i+o)*2*PI/n)*r]);
 // R: edge, flat: level middle, rise: how high the edge is, gaps: [middle, half width] in radians where there is no wall, pit: hole in the middle
 export const ARENAS={
@@ -31,7 +31,7 @@ export const POWERS={
  // these three share a power with an older car
  marlow:{k:'whirl',n:'Tail whip',d:'One fast turn on the spot that throws everyone close'},corvane:{k:'ram',n:'Ram',d:'A burst forward that hits almost twice as hard'},halden:{k:'over',n:'Overdrive',d:'Three seconds of far more speed'},
  brannock:{k:'ram',n:'Ram',d:'A burst forward that hits almost twice as hard'},harrow:{k:'slam',n:'Slam',d:'Jump, and land with a shock wave'},
- falkner:{k:'whirl',n:'Tail whip',d:'One fast turn on the spot that throws everyone close'},kaido:{k:'magnet',n:'Magnet',d:'Pulls rivals in, then throws them away'},ravento:{k:'over',n:'Overdrive',d:'Three seconds of far more speed'},seraph:{k:'shock',n:'Shock',d:'Cuts the engines of everyone near'},monarch:{k:'blast',n:'Blast',d:'A wave that pushes everyone away'}};
+ falkner:{k:'whirl',n:'Tail whip',d:'One fast turn on the spot that throws everyone close'},kaido:{k:'magnet',n:'Magnet',d:'Pulls rivals in, then throws them away'},ravento:{k:'over',n:'Overdrive',d:'Three seconds of far more speed'},seraph:{k:'shock',n:'Shock',d:'Cuts the engines of everyone near'},monarch:{k:'blast',n:'Blast',d:'A wave that pushes everyone away'}};like(POWERS);
 const loc=(b,x,z)=>{const s=Math.sin(b.a||0),k=Math.cos(b.a||0),X=x-b.x,Z=z-b.z;return[X*k-Z*s,X*s+Z*k]};
 // how good the computer cars are, for level 0 easy, 1 normal, 2 hard, 3 expert, 4 insane and anything between: seconds to react, how far off they aim, how hard their hits are, how often they use a power in time
 const LV5={see:[.38,.19,.12,.08,.05],aim:[.45,.2,.1,.05,.02],hit:[.65,.9,1.02,1.16,1.3],pw:[.4,.75,1,1,1]},NAMED=['easy','normal','hard','expert','insane'];

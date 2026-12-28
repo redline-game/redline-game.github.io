@@ -1,5 +1,5 @@
 // 6-DOF car: four sprung wheels, combined-slip tyres, real clutch, gearbox and limited-slip diff. Fixed 240 Hz, no rendering code.
-import {clamp,lerp,damp,smooth} from '../core/util.js';
+import {EDITIONS,like} from './editions.js';import {clamp,lerp,damp,smooth} from '../core/util.js';
 // one pull for the whole circuit, on the ground and in the air, so nothing changes when the wheels leave the road
 export const FALL=14.5;
 export const CARS={
@@ -60,6 +60,8 @@ export const CARS={
 };
 // how each car answers the wheel. g: the most the tyres can hold sideways (in g), quick: how fast that force builds, lead: how far the nose points into the bend (radians), lean: share of the cornering force that leans the body, slide: how far it hangs out in a drift
 const FEEL={kestrel:[2.9,1.12,.036,.85,1],solenne:[2.95,1.05,.03,.8,.82],vortex:[2.95,1.2,.036,.8,1.05],strada:[2.55,1.05,.04,.8,.92],ironvale:[2.15,.95,.05,.8,.96],norden:[2.45,1.22,.046,.78,1.02],arden:[2.7,1.02,.032,.62,.88],rf180:[2.2,1.1,.048,.72,.92],marlow:[2.2,1,.048,.85,1],corvane:[2.93,1.14,.036,.8,1],halden:[3.05,1.26,.028,.45,.8],brannock:[2.25,.98,.05,.8,1.02],harrow:[2.35,1.2,.048,.82,1.04],falkner:[2.3,1.12,.05,.8,1.04],kaido:[2.5,1.14,.042,.78,.98],ravento:[2.94,1.15,.034,.8,.95],seraph:[2.92,1.06,.03,.78,.84],monarch:[3.0,1.22,.032,.78,1]};
+// the legends start as a copy of another car, with a stronger engine, less weight and more grip
+for(const[id,e]of Object.entries(EDITIONS)){const b=CARS[e.of],w=e.d?.wide||0;CARS[id]={...b,id,name:e.name,cls:e.cls,desc:e.desc,legend:true,art:e.art,d:e.d,power:b.power*e.pw,m:Math.round(b.m*e.kg),I:b.I.map(v=>v*e.kg),tq:b.tq.map(([r,t])=>[r,t*e.pw]),mu:b.mu.map(v=>v*e.g),box:[b.box[0],b.box[1],b.box[2]+w*.6]}}like(FEEL);
 for(const k in CARS){const[g,quick,lead,lean,slide]=FEEL[k];CARS[k].feel={g,quick,lead,lean,slide}}
 const EVEN={g:2.4,quick:1,lead:.04,lean:.5,slide:1};
 // every car: a fifth more engine, longer gearing and less drag, so they pull harder and keep pulling

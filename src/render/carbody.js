@@ -1,7 +1,7 @@
 // Turns a car model with dozens of small parts into one or a few meshes, all drawn by one shader:
 // wheels, steering, rear wing, lamps, paint finish, stripes and crash marks are handled inside that shader.
-import * as THREE from 'three';
-import {model,noiseTex} from './assets.js';import {matte} from './cheap.js';import {LITE,ECO} from '../core/quality.js';
+import {like} from '../sim/editions.js';import * as THREE from 'three';
+import {model,noiseTex} from './assets.js';import {matte} from './cheap.js';import {LITE,ECO} from '../core/quality.js';import {bend,build as bolt} from './kit.js';import {blank} from './designs.js';
 const V3=THREE.Vector3,M4=THREE.Matrix4,WN=['FL','FR','RL','RR'];
 // what a corner belongs to (attribute aW): 0 body, 1-4 wheels, 5-8 brake calipers, 9 steering wheel, 10 rear wing, 11 cabin that is swapped for a better one in first person
 export const STEER=9,WING=10,CABIN=11;
@@ -66,21 +66,24 @@ async function build(S){const root=await model(S.model);root.updateMatrixWorld(t
    for(const j of t){const id=j+(r===rule?0:r.k||r.w?(r.w||0)*1e7+1e7:3e8);let q=seen.get(id);if(q===undefined){q=b.P.length/3;seen.set(id,q);b.P.push(P[j*3],P[j*3+1],P[j*3+2]);n.fromBufferAttribute(B,j).applyMatrix3(nm);if(wi>=0){const x=n.x*cs+n.z*sn;n.z=-n.x*sn+n.z*cs;n.x=x}n.normalize();b.N.push(n.x*127,n.y*127,n.z*127,0);
      let c=r.c||[mt.color.r,mt.color.g,mt.color.b],ro=r.r??mt.roughness,me=r.m??mt.metalness;if(!r.c&&Q)c=[c[0]*Q.getX(j),c[1]*Q.getY(j),c[2]*Q.getZ(j)];if(r.b&&T){const u=T.getX(j),y=T.getY(j);if(cp)c=c.map((x,k)=>x*lin(cp(u,y,k)));if(rp){ro*=rp(u,y,1);me*=rp(u,y,2)}}
      b.C.push(...c.map(x=>Math.sqrt(Math.min(1,x))*255),(r.a??(r.p?1:0))*255);b.K.push(ro*255,me*255,(r.k||0)*25.5,r.t?255:0);b.W.push(w||r.w||0);b.U.push(T?T.getX(j):0,T?T.getY(j):0)}b.I.push(q)}}}
+ // the legends: the finished body is bent into its new shape, then wings and the rest are bolted on
+ let kit=null,bd=null,own=null;if(S.d){own=new THREE.Box3();const h=[...G.values()].reduce((m,b)=>{for(let i=1;i<b.P.length;i+=3)if(b.P[i]>m)m=b.P[i];return m},0);bd=bend(S.d,S.wb,h);const tris=[];for(const[k,b]of G){for(let i=0;i<b.W.length;i++){const w=b.W[i];if(w>0&&w<9)continue;const p=bd([b.P[i*3],b.P[i*3+1],b.P[i*3+2]]);b.P[i*3]=p[0];b.P[i*3+1]=p[1];b.P[i*3+2]=p[2];own.expandByPoint(v.set(...p))}if(k!=='glass')for(const i of b.I)if(!b.W[i])tris.push(b.P[i*3],b.P[i*3+1],b.P[i*3+2])}
+  if(S.d.kit){kit=bolt(S.d.kit,tris,{hw:Math.min(own.max.x,1.12),z0:own.min.z,z1:own.max.z},S.wb);const b=grp('flat'),o=b.P.length/3;for(const k of['P','N','C','K','W','U'])b[k]=b[k].concat(kit[k]);b.I=b.I.concat(kit.I.map(i=>i+o))}}
  // parts that only need colours ride along with the first picture, so they cost no extra draw
  const keys=[...G.keys()].filter(k=>k[0]==='t').sort();if(G.has('flat')&&keys.length){const a=G.get(keys[0]),f=G.get('flat'),o=a.P.length/3;for(const k of['P','N','C','K','W','U'])a[k]=a[k].concat(f[k]);a.I=a.I.concat(f.I.map(i=>i+o));G.delete('flat')}
  const bb=new THREE.Box3(),parts=[];let glass=null;for(const[k,b]of G){const g=pack(b,k[0]==='t');if(k==='glass')glass=g;else{parts.push({geo:g,tex:b.tex,mask:b.mask||0});bb.union(g.boundingBox)}}
- const sw=sb.isEmpty()?null:sb.getCenter(new V3());if(sw)sw.z+=zs;let far=null;try{far=farBody(await model(S.model+'_far'),zs,at)}catch{}
- return{parts,glass,wheels:at,rad,zs,box:bb,sw,far}}
+ const sw=sb.isEmpty()?null:sb.getCenter(new V3());if(sw)sw.z+=zs;let far=null;try{far=farBody(await model(S.model+'_far'),zs,at,bd,kit)}catch{}
+ return{parts,glass,wheels:at,rad,zs,box:own||bb,sw,far,bend:bd}}
 function pack(b,uv){const g=new THREE.BufferGeometry(),n=b.P.length/3,q=(a,T,s,norm)=>new THREE.BufferAttribute(T.from(a,x=>Math.round(x)),s,norm);g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b.P),3));g.setAttribute('normal',q(b.N,Int8Array,4,true));g.setAttribute('color',q(b.C,Uint8Array,4,true));g.setAttribute('aK',q(b.K,Uint8Array,4,true));const W=new Uint8Array(n*4);for(let i=0;i<n;i++)W[i*4]=b.W[i];g.setAttribute('aW',new THREE.BufferAttribute(W,4,false));if(uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(b.U),2));g.setIndex(new THREE.BufferAttribute(n>65535?new Uint32Array(b.I):new Uint16Array(b.I),1));g.computeBoundingBox();g.computeBoundingSphere();return g}
 // the simple car for further away (tools/make-far.mjs), given the same corner data as the full one
-function farBody(root,zs,at){let m;root.traverse(o=>{if(o.isMesh)m=o});const g=m.geometry,A=g.attributes.position,N=g.attributes.normal,C=g.attributes.color,R=g.attributes.uv,X=g.attributes.uv1,b={P:[],N:[],C:[],K:[],W:[],U:[],I:Array.from(g.index.array)};for(let i=0;i<A.count;i++){const wh=X.getX(i)>0,x=A.getX(i),z=A.getZ(i),k=wh?(X.getY(i)>0?0:2)+(x>0?0:1):-1,c=[C.getX(i),C.getY(i),C.getZ(i)],tail=c[0]>.4&&c[1]<.2&&R.getY(i)>.9&&C.getW(i)<.1;b.P.push(x,A.getY(i),wh?z-X.getY(i)+at[k][2]:z+zs);b.N.push(N.getX(i)*127,N.getY(i)*127,N.getZ(i)*127,0);b.C.push(...(tail?[.4,.063,.09]:c).map(v=>v*255),C.getW(i)*255);b.K.push(R.getX(i)*255,tail?0:R.getY(i)*255,tail?25.5:0,0);b.W.push(k+1)}return pack(b,false)}
+function farBody(root,zs,at,bd,kit){let m;root.traverse(o=>{if(o.isMesh)m=o});const g=m.geometry,A=g.attributes.position,N=g.attributes.normal,C=g.attributes.color,R=g.attributes.uv,X=g.attributes.uv1,b={P:[],N:[],C:[],K:[],W:[],U:[],I:Array.from(g.index.array)};for(let i=0;i<A.count;i++){const wh=X.getX(i)>0,x=A.getX(i),z=A.getZ(i),k=wh?(X.getY(i)>0?0:2)+(x>0?0:1):-1,c=[C.getX(i),C.getY(i),C.getZ(i)],tail=c[0]>.4&&c[1]<.2&&R.getY(i)>.9&&C.getW(i)<.1;b.P.push(x,A.getY(i),wh?z-X.getY(i)+at[k][2]:z+zs);b.N.push(N.getX(i)*127,N.getY(i)*127,N.getZ(i)*127,0);b.C.push(...(tail?[.4,.063,.09]:c).map(v=>v*255),C.getW(i)*255);b.K.push(R.getX(i)*255,tail?0:R.getY(i)*255,tail?25.5:0,0);b.W.push(k+1)}if(bd)for(let i=0;i<b.W.length;i++)if(!b.W[i]){const p=bd([b.P[i*3],b.P[i*3+1],b.P[i*3+2]]);b.P[i*3]=p[0];b.P[i*3+1]=p[1];b.P[i*3+2]=p[2]}if(kit){const o=b.P.length/3;for(const k of['P','N','C','K','W'])b[k]=b[k].concat(kit[k]);b.I=b.I.concat(kit.I.map(i=>i+o))}return pack(b,false)}
 
 // ---- the shader ----
-export const carUniforms=B=>({uW:{value:[0,1,2,3].map(()=>new THREE.Vector4())},uA:{value:B.wheels.map(p=>new V3(...p))},uB:{value:new M4()},uSw:{value:B.sw?B.sw.clone():new V3()},uWg:{value:new THREE.Vector4(0,1,0,0)},/* tail, head, steering, cabin swapped */uL:{value:new THREE.Vector4(.3,.3,0,0)},uPaint:{value:new THREE.Color(0x8e2f74)},uFin:{value:new THREE.Vector4(...GLOSS)},uSt:{value:0},uSc:{value:new THREE.Color(1,1,1)},uRim:{value:new THREE.Vector4(0,0,0,0)},uBox:{value:new THREE.Vector2(B.box.min.y,B.box.max.y)},/* marks: left, right, front, back */uDm:{value:new THREE.Vector4()},uNz:{value:null}});
-const VP=`attribute vec4 aK,aW;varying vec4 vC,vK;varying vec3 vP;uniform vec4 uW[4],uL,uWg;uniform vec3 uA[4],uSw;uniform mat4 uB;
+export const carUniforms=B=>({uW:{value:[0,1,2,3].map(()=>new THREE.Vector4())},uA:{value:B.wheels.map(p=>new V3(...p))},uB:{value:new M4()},uSw:{value:B.sw?B.sw.clone():new V3()},uWg:{value:new THREE.Vector4(0,1,0,0)},/* tail, head, steering, cabin swapped */uL:{value:new THREE.Vector4(.3,.3,0,0)},uPaint:{value:new THREE.Color(0x8e2f74)},uFin:{value:new THREE.Vector4(...GLOSS)},uSt:{value:0},uSc:{value:new THREE.Color(1,1,1)},uRim:{value:new THREE.Vector4(0,0,0,0)},uBox:{value:new THREE.Vector2(B.box.min.y,B.box.max.y)},/* marks: left, right, front, back */uDm:{value:new THREE.Vector4()},uNz:{value:null},/* the design: its picture; on, metal, glow, roughness; colour; time */uDt:{value:blank()},uDs:{value:new THREE.Vector4()},uDc:{value:new THREE.Color(1,1,1)},uTm:{value:0}});
+const VP=`attribute vec4 aK,aW;varying vec4 vC,vK;varying vec3 vP,vNo;uniform vec4 uW[4],uL,uWg;uniform vec3 uA[4],uSw;uniform mat4 uB;
 vec3 rx(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x,c*p.y-s*p.z,s*p.y+c*p.z);}vec3 ry(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);}vec3 rz(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x-s*p.y,s*p.x+c*p.y,p.z);}
 `;
-const FP=`varying vec4 vC,vK;varying vec3 vP;uniform vec4 uL,uFin,uRim,uDm;uniform vec3 uPaint,uSc;uniform vec2 uBox;uniform float uSt;uniform sampler2D uNz;float gP,gK,gS;
+const FP=`varying vec4 vC,vK;varying vec3 vP,vNo;uniform sampler2D uDt;uniform vec4 uDs;uniform vec3 uDc;uniform float uTm;float gD=0.;uniform vec4 uL,uFin,uRim,uDm;uniform vec3 uPaint,uSc;uniform vec2 uBox;uniform float uSt;uniform sampler2D uNz;float gP,gK,gS;
 `;
 // standard paint: roughness, metal, clear coat, pearl
 export const GLOSS=[.34,.6,1,0];
@@ -89,7 +92,7 @@ const ids={};
 export function carMaterial(U,{tex=null,mask=0,glass=false}={}){const hi=!LITE,o={vertexColors:true,roughness:1,metalness:1,envMapIntensity:glass?1.7:1.2,side:THREE.DoubleSide};if(tex&&!glass){o.map=tex.map;if(tex.normalMap&&!ECO)o.normalMap=tex.normalMap;if(tex.roughnessMap||tex.metalnessMap){o.roughnessMap=tex.roughnessMap;o.metalnessMap=tex.metalnessMap}}
  if(glass){o.transparent=true;o.depthWrite=false}const phys=hi&&!glass;if(phys){o.clearcoat=1;o.clearcoatRoughness=.045}const m=phys?new THREE.MeshPhysicalMaterial(o):new THREE.MeshStandardMaterial(o);m.forceSinglePass=true;m.name=glass?'car-glass':'car';if(glass)m.userData.win=true;U.uNz.value||=noiseTex();
  const kind=['car',glass?1:0,mask,o.map?1:0,o.normalMap?1:0,o.roughnessMap?1:0].join('');m.uuid=ids[kind]||(ids[kind]=THREE.MathUtils.generateUUID());
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=VP+s.vertexShader.replace('#include <color_vertex>','vC=color;vK=aK;vP=position;int wi=int(aW.x+.5);int wk=wi>0&&wi<9?(wi-1)%4:-1;').replace('#include <beginnormal_vertex>',`vec3 objectNormal=normal;
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=VP+s.vertexShader.replace('#include <color_vertex>','vC=color;vK=aK;vP=position;vNo=normal;int wi=int(aW.x+.5);int wk=wi>0&&wi<9?(wi-1)%4:-1;').replace('#include <beginnormal_vertex>',`vec3 objectNormal=normal;
 if(wk>=0){if(wi<5)objectNormal=rx(objectNormal,uW[wk].x);objectNormal=mat3(uB)*ry(objectNormal,uW[wk].y);}else if(wi==9)objectNormal=rx(rz(rx(objectNormal,.42),uL.z),-.42);else if(wi==10)objectNormal=rx(objectNormal,uWg.x);`).replace('#include <begin_vertex>',`vec3 transformed=position;
 if(wk>=0){vec3 q=position-uA[wk];if(wi<5)q=rx(q,uW[wk].x);q=ry(q,uW[wk].y)+uA[wk];q.y+=uW[wk].z;transformed=(uB*vec4(q,1.)).xyz;}else if(wi==9)transformed=uSw+rx(rz(rx(position-uSw,.42),uL.z),-.42);else if(wi==10)transformed=vec3(0.,uWg.yz)+rx(position-vec3(0.,uWg.yz),uWg.x);`).replace('#include <fog_vertex>','#include <fog_vertex>\nif(uL.w>.5&&(wi==9&&uL.w<1.5||wi==11))gl_Position=vec4(2.,2.,2.,1.);');
   s.fragmentShader=FP+(glass?glassFrag(s.fragmentShader):bodyFrag(s.fragmentShader,mask,hi))};m.customProgramCacheKey=()=>kind;return m}
@@ -110,27 +113,31 @@ const bodyFrag=(f,mask,hi)=>f.replace('#include <color_fragment>',`gK=floor(vK.z
  ${mask===1?'diffuseColor.r=mix(diffuseColor.r,min(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)*1.15),tx);':'diffuseColor.g=mix(diffuseColor.g,min(diffuseColor.g,max(diffuseColor.r,diffuseColor.b)),tx);'}
  if(gP>.01){vec3 pt=uPaint;if(uSt>.5){vec3 fn=normalize(cross(dFdx(vP),dFdy(vP)));float ax=abs(vP.x),hy=(vP.y-uBox.x)/(uBox.y-uBox.x),e=fwidth(ax)+.002,up=smoothstep(.12,.3,abs(fn.y)+abs(fn.z)*.75),q;
   if(uSt>3.5)q=1.-smoothstep(.40,.408,hy);else if(uSt>2.5)q=(smoothstep(.27,.275,hy)-smoothstep(.335,.34,hy))*smoothstep(.55,.6,ax);else if(uSt>1.5)q=(1.-smoothstep(.2-e,.2+e,ax))*up;else q=smoothstep(.07-e,.07+e,ax)*(1.-smoothstep(.27-e,.27+e,ax))*up;pt=mix(pt,uSc,q);}
+  /* the design lies on the sides seen from the side and on the top seen from above. Its edge is cut into the paint: dark on one side, light on the other */
+  if(uDs.x>.5){float tp=smoothstep(.5,.62,abs(vNo.y)),zz=(vP.z+2.7)/5.4;vec2 us=vec2(zz,min(.443,(1.35-vP.y)/2.7)),ut=vec2(zz,.4445+abs(vP.x)/2.7);vec2 sh=vec2(.0006,.0014);float a=mix(texture2D(uDt,us).r,texture2D(uDt,ut).r,tp),b=mix(texture2D(uDt,us-sh).r,texture2D(uDt,ut-sh).r,tp);float fr=1.-smoothstep(.78,.93,abs(vNo.z));gD=a*fr;float cut=(b-a)*fr;pt=mix(pt,uDc,gD);pt*=1.-.55*max(0.,cut);pt+=vec3(.10)*max(0.,-cut)*(1.-uDs.z);}
   diffuseColor.rgb=mix(diffuseColor.rgb,pt,gP);}`)
  .replace('#include <roughnessmap_fragment>',`float roughnessFactor=vK.x;
 #ifdef USE_ROUGHNESSMAP
  vec4 rmT=texture2D(roughnessMap,vRoughnessMapUv);roughnessFactor=mix(roughnessFactor,rmT.g,tx);
 #endif
- roughnessFactor=mix(roughnessFactor,uFin.x,gP);`)
+ roughnessFactor=mix(roughnessFactor,mix(uFin.x,uDs.w,gD),gP);`)
  .replace('#include <metalnessmap_fragment>',`float metalnessFactor=vK.y;
 #ifdef USE_METALNESSMAP
  metalnessFactor=mix(metalnessFactor,rmT.b,tx);
 #endif
- metalnessFactor=mix(metalnessFactor,uFin.y,gP);
+ metalnessFactor=mix(metalnessFactor,mix(uFin.y,uDs.y,gD),gP);
  if(gK==3.&&uRim.w>.5){float rk=mix(1.,smoothstep(.3,.6,metalnessFactor),tx);diffuseColor.rgb=mix(diffuseColor.rgb,uRim.rgb,rk);roughnessFactor=mix(roughnessFactor,.3,rk);metalnessFactor=mix(metalnessFactor,.75,rk);}
  // crash marks: a few thin dark scuffs low on the side that was hit, and a little dust near the ground. Never a pattern over the whole car
  float dm=uDm.x+uDm.y+uDm.z+uDm.w;if(dm>.01){float hx=uDm.x*smoothstep(.45,.85,vP.x)+uDm.y*smoothstep(.45,.85,-vP.x)+uDm.z*smoothstep(1.1,1.9,vP.z)+uDm.w*smoothstep(1.1,1.9,-vP.z);
   vec2 su=vec2(vP.z*.35+vP.x*.35,vP.y*7.+vP.z*.22),sv=vP.zy*vec2(.9,1.4)+vP.x;float a=texture2D(uNz,su/64.*4.).g,b=texture2D(uNz,sv/64.*2.).g,low=1.-smoothstep(.15,.75,vP.y);
   gS=smoothstep(.66,.71,a+hx*.05)*smoothstep(.56,.38,b)*min(1.,hx)*smoothstep(.95,.6,vP.y)*.7;float du=clamp(min(1.,dm*.5)*(.25+low*.75)*smoothstep(.35,.7,b)*.75,0.,.6);
   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.25+vec3(.018),gS);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.115,.10),du);roughnessFactor=mix(roughnessFactor,.75,max(gS,du));metalnessFactor*=1.-max(gS*.6,du);gP*=1.-max(gS,du*.8);}`)
- .replace('#include <emissivemap_fragment>',`if(gK==1.)totalEmissiveRadiance+=vec3(1.,.004,.010)*uL.x;else if(gK==4.)totalEmissiveRadiance+=vec3(1.,.004,.010)*uL.x*.34*step(.42,fract(vP.y*34.));else if(gK==2.)totalEmissiveRadiance+=vec3(.92,.95,1.)*uL.y;
+ .replace('#include <emissivemap_fragment>',`if(gK==1.)totalEmissiveRadiance+=vec3(1.,.004,.010)*uL.x;else if(gK==4.)totalEmissiveRadiance+=vec3(1.,.004,.010)*uL.x*.34*step(.42,fract(vP.y*34.));else if(gK==2.)totalEmissiveRadiance+=vec3(.92,.95,1.)*uL.y;else if(gK==5.)totalEmissiveRadiance+=uDc*2.2;
+ if(gD*uDs.z>.01)totalEmissiveRadiance+=uDc*gD*gP*uDs.z*(1.15+.55*sin(vP.z*2.6-uTm*2.4));
  float nv=saturate(abs(dot(normal,normalize(vViewPosition))));
  // depth of colour: metal flakes look deeper towards the edge, pearl shifts to a neighbouring colour
  if(gP>.01){vec3 dp=diffuseColor.rgb*mix(.62,1.12,nv);dp=mix(dp,mix(dp,dp.brg*1.1+vec3(.05,.04,.08),.75),uFin.w*(1.-nv)*(1.-nv)*1.4);`+(hi?'':'dp=max(vec3(0.),mix(vec3(dot(dp,vec3(.3,.59,.11))),dp,1.18))*.8;')+`diffuseColor.rgb=mix(diffuseColor.rgb,dp,gP);}`)
+ .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+(hi?`if(uDs.x>.5&&gP>.5){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),R1=cross(sy,normal),R2=cross(normal,sx);float hx=dFdx(gD),hy=dFdy(gD),dt=dot(sx,R1);normal=normalize(abs(dt)*normal+sign(dt)*(hx*R1+hy*R2)*.0035);}`:''))
  .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n'+(hi?'material.clearcoat*=gP*uFin.z;':''))
  .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+(hi?`{${SKY}
 #ifdef USE_CLEARCOAT
@@ -154,6 +161,6 @@ export function onSurface(parts,x,y,s){let b=0;for(const{geo}of parts){const A=g
 
 // ---- cabins for first person (tools/make-cabins.mjs) ----
 // file, size, and where the driver's eye sits in that cabin and in this car. Cars that are not listed show the cabin of their own model
-const EYE_GT=[.42,1.06,-.658],CAB={brannock:['in_gt',.95,[.37,1.02,-.58]],strada:['in_gt',1,[.42,1.06,-.36]],rf180:['in_gt',.92,[.36,1.08,-.2]],kestrel:['in_gt',.9,[.33,.92,.24]],ironvale:['in_iv',1,null],norden:['in_gt',.95,[.37,1.1,-.2]],arden:['in_gt',.98,[.37,1.02,-.32]],marlow:['in_gt',.92,[.37,1.0,-.78]],corvane:['in_gt',.9,[.36,.93,-.12]],ravento:['in_gt',.92,[.42,.96,.2]],seraph:['in_gt',.95,[.4,1.0,.25]],monarch:['in_gt',.88,[.36,.92,.1]],kaido:['in_gt',.94,[.36,1.09,-.1]],falkner:['in_gt',.9,[.34,1.05,.02]]};
+const EYE_GT=[.42,1.06,-.658],CAB={brannock:['in_gt',.95,[.37,1.02,-.58]],strada:['in_gt',1,[.42,1.06,-.36]],rf180:['in_gt',.92,[.36,1.08,-.2]],kestrel:['in_gt',.9,[.33,.92,.24]],ironvale:['in_iv',1,null],norden:['in_gt',.95,[.37,1.1,-.2]],arden:['in_gt',.98,[.37,1.02,-.32]],marlow:['in_gt',.92,[.37,1.0,-.78]],corvane:['in_gt',.9,[.36,.93,-.12]],ravento:['in_gt',.92,[.42,.96,.2]],seraph:['in_gt',.95,[.4,1.0,.25]],monarch:['in_gt',.88,[.36,.92,.1]],kaido:['in_gt',.94,[.36,1.09,-.1]],falkner:['in_gt',.9,[.34,1.05,.02]]};like(CAB);
 const cabs={};
 export function cabin(S,zs){const c=CAB[S.id];/* open cockpit: only the driver's own helmet and arms go away */if(S.model==='apex'||S.model==='buggy')return Promise.resolve(new THREE.Group());if(!c)return Promise.resolve(null);return cabs[S.id]||(cabs[S.id]=(async()=>{const src=await model(c[0]),g=new THREE.Group(),k=c[1];src.updateMatrixWorld(true);const mats={};src.traverse(o=>{if(!o.isMesh)return;const geo=o.geometry.clone().applyMatrix4(o.matrixWorld);const n=o.name.replace(/_\d+$/,''),mt=o.material,q=mats[mt.name]||(mats[mt.name]=n==='screen'?new THREE.MeshBasicMaterial({map:mt.map,color:0xb8b8c4}):matte({map:mt.map,color:0xffffff,roughness:.72,metalness:0,envMapIntensity:c[0]==='in_gt'?1.5:1}));q.side=THREE.DoubleSide;const m=new THREE.Mesh(geo,q);m.name=n;if(n==='wheel'){geo.computeBoundingBox();const p=geo.boundingBox.getCenter(new V3()),a=c[0]==='in_iv'?-.46:-.42;geo.translate(-p.x,-p.y,-p.z).applyMatrix4(new M4().makeRotationX(-a));const t=new THREE.Group(),r=new THREE.Group();t.position.copy(p);t.rotation.x=a;r.name='turn';r.add(m);t.add(r);g.add(t)}else g.add(m)});g.scale.setScalar(k);if(c[2])g.position.set(...c[2].map((v,i)=>v-k*EYE_GT[i]));else g.position.z=zs;return g})().catch(()=>null))}

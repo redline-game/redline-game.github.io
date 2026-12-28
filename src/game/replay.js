@@ -1,8 +1,8 @@
 // Watching a drive again: puts the cars of a tape on the road, with cameras, sound, dust and weather. The tape itself: tape.js.
-import {Vector3} from 'three';import {CARS} from '../sim/car.js';import {TRICKS} from '../render/feel.js';import {ECO} from '../core/quality.js';import {clamp} from '../core/util.js';import {S} from './store.js';import {roadOf} from './ghostlink.js';import {Tape,Film,moments} from './tape.js';
+import {look} from '../ui/menulook.js';import {Vector3} from 'three';import {CARS} from '../sim/car.js';import {TRICKS} from '../render/feel.js';import {ECO} from '../core/quality.js';import {clamp} from '../core/util.js';import {S} from './store.js';import {roadOf} from './ghostlink.js';import {Tape,Film,moments} from './tape.js';
 const TK=Object.keys(TRICKS),V=()=>new Vector3();
 // ---- writing: called once per drawn frame while driving
-const paintOf=id=>S.paint[id]|0,lookOf=id=>({f:0,s:0,c:0,r:0,...(S.look?.[id]||{})});
+const paintOf=id=>S.paint[id]|0,lookOf=id=>look(id);
 export function begin(g){const o=g.o,r=g.r;if(!o||!r||o.rep||o.swap/* a replay knows one car for each driver */)return null;const others=[...g.remote].slice(0,5);
  return new Tape({route:o.route,...(r.my?{track:r.code||''}:{}),mode:o.mode,weather:o.weather==='change'?'change':g.gfx.wk,seed:(o.net?o.at:o.seed)||0,laps:r.laps||1,dur:o.dur||0,...(o.ko?{ko:1}:{}),date:Date.now()},[{id:'me',car:g.car.s.id,paint:paintOf(g.car.s.id),look:lookOf(g.car.s.id),name:S.name},...others.map(([id,x])=>({id,car:x.p.s.id,paint:x.pt||0,look:null,name:x.name}))])}
 const row={p:[0,0,0],q:[0,0,0,1]};

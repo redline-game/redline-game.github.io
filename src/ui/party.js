@@ -1,5 +1,5 @@
 // The page of the party modes, and the page after the driving school.
-import './party.css';import {PARTY,NETMINS} from '../game/party.js';import {RINGS,routeOf} from '../game/routes.js';import {S,save,bestKey,randomName} from '../game/store.js';import {choices,choose,chosen,paceOf,num} from '../game/skill.js';import {owned} from '../game/career.js';import {fmtInt} from '../core/util.js';import {CARS} from '../sim/car.js';import {LEVEL as BL,keyOf,isOpen} from '../game/bullseye.js';import {ORDER} from './menucars.js';import {eventOf,BULL} from '../game/events.js';import {esc,ico,pic,pick,val} from './menukit.js';
+import './party.css';import {nextLesson} from '../game/tutor.js';import {PARTY,NETMINS} from '../game/party.js';import {RINGS,routeOf} from '../game/routes.js';import {S,save,bestKey,randomName} from '../game/store.js';import {choices,choose,chosen,paceOf,num} from '../game/skill.js';import {owned} from '../game/career.js';import {fmtInt} from '../core/util.js';import {CARS} from '../sim/car.js';import {LEVEL as BL,keyOf,isOpen} from '../game/bullseye.js';import {ORDER} from './menucars.js';import {eventOf,BULL} from '../game/events.js';import {esc,ico,pic,pick,val} from './menukit.js';
 export const PartyPage={
  party(id){const p=this.py||(this.py={m:'bull',r:'neon',n:'4'});if(id)p.m=id;const M=PARTY[p.m],K=M.road?'race':'fight',bu=p.m==='bull',lv=bu?Math.min(+(p.bl||0),BL.length-1):0,bk=bu?S.best[keyOf(lv)]:null,shut=bu&&!isOpen(lv,S.best),cars=ORDER.filter(owned),R=routeOf(p.r),b=M.road&&S.best[bestKey(p.r,p.m==='bomb'?'clock':'race')+'|'+p.m],re=()=>this.keep(()=>this.party());if(!owned(p.c))p.c=S.car;
   this.page('party','modes',`<div class="two"><div class="side"><div class="list">${Object.entries(PARTY).map(([k,m])=>`<button class="row rt ${k===p.m?'on':''}" data-a="m" data-v="${k}" aria-pressed="${k===p.m}">${pic(m.art)}<span><b>${m.n}</b><small>${m.s}</small></span></button>`).join('')}</div></div>
@@ -11,7 +11,7 @@ export const PartyPage={
  bullNet(c,at,m,p){const N={mode:'stunt',party:'bull',bull:true,net:true,contact:false,slot:p.slot,at,bk:'sky|stunt|net'};if(c.set)return this.go({...N,route:BL[c.set-1].route,weather:BL[c.set-1].wx,bl:c.set-1,car:p.car,lvl:{goal:BL[c.set-1].goal,name:BL[c.set-1].n,kind:'Bullseye with friends',tip:'The most points win.'}});
   const e=eventOf('b'+(20000+(m?.seed||0)));this.go({...N,route:e.route,weather:e.wx,car:e.car,day:e.id,lvl:{r:e.route,goal:e.goal,name:e.name,kind:'Bullseye with friends',tip:BULL[e.idea].t+'. The most points win.'}})},
  // eight short lessons in the usual car
- learn(){this.go({route:'stunt',mode:'stunt',car:S.car,weather:'day',free:true,school:0,basics:true})},
+ learn(){this.go({route:'stunt',mode:'stunt',car:S.car,weather:'day',free:true,school:nextLesson(),basics:true})},
  // done, or left early: straight to the start page, where a small card asks for a name without stopping anybody
  learned(cr=0){S.tut=1;S.nmq=1;save();this.cong=cr;this.home()},
  // the car in its spotlight, confetti, and one line to pick a name. The menu slides in afterwards

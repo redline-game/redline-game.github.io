@@ -1,0 +1,48 @@
+/* A phone on its side with the bars of the browser and its tabs open leaves only 280 to 340 points of height. There everything in the menus is a little smaller,
+   the bar on top is one slim line and the page title shares less room, so every page fits or can be scrolled. This file comes last (ui.js). */
+@media(max-height:345px) and (orientation:landscape){
+ .scr.pg{zoom:.92;--si:calc(max(12px,env(safe-area-inset-left))*1.08)}
+ .scr.pz,.scr.rz,.scr.congr{zoom:.9}
+ .pg .ft2{height:38px;padding:0 var(--si)!important}
+ .top.ft2 nav button,.pg .set2{flex-direction:row;font-size:12.5px;gap:6px;justify-content:center}.top.ft2 nav button .ic,.pg .set2 .ic{width:18px;height:18px}
+ .ft2 .who{min-height:34px;padding:0 6px}.ft2 .who .bdg{width:30px;height:30px}.ft2 .logo{font-size:.82em}.top.ft2 nav .onl{right:4px;top:2px}
+ .pg .hd{padding-top:5px!important;min-height:0}.pg .hd .bk{width:38px;height:32px;min-height:32px}.pg .hd h1{font-size:23px!important;line-height:1}.pg .hd .k-btn,.pg .hd .btn{min-height:32px;height:32px}
+ .pg .body{padding:6px var(--si) 7px!important}
+ .p-home .body{padding:7px var(--si) 0!important}
+ /* start page */
+ .p-home .fl{gap:5px}.p-home .fbt{flex-basis:42px;min-height:0}.p-home .fbt b{font-size:18px}.p-home .fbt small{font-size:11.5px}.p-home .fbt .ic{width:24px;height:24px}.p-home .fch{min-height:74px}.p-home .fch .fhd{display:none}
+ .fcx b{font-size:18px}.fcar h1{font-size:28px!important;line-height:1}.fgo.k-btn{min-height:50px}.fr .stage{margin-bottom:44px}.fr .fa{top:46%}.fps{top:0}.fp1{min-height:32px}.ff{display:none!important}.fr{padding-bottom:8px}
+ /* play */
+ .p-modes .pm:not(.big) small{display:none!important}.p-modes .pm:not(.big) b{font-size:17px}.p-modes .pm>span{padding:0 10px 6px}
+ /* friends: one page that scrolls, nothing is cut */
+ .p-friends .body{overflow-y:auto}.frs.fr3{flex:none;grid-template-rows:auto auto;grid-template-columns:230px minmax(0,1fr);align-items:start;gap:8px}.fr3 .you{grid-area:1/1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px}.fr3 .you label,.fr3 .you .nmw{grid-column:1/3}.fr3 .you .nmw:empty{display:none}.fr3 .you input{grid-column:1/3;height:38px}.fr3 .you .yc{display:none}
+ .fr3 .fr-m{grid-area:2/1;grid-template-rows:auto auto}.fr3 .fr1{display:grid;gap:7px}.fr3 .fr1 h2{line-height:1}.fr3 .pp{grid-area:1/2/3/3;min-height:225px;align-self:stretch}.pp header{min-height:34px}.pp .swt{transform:scale(.8);transform-origin:100% 50%}.pp-l{overflow:visible}
+ /* garage: the car keeps half of the height, the dock is flat */
+ .p-garage .gar .dock .tabs button{min-height:32px;font-size:14px}.p-garage .dk{padding-top:5px}.p-garage .hcar p,.p-garage .hcar small{display:none}.p-garage .hcar h1{font-size:22px}.p-garage .cc img{height:52px}.p-garage .cc:not(.up){min-height:0}
+ .p-garage .sw{flex-wrap:nowrap;overflow-x:auto}.p-garage .sw button{flex:none;width:34px;height:34px}.p-garage .pal .seg{flex-wrap:nowrap}.p-garage .pal .seg button{min-height:32px;padding:0 9px}.p-garage .cc.up small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-garage .cc.up .btn.sm{min-height:30px;height:30px}
+ /* pages with a list on the left and details on the right: the details scroll above their buttons */
+ .p-party .rt{min-height:62px}.p-party .rt small{display:none}.pg .det{overflow-y:auto}.pg .det .ph{height:38px;min-height:38px;margin-bottom:4px}.pg .det .ph h2{font-size:19px}.pg .det .acts{position:sticky;bottom:0;padding-top:6px}.pg .det .acts .btn.big{min-height:40px}.pg .det .tip{font-size:13px;margin:4px 0}.pg .det .k-pick{min-height:38px;margin:3px 0}
+ .p-arena .maps .rt{min-height:64px}
+ /* events */
+ .ev-a>.ev-p{flex:1 0 52px;min-height:52px}.ev-a .k-tabs button{min-height:29px}.ev-a .ev-f{display:none}.ev-a .ev-m li{padding:3px 6px;font-size:12px}.ev-a .k-go{min-height:40px}.ev-y{font-size:13px}.ev-b .lb-0{padding:0;min-height:0}.ev-b .lb-0>.ic{width:26px;height:26px}.ev-b footer{display:none}.ev-b{overflow:hidden}.ev-b header .k-btn{min-height:30px}
+ /* stunt parks, rivals, challenges, build */
+ .pk .k-go{min-height:40px}.pk-l>.pk-p{flex-basis:44px;min-height:44px}.pk .k-pick{min-height:38px}.rv-g .k-go,.rv-g .k-pick{min-height:40px}.rv-p{flex-basis:52px;min-height:52px}
+ .p-chal .cg{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));justify-items:stretch;overflow:visible;gap:8px}.p-chal .ccard{min-width:0;width:auto;padding:9px 11px}.p-chal .ccard h2{font-size:15px}.p-chal .body{overflow-y:auto}
+ .srow{padding:7px 0}.stabs button{min-height:34px!important}
+ .slo{bottom:6px;padding:6px 8px 6px 12px}.pcd{top:44px}
+}
+@media(max-height:305px) and (orientation:landscape){.scr.pg{zoom:.85;--si:calc(max(12px,env(safe-area-inset-left))*1.17)}.scr.pz,.scr.rz,.scr.congr{zoom:.82}}
+@media(max-height:345px) and (orientation:landscape){
+ .top.ft2 .set2{display:flex!important;align-items:center;height:100%;padding:0 4px}.pg .set2 span{display:none!important}.pg .set2 .ic{width:22px;height:22px}
+ .pg .hd{padding-left:var(--si)!important;padding-right:var(--si)!important}
+ .fr3 .you label,.fr3 .fr1 h2{display:none!important}.fr3 .you,.fr3 .fr1{padding:7px 9px!important}.fr3 .fr1 .btn{min-height:38px}.fr3 input.code{height:38px}.fr3 .fr1 form{margin:0;grid-template-columns:1fr 62px}
+ .pg .det .acts{background:#1b1838;box-shadow:0 -8px 10px #1b1838,0 14px 0 #1b1838;z-index:2}
+ .p-garage .pal .seg{overflow-x:auto}.p-garage .pal .seg button{font-size:12.5px;padding:0 7px;white-space:nowrap;flex:none}
+}
+@media(max-height:345px) and (orientation:landscape){
+ /* driving: pause, reset and the map stand side by side, so the nitro button has its corner for itself */
+ .dash #pad .tp [data-p=KeyR]{top:var(--st)!important;right:calc(var(--sr) + 48px)!important}.dash #hud .hd-m{right:calc(var(--sr) + 98px)!important}
+ .fr3{align-content:start}.fr3 .you{align-self:start}.fr3 .fr-m{align-self:start}
+ .accn{top:44px!important;bottom:auto!important}
+}
+@media(max-height:480px),(max-width:700px){.lobby .opts .seg:has([data-v=trail]){display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.lobby .opts .seg:has([data-v=trail]) button{min-height:32px;white-space:nowrap}}
