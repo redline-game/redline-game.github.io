@@ -6,7 +6,7 @@ export class School{
   // run-up, take-off and heading of every ramp that is good for tricks; both sides of a pair, so one is always close
   this.R=p.P.FEATS.filter(f=>f.k==='kick'&&f.g>=30&&f.g<=65).map(f=>({x:f.x,z:f.z,sn:f.sn,cs:f.cs,e:f.e}));this.O=p.P.LOOPS.slice(0,2).map(l=>({x:l.x,z:l.z,sn:l.F[0],cs:l.F[2],e:4,loop:1}));
   const s=new THREE.Shape();[[0,1.5],[1.15,0],[.45,0],[.45,-1.2],[-.45,-1.2],[-.45,0],[-1.15,0]].forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));const g=new THREE.ExtrudeGeometry(s,{depth:.2,bevelEnabled:false});g.rotateX(PI/2);
-  this.arrow=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffc94d,transparent:true,opacity:.95,fog:false,depthTest:false}));this.arrow.visible=false;this.arrow.scale.setScalar(.72);this.arrow.renderOrder=9;
+  this.arrow=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffc94d,transparent:true,opacity:.95,fog:false,depthTest:false}));this.arrow.visible=false;this.arrow.scale.setScalar(.5);this.arrow.renderOrder=9;
   const b=new THREE.CylinderGeometry(3,3,60,24,1,true),c=[];for(let k=0;k<b.attributes.position.count;k++){const a=max(0,.5-b.attributes.position.getY(k)/60);c.push(a,a,a)}b.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
   this.beam=new THREE.Mesh(b,new THREE.MeshBasicMaterial({color:0x8a5a10,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,depthWrite:false,fog:false}));this.beam.visible=false;p.g.world.sch?.end();p.g.world.sch=this;p.g.world.scene.add(this.arrow,this.beam)}
  // only once, at the start of the ride
