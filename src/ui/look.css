@@ -1,32 +1,18 @@
 /* The app look: no menu bar, the car has the whole screen, dark glass instead of framed boxes. Loaded last. */
-.nt{position:absolute;z-index:6;top:0;right:0;display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) 0 max(24px,env(safe-area-inset-left));pointer-events:none}.nt>*{pointer-events:auto}.nt-h{left:0}.nt-h .dk0{flex:1;justify-content:center}.nt-h>:is(.nt-w,.nt-c,.nt-b),.nt-h .dk0 button{height:58px}
+.nt{position:absolute;z-index:6;top:0;right:0;display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) 0 max(24px,env(safe-area-inset-left));pointer-events:none}.nt>*{pointer-events:auto}
 .nt-b,.nt-c,.nt-w{height:52px;display:flex;align-items:center;background:rgba(16,14,34,.66);color:#fff;transition:transform .12s,background .12s}.nt-b{width:52px;justify-content:center}.nt-b .ic{width:28px;height:28px}.nt-c{gap:8px;padding:0 16px}.nt-c b{font-size:20px;font-weight:700}.nt-c .ic{width:24px;height:24px}
-.nt-w{gap:10px;padding:0 18px 0 6px;text-align:left}.nt-w .bdg{width:42px;height:42px}.nt-w>span:last-child{display:grid;line-height:1.1}.nt-w>span:last-child b{font-size:18px}.nt-w small{display:flex;align-items:center;gap:5px;font-size:15px;color:#d5d2e8}.nt-w small .ic{width:16px;height:16px}
-.nt-b:hover,.nt-w:hover,.dk0 button:hover{background:rgba(74,42,150,.8)}.nt button:active,.dk0 button:active,.fnm .fa:active,.p-home .k-pan:active{transform:scale(.95)}
+.nt-b:hover,.nt-w:hover{background:rgba(74,42,150,.8)}.nt button:active{transform:scale(.95)}
 /* the other pages start at the very top */
 .pg:not(.p-home) .hd{padding-top:max(14px,env(safe-area-inset-top))!important;padding-right:calc(max(24px,env(safe-area-inset-right)) + 66px)!important}.pg.p-garage .hd{padding-right:calc(max(24px,env(safe-area-inset-right)) + 190px)!important}
-/* start page */
-.p-home .body{padding:82px max(24px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))!important}
-.p-home .k-pan{background:rgba(16,14,34,.66)!important}.p-home .k-pan::before{background:none!important}.p-home .fbt,.p-home .fp1,.p-home .fps .k-pan{box-shadow:inset 3px 0 0 #e8173a}
-.p-home .fch>img{inset:0!important;width:100%!important;height:100%!important;clip-path:none!important}.p-home .fch::after{inset:0!important}.p-home .fch .fhd{background:none!important}.p-home .fch .k-str{display:none}
-#ui .p-home .fgo{background:rgba(16,14,34,.66)!important}.p-home .fgo::before{background:none!important}
-.p-home .fcar{justify-self:center;text-align:center;display:grid;gap:8px;justify-items:center;min-width:0}.fnm{display:flex;align-items:center;justify-content:center;gap:14px}.fnm>span{display:grid;min-width:270px}.p-home .fcar small{color:#d5d2e8;font-size:15px;line-height:1.1}.p-home .fcar h1{font-size:clamp(30px,3vw,54px)!important;margin:0}
-.fnm .fa{position:static;width:48px;height:48px;display:grid;place-items:center;background:none;border:0;transition:transform .12s}.fnm .fa .ic{width:28px;height:28px}
-.dk0{display:flex;gap:6px}.dk0 button{position:relative;width:92px;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(16,14,34,.66);color:#fff;font-size:15px;font-weight:600;transition:transform .12s,background .12s}.dk0 .ic{width:30px;height:30px}.dk0 .onl{position:absolute;right:7px;top:6px;font-size:13px}.dk0 .onl span{display:none}.dk0 .tr-w8{position:absolute;right:5px;top:4px;margin:0}
 @media(max-height:480px) and (orientation:landscape){
  .nt{padding-top:10px;gap:8px}.nt-b,.nt-c,.nt-w{height:44px}.nt-b{width:46px}.nt-b .ic{width:24px;height:24px}.nt-c{padding:0 12px}.nt-c b{font-size:16px}.nt-w .bdg{width:36px;height:36px}.nt-w>span:last-child b{font-size:15px}.nt-w small{font-size:13px}
  .pg:not(.p-home) .hd{padding-top:10px!important;padding-right:calc(max(14px,env(safe-area-inset-right)) + 56px)!important}.pg.p-garage .hd{padding-right:calc(max(14px,env(safe-area-inset-right)) + 160px)!important}
- .p-home .body{padding:62px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))!important}.fr{padding-bottom:0!important}
- .p-home .fcar{gap:4px}.fnm{gap:6px}.fnm>span{min-width:190px}.p-home .fcar small{font-size:12px}.p-home .fcar h1{font-size:25px!important}.fnm .fa{width:44px;height:40px}.fnm .fa .ic{width:22px;height:22px}
- .nt-h>:is(.nt-w,.nt-c,.nt-b),.nt-h .dk0 button{height:46px}.dk0{gap:4px}.dk0 button{width:66px;gap:1px;font-size:12px;line-height:1.1}.dk0 .ic{width:22px;height:22px}
 }
-@media(max-height:345px) and (orientation:landscape){.p-home .body{padding-top:54px!important}.nt{padding-top:6px}.nt-b,.nt-c,.nt-w{height:42px}.nt-h>:is(.nt-w,.nt-c,.nt-b),.nt-h .dk0 button{height:42px}.dk0 .ic{width:20px;height:20px}.p-home .fbt small{display:none}.pg:not(.p-home) .hd{padding-top:6px!important}}
+@media(max-height:345px) and (orientation:landscape){.nt{padding-top:6px}.nt-b,.nt-c,.nt-w{height:42px}.pg:not(.p-home) .hd{padding-top:6px!important}}
 /* garage: the title in the corner, the car's name and numbers start under it */
 .pg.p-garage .hd{top:0!important;right:0}.pg.p-garage .body{padding-top:88px!important}
 @media(max-height:480px) and (orientation:landscape){.pg.p-garage .body{padding-top:62px!important}}
 @media(max-height:345px) and (orientation:landscape){.pg.p-garage .body{padding-top:52px!important}}
-#ui .p-home .fgo .ic{--ib:#ff3350;color:#fff}#ui .p-home .fgo .ic *{opacity:1}
-/* a car that is not bought yet: its price takes the place of the dock on phones */@media(max-height:480px) and (orientation:landscape){.p-home .fby{height:52px;display:flex;align-items:center;gap:8px}}
 /* ---- all other pages: the picture behind stays visible, panels are dark glass without outlines, one bright button per page */
 #ui{--gl:rgba(25,22,52,.76);--gl2:rgba(152,142,226,.17);--k-line:rgba(160,150,230,.16)}
 #ui .pg:not(.p-home) .art::after{background:linear-gradient(180deg,rgba(14,12,30,.82),rgba(14,12,30,.56) 34%,rgba(14,12,30,.84))!important}#ui .pg:not(.p-home) .art{background:#141228}
@@ -65,6 +51,4 @@ body.arena.dash #hud .hd-g{display:none}
 @media(max-height:345px) and (orientation:landscape){.pg:not(.p-home):not(.p-garage) .hd{padding-right:calc(max(14px,env(safe-area-inset-right)) + 70px)!important}}
 .gmn .gmn-c,.gmn .gmn-c>*{border-color:transparent!important;box-shadow:none!important}
 .pz-st button[aria-pressed=true]{background:#6d28d9;color:#fff}
-/* the numbers on the buttons at the top stay clear of the icons */
-@media(max-height:480px){.nt.nt-h{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}.p-home .body{padding-top:66px!important}#ui .dk0 .onl{right:3px;top:4px;font-size:11px;gap:2px}.dk0 .onl s{width:7px;height:7px}#ui .dk0 .tr-w8{position:absolute;right:2px;top:2px;min-width:14px;height:14px;padding:0 3px;font-size:10.5px;line-height:14px;margin:0}.dk0 button>.ic{margin-left:-6px;margin-right:-6px}}
-@media(max-height:345px) and (orientation:landscape){.p-home .body{padding-top:56px!important}}
+@media(max-height:480px){.p-home .fr:has(.fby) .fa{translate:0 -40px}}
