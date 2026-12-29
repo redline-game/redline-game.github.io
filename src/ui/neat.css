@@ -24,3 +24,4 @@
 .pp-s .k-btn.red{background:#322a62;border-color:#9a72ff}
 @media(max-height:345px) and (orientation:landscape){.p-garage .gar .hcar{padding-top:56px}}
 .fpt .tr-dot{position:absolute;top:5px;right:5px;bottom:auto;left:auto;width:9px;height:9px;margin:0;border:0;box-shadow:none;transform:none}.fpt .tr-ht{padding-right:9px}
+/* the three cards never grow past their column */.fps{grid-template-columns:minmax(0,1fr)}@media(max-height:480px){.fps{width:170px}.fps .fp1{gap:9px;padding-left:10px;padding-right:10px}.fpt .tr-ht{min-width:0}.fpt .tr-lb{flex:none}}
