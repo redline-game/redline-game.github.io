@@ -4,12 +4,20 @@ import {CARS} from '../sim/car.js';import {S,save} from './store.js';import {med
 export const LEAGUES=[{n:'Rookie',at:0,c:0x8a86a8},{n:'Bronze',at:100,c:0xc98b62},{n:'Silver',at:300,c:0xb4bace},{n:'Gold',at:700,c:0xdcc391},{n:'Crystal',at:1500,c:0xb7a4ee},{n:'Master',at:3000,c:0x8e4bff},{n:'Legend',at:5000,c:0xff3352}];
 // after Legend come Legend 2, 3 and so on, each 500 trophies longer than the one before
 const LAST=LEAGUES.length-1,LC=[0xff3352,0xe8173a,0x8e4bff,0xb7a4ee,0xdcc391],legendAt=k=>5000+2500*k+250*k*(k-1);
-export const leagueOf=n=>{n=Math.max(0,+n||0);if(n<LEAGUES[LAST].at){let i=0;while(n>=LEAGUES[i+1].at)i++;const L=LEAGUES[i];return{i,n:L.n,at:L.at,to:LEAGUES[i+1].at,c:L.c}}let k=Math.max(0,Math.floor((-2250+Math.sqrt(2250**2+1000*(n-5000)))/500));while(n>=legendAt(k+1))k++;while(k&&n<legendAt(k))k--;return{i:LAST+k,n:k?'Legend '+(k+1):'Legend',at:legendAt(k),to:legendAt(k+1),c:LC[k%LC.length]}};
+// how strong the rivals should be and how far one can fall: the older steps, players do not see them
+export const tierOf=n=>{n=Math.max(0,+n||0);if(n<LEAGUES[LAST].at){let i=0;while(n>=LEAGUES[i+1].at)i++;const L=LEAGUES[i];return{i,n:L.n,at:L.at,to:LEAGUES[i+1].at,c:L.c}}let k=Math.max(0,Math.floor((-2250+Math.sqrt(2250**2+1000*(n-5000)))/500));while(n>=legendAt(k+1))k++;while(k&&n<legendAt(k))k--;return{i:LAST+k,n:k?'Legend '+(k+1):'Legend',at:legendAt(k),to:legendAt(k+1),c:LC[k%LC.length]}};
+// ---- Frontiers: every 1,000 trophies the road reaches another part of the world, with a picture and credits of its own. After the last one it goes on beyond
+export const FRONT=1000,FRONTIERS=[['Rookie Row','skyline',0x8f7bd8],['Harbor Bay','docks',0x5f93c4],['Gold Canyon','canyon',0xd6a45c],['Neon Quarter','neon',0xb06ae0],['Frostline','frost',0x8fc0dd],['Jungle Run','jungle',0x6fb58a],['Deep Reef','reef',0x4f9fd0],['Toxic Zone','toxic',0x9cc05a],['Violet Ridge','caldera',0xa06ad0],['Cloud City','cloud',0xa9b4ea],['Northern Lights','aurora',0x63c9b4],['Moon Base','moon',0xc3c0d4]];
+const LASTF=FRONTIERS.length-1;
+export const frontier=i=>{const[n,art,c]=FRONTIERS[Math.min(i,LASTF)];return{i,n:i>LASTF?`Beyond ${i-LASTF}`:n,art:'c_'+(i>LASTF?'sky':art),c,at:i*FRONT,to:(i+1)*FRONT,pay:i?1000+500*i:0}};
+export const leagueOf=n=>frontier(Math.floor(Math.max(0,Math.min(+n||0,1e9))/FRONT));
 const whole=v=>Number.isFinite(+v)?Math.max(0,Math.floor(+v)):0;
 // somebody who played before there were trophies starts with some, 400 at most. A damaged entry is put right in the same way
 export const seed=()=>{const s=S.st||{},a=S.arena||{};return Math.min(400,Math.round(whole(s.races)+whole(s.wins)*4+whole(s.medals)*2+whole(s.tagw)*3+whole(a.n)+whole(a.win)*3))};
 function T(){let t=S.tr;if(!t||typeof t!=='object'||Array.isArray(t)||!Number.isFinite(t.n)||t.n<0){const n=seed();t=S.tr={n,hi:Math.max(n,whole(t?.hi)),got:t?.got||{},day:''}}if(!Number.isFinite(t.hi)||t.hi<t.n)t.hi=t.n;if(!t.got||typeof t.got!=='object')t.got={};return t}
-T();
+// the credits of every Frontier that was reached, once each. t.fr: the last one that was paid
+function arrive(t){const to=leagueOf(t.hi).i;let c=0;for(let i=whole(t.fr)+1;i<=to;i++)c+=frontier(i).pay;if(to>whole(t.fr)){t.fr=to;S.cr+=c}return c}
+arrive(T());
 export const trophies=()=>T().n,topTrophies=()=>T().hi;
 // ---- what an event is worth
 const PAY=[.8,1,1.25,1.5,1.8],/* how good the rivals should be in each league. Against much weaker ones a win is worth less, half at the least */WANT=[0,0,.5,1,1.5,2,2.5],MED=[2,5,7,10];
@@ -21,12 +29,12 @@ function worth(o,res,lg){const vs=o.mode==='race'||o.mode==='tag'||o.mode==='fig
  if(net&&n<2)return res.n?2:pos===1?8:Math.max(2,7-pos);
  const p=n>1?Math.min(1,(pos-1)/(n-1)):0,size=clamp(.8+(n-2)*.1,.8,1.2);if(pos===1)return n>1?10*k*size:3;
  if(p<1)return Math.max(l<2?3:1,7*(1-p)**1.2*k*size);if(l<2)return 2;if(net||o.climb||o.boss!=null)return 0;return-(1+l)/Math.max(.8,k)}
-export function gain(o,res){if(!o||!res||o.free||o.school!=null)return null;const t=T(),from=t.n,lg=leagueOf(from);if(o.mode==='fight')played(o,res);
+export function gain(o,res){if(!o||!res||o.free||o.school!=null)return null;const t=T(),from=t.n,lg=tierOf(from),fr=leagueOf(from);if(o.mode==='fight')played(o,res);
  // the same road and kind again and again is worth a little less from the fourth time on, and so is something very short
  const key=[o.route||o.arena||'',o.mode,o.party||''].join('|');t.r=t.k===key?whole(t.r)+1:0;t.k=key;let d=worth(o,res,lg);if(!Number.isFinite(d))d=0;
  if(d>0){d*=Math.max(.5,.9**Math.max(0,t.r-2));if(Number.isFinite(res.time)&&o.mode!=='fight'&&!o.ko)d*=clamp(.4+res.time/75,.4,1);if(o.ev)d+=2;if(o.climb)d+=Math.min(6,whole(o.climb)/4);d=Math.max(1,d)}d=Math.round(d);
  const first=d>0&&isWin(o,res)&&t.day!==today();if(first){t.day=today();d*=2}
- t.n=Math.max(Math.min(lg.at,from),from+d);t.hi=Math.max(t.hi,t.n);save();const now=leagueOf(t.n);return{d:t.n-from,n:t.n,from,up:now.i>lg.i?now:null,first}}
+ t.n=Math.max(Math.min(Math.max(lg.at,fr.at),from),from+d);t.hi=Math.max(t.hi,t.n);const paid=arrive(t);save();const now=leagueOf(t.n);return{d:t.n-from,n:t.n,from,up:now.i>fr.i?{...now,paid}:null,first}}
 // is the double for the first win of the day still to be had?
 export const firstOpen=()=>T().day!==today();
 // ---- the road. By hand to the end of Gold: [trophies, kind, what, big]. Cars by their id, looks by the name they have in render/aura.js, engravings by their key

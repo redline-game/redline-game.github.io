@@ -30,7 +30,9 @@ let last=0,fine=true;for(let i=0;i<=2000;i++){const s=T.step(i);if(!(s.i===i&&fi
 for(let i=0;i<T.HAND;i++){const s=T.step(i),L={aura:A.AURAS,glow:A.GLOWS,smoke:A.SMOKES}[s.kind];if(L){const p=L.find(p=>p[0]===s.v);ok(`${s.n} exists and says ${s.at}`,!!p?.[5]&&p[5].t.includes(` ${s.at} `),p?.[5]?.t)}if(s.kind==='dsg'){const d=D.DESIGNS.find(d=>d[0]===s.v);ok(`${s.n} exists and says ${s.at}`,s.n.startsWith(d?.[1])&&E.LEGEND[s.v][2]()===s.at&&E.LEGEND[s.v][0].includes(` ${s.at} `))}}
 ok('looks: every one can be asked for',[['a',A.AURAS],['g',A.GLOWS],['s',A.SMOKES]].every(([k,L])=>L.every(p=>typeof A.fxOwned(k,p)==='boolean')&&A.fxOwned(k,L[0])));
 if(part==='empty')ok('looks: what has to be earned is closed',shut0);
+const RES0={pos:1,n:5,time:90};
 // leagues
+ok('Frontiers: one every 1,000 trophies, each pays once',(()=>{const t=S.tr,c=S.cr,k={...t};t.n=t.hi=995;t.fr=0;t.day='';T.gain({route:'neon',mode:'race',k:.95,lv:1},RES0);const p=S.cr-c,a=t.n;t.n=1001;t.hi=1001;T.gain({route:'neon',mode:'race',k:.95,lv:1},RES0);const twice=S.cr-c!==p;Object.assign(t,k);S.cr=c;return a>=1000&&p===1500&&!twice})());
 ok('leagues: no gap at any number',(()=>{let i=0,to=0;for(let n=0;n<4e5;n+=n<8000?1:37){const l=T.leagueOf(n);if(!(l.at<=n&&n<l.to&&l.n&&fin(l.c)))return false;if(l.i<i)return false;if(l.i>i&&(l.i!==i+1||l.at!==to))return false;i=l.i;to=l.to}return true})());ok('leagues: strange numbers',[NaN,-5,undefined,1e9,Infinity].every(v=>v===Infinity||T.leagueOf(v).n));
 // events of every kind
 const kinds=[];for(const mode of['race','time','drift','tag','clock','stunt','fight'])for(const x of[{},{net:true},{ev:'d1'},{climb:12},{party:'swap'},{boss:0},{lv:'me'},{lv:'insane'},{k:NaN},{route:'nowhere'}])for(const r of[RES(1,4),RES(4,4),RES(0,0),RES(2,1),RES(NaN,3),{...RES(3,3),time:NaN,score:NaN,pts:NaN,far:NaN},{}])kinds.push([{route:mode==='stunt'?'stunt':'neon',mode,...x},r]);
