@@ -27,3 +27,41 @@
 @media(max-height:345px) and (orientation:landscape){.pg.p-garage .body{padding-top:52px!important}}
 #ui .p-home .fgo .ic{--ib:#ff3350;color:#fff}#ui .p-home .fgo .ic *{opacity:1}
 /* a car that is not bought yet: its price takes the place of the dock on phones */@media(max-height:480px) and (orientation:landscape){.p-home .fcar:has(.fby) .dk0{display:none}.p-home .fby{height:52px;display:flex;align-items:center;gap:8px}}
+/* ---- all other pages: the picture behind stays visible, panels are dark glass without outlines, one bright button per page */
+#ui{--gl:rgba(25,22,52,.76);--gl2:rgba(152,142,226,.17);--k-line:rgba(160,150,230,.16)}
+#ui .pg:not(.p-home) .art::after{background:linear-gradient(180deg,rgba(14,12,30,.82),rgba(14,12,30,.56) 34%,rgba(14,12,30,.84))!important}#ui .pg:not(.p-home) .art{background:#141228}
+#ui .pg.p-setup,#ui .pg.plain{background:linear-gradient(180deg,#17142f,#110f23)!important}
+#ui .pg:not(.p-home) :is(.card:not(.you):not(.fav),.det,.sbox,.ccard,.pcard,.lw-m,.lw-y,.lb-b,.lb-r:not(.on),.evc,.boc:not(.on),.ev:not(.on),.tr-top,.codeb,article:not(.ok),.pk-p,.pk-x,.k-pan:not(.rv-p):not(.fch),.dock,.nl,.trk){background:var(--gl)!important;border-color:transparent!important;box-shadow:none!important}
+#ui .pg:not(.p-home) :is(.card,.k-pan)::before,#ui .pg:not(.p-home) .dock::before,#ui .pg.p-garage::before{background:none!important}#ui .pg:not(.p-home) :is(.card,.det,.sbox,.lw-m,.lw-y,.lb-b){clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+#ui .pg:not(.p-home) .det .ph::after{background:linear-gradient(180deg,rgba(15,13,32,0) 30%,rgba(15,13,32,.9))!important}#ui .pg:not(.p-home) .det .acts{background:none!important}
+#ui .pg:not(.p-home) .dock{background:rgba(15,13,32,.8)!important}
+/* buttons: quiet by default, violet for what is chosen, violet to red only for the one that starts */
+#ui .pg:not(.p-home) :is(.btn:not(.pri),.k-btn:not(.red):not(.k-redb),.bk,.k-ar,.stabs button:not(.on),.k-tabs button:not(.on),.tabs button.x){background:var(--gl2)!important;border-color:transparent!important}#ui .pg:not(.p-home) :is(.btn,.k-btn,.bk,.k-ar):not(:disabled):hover{background-color:rgba(152,142,226,.32)!important}
+#ui .gmn :is(.k-btn:not(.red),.k-ar){background:var(--gl2);border-color:transparent}#ui .gmn .k-btn.red,.brg .k-btn.red,#ui .pg:not(.p-home) .btn.pri{border-color:transparent!important}#ui .gmn-c{border-color:transparent!important;background:rgba(18,16,38,.96)}.brg .gmn-c{background:rgba(18,16,38,.97);border-color:transparent}
+#ui .pg:not(.p-home) .k-go::before,#ui .pg:not(.p-home) .k-go::after{display:none}
+#ui .pg:not(.p-home) .seg{background:rgba(152,142,226,.1)!important;border-color:transparent!important}#ui .pg:not(.p-home) input:is([type=text],:not([type])),#ui .pg:not(.p-home) .code{border-color:transparent!important;background:rgba(8,7,20,.6)!important}
+#ui .pg:not(.p-home) .k-pick{background:rgba(152,142,226,.09)}#ui .pg:not(.p-home) .lb-r.on,#ui .pg:not(.p-home) .lb-r.on:hover{background:linear-gradient(100deg,#5a2cc4,#7a3be0)!important;border-color:transparent!important}
+#ui .pg .bk{width:46px}.pg button:not(:disabled):active{transform:scale(.97)}
+/* moving between pages: short and always the same */
+@media(prefers-reduced-motion:no-preference){.pg:not(.still):not(.p-home) .hd{animation:lk-h .22s cubic-bezier(.2,.8,.2,1) both}.pg:not(.still):not(.p-home):not(.p-garage) .body{animation:lk-b .28s cubic-bezier(.2,.8,.2,1) both}.gmn .gmn-c{animation:lk-m .2s cubic-bezier(.2,.9,.3,1) both}}
+@keyframes lk-h{from{opacity:0;transform:translateX(-18px)}}@keyframes lk-b{from{opacity:0;transform:translateX(34px)}}@keyframes lk-m{from{opacity:0;transform:scale(.94)}}
+@media(max-height:480px) and (orientation:landscape){.pg.p-trophies .hd{gap:8px}.pg.p-trophies .hd .k-tabs button{padding:0 9px;font-size:13px}.pg.p-trophies .hd .bk{flex:none}.p-levels .hd{gap:8px}}
+#ui .pg:not(.p-home) .nt-b,#ui .pg:not(.p-home) .nt-c{background:var(--gl2)}#ui .pg.p-garage :is(.nt-b,.nt-c,.gphb){background:rgba(25,22,52,.76)!important}#ui :is(.btn.pri,.k-btn.red) .ic{--ib:#fff}#ui .pg:not(.p-home) .btn.big:not(.pri){border-color:transparent}
+/* ---- driving on a phone: no bar, no rings, only what is needed. White on glass, violet while pressed, red for the gas */
+.dash #hud::before{display:none!important}
+.dash #hud .hd-l{top:var(--st)!important;height:34px!important;text-shadow:0 1px 5px rgba(8,6,20,.85)}.dash #hud .hd-a b{font-size:36px!important}.dash #hud .hd-a span{font-size:18px!important}.dash #hud .hd-c b{font-size:22px!important}.dash #hud .hd-a small,.dash #hud .hd-c small{color:#e8e6f2!important;font-size:14px!important}
+.dash #hud .hd-t{top:var(--st)!important;height:34px!important;text-shadow:0 1px 5px rgba(8,6,20,.85)}.dash #hud .hd-t b{font-size:32px}.dash .hd-t small,.dash .hd-e{top:38px!important}
+.dash #hud .hd-g{top:calc(var(--st) + 42px)!important;width:min(166px,42vh)!important;aspect-ratio:200/84!important}.dash #hud .hd-s{top:calc(var(--st) + 122px)!important}.dash #hud .hd-p{left:calc(var(--sl) + 4px)!important;top:calc(var(--st) + 122px)!important}
+.dash #hud .hd-h{background:rgba(14,12,28,.68)!important;clip-path:polygon(0 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%);top:calc(var(--st) + 46px)!important}
+.dash #pad .tp button,.dash #pad .ar button,.dash #pad .tb .kd{background:rgba(28,25,50,.56)!important;box-shadow:none!important;border:0!important}
+.dash #pad .ar button{width:calc(108px*var(--u))!important;height:calc(108px*var(--u))!important}.dash #pad .ar{gap:12px!important}
+.dash #pad .pd .plt{stroke:none!important;fill:rgba(28,25,50,.56)!important}.dash #pad .pd .rb{stroke:rgba(255,255,255,.72)!important;stroke-width:5.5!important}.dash #pad .kg .plt{fill:rgba(214,20,52,.5)!important}
+.dash #pad .tb.car .kn,.dash #pad .carauto .kn{background:rgba(28,25,50,.56)!important}.dash #pad .ng{background:conic-gradient(#9fdcff var(--n,0deg),rgba(255,255,255,.14) 0)!important}
+.dash #pad .ar button.on,.dash #pad .tp button.on,.dash #pad .tp button:active{background:rgba(122,58,232,.85)!important}.dash #pad .kb.on .plt{fill:rgba(122,58,232,.85)!important}.dash #pad .kg.on .plt{fill:rgba(240,30,64,.92)!important}.dash #pad .kn.on{background:rgba(48,140,214,.75)!important}
+body.arena.dash #hud .hd-g{display:none}
+/* the edges of the picture a little darker, so the eye stays on the road */
+#hud::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 74% 78% at 50% 54%,transparent 52%,rgba(8,6,22,.42) 100%)}
+#ui .pg:not(.p-home) .card.you{background:var(--gl)!important;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+@media(max-height:345px) and (orientation:landscape){.pg:not(.p-home):not(.p-garage) .hd{padding-right:calc(max(14px,env(safe-area-inset-right)) + 70px)!important}}
+.gmn .gmn-c,.gmn .gmn-c>*{border-color:transparent!important;box-shadow:none!important}
+.pz-st button[aria-pressed=true]{background:#6d28d9;color:#fff}
