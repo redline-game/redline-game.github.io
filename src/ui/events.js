@@ -45,7 +45,7 @@ export const Events={
   if(!V.lt||Date.now()-V.lt>5000){V.lt=Date.now();late().then(x=>{if(x)re()})}
   return n}
 };
-export function evTick(){const e=eventOf(cur(false)),m=held(e.id);return`<button class="dte" data-a="events">${pic(artOf(e))}<span><small>Daily event</small><b>${esc(nameOf(e))}</b><em>${m?m.p?`You are ${ORD(m.p)} of ${fmtInt(m.n)}`:`Your best: ${show(e,m.v)}`:`${left(e.end-now())} left`}</em></span></button>`}
+export function evTick(){const e=eventOf(cur(false)),m=held(e.id);return`<button class="dte" data-a="events"><small>Daily event<em>${m?m.p?`${ORD(m.p)} of ${fmtInt(m.n)}`:show(e,m.v):left(e.end-now())}</em></small><b>${ico('flag')}${esc(nameOf(e))}</b></button>`}
 // today's Bullseye on the start page: a small card of its own
 // true while today's Bullseye still waits for the player
 export function bullOpen(){const e=eventOf(cur('bull'));return !held(e.id)&&!(S.dy?.id===e.id&&S.dy.L.length>=8)}
