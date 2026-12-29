@@ -22,3 +22,6 @@ body.arena #pad .kd{background:radial-gradient(circle closest-side,rgba(28,28,32
 @media(max-width:900px){.aits{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.acs,.p-arena .list{grid-template-columns:repeat(2,minmax(0,1fr))}.aits{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px) and (max-height:480px){.acs,.p-arena .list{grid-template-columns:repeat(3,minmax(0,1fr))}}.p-arena .seg{flex-wrap:nowrap}.p-arena .seg button{min-width:0;flex:1 1 0;padding:0 6px}
 @media(max-width:600px) and (min-height:481px){.p-arena .two{display:block;overflow-y:auto}.p-arena .side,.p-arena .det{overflow:visible;max-height:none;height:auto}.p-arena .det{margin-top:12px}.p-arena .det .acts{position:sticky;bottom:0;padding:8px 0}}
+
+/* a big message is never written over by the names on the cars */
+.ah-m{z-index:2}.ah-l,.ah-t{z-index:1}#ahud:has(.ah-m.on) .ah-a{opacity:0}.apw.big small{text-transform:none!important}

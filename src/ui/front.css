@@ -97,3 +97,5 @@
 .p-levels .det .k-pick{margin:10px 0 2px;flex:none}.p-levels .yb:empty{display:none}
 @media(max-height:820px) and (min-height:481px){.p-levels .det:has(.k-pick) .ph{height:clamp(84px,14vh,120px)!important}.p-levels .det .k-pick{min-height:52px}}
 @media(max-height:480px){.p-levels .det .k-pick{margin:4px 0 6px;min-height:44px}.p-levels .det:has(.k-pick) .mp{display:none}}
+
+.qp h2 small{display:none;font-size:13px;font-weight:500;font-style:normal;text-transform:none;line-height:1.2}@media(max-height:480px){.qp h2 small{display:block}}

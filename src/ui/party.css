@@ -47,10 +47,15 @@
 .hd-h.les kbd{font-size:1.08em;padding:.18em .7em;box-shadow:0 .16em 0 #9d93b8;transition:transform .06s,background .06s}.hd-h.les kbd.dn_{background:#ffc94d;box-shadow:none;transform:translateY(.14em)}
 .hd-h.les small{display:block;font-size:.86em;line-height:1.35;color:#cfc6ea}.hd-h.les small:empty{display:none}.hd-h.les.bad small{color:#ffc94d;font-weight:600}
 .hd-h.les.now{outline:.2em solid #ffc94d;clip-path:none}.hd-h button[hidden]{display:none}
-.touch .teach :is(.hd-f,.hd-t small){visibility:hidden}
+/* small bonus notes never cover the line under the clock or a big moment */.touch #hud .hd-f{right:auto;left:var(--sl);top:calc(var(--st) + 162px);align-items:flex-start}.touch .hd-f div{clip-path:polygon(0 0,100% 0,calc(100% - .8em) 100%,0 100%)}.touch .teach :is(.hd-f,.hd-t small){visibility:hidden}
 /* two buttons beside the title of a page stand next to each other */
 .pg .hdb+.hdb{margin-left:10px!important}
 /* the arrow to the next car keeps clear of the small cards at the top right */
 @media(max-height:760px) and (min-height:481px) and (min-width:861px){.fr .fa{top:60%}}
 /* seven modes: four beside each other, so all of them can be seen at once */
 @media(min-width:701px){.p-party .list{grid-template-columns:repeat(4,minmax(0,1fr))}.p-party .rt{min-height:0}.p-party .rt b{white-space:nowrap}}
+
+/* a big moment has the middle of the screen for itself */
+.touch .mom .hd-t small{visibility:hidden}
+/* very low screens: the notes stand beside the medal line, above the arrows there is no room */
+@media(max-height:345px){.touch #hud .hd-f{left:calc(var(--sl) + 166px);top:calc(var(--st) + 134px)}}

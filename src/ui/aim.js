@@ -1,0 +1,5 @@
+// What to do in a race, in a few words. Shown once: over the flight along the road, or on the loading picture when there is no flight.
+import {goals,LEVELS} from '../game/routes.js';import {fmtTime,fmtInt} from '../core/util.js';import {PARTY} from '../game/party.js';
+const T=v=>fmtTime(v).replace(/\.0+$/,'')+(v<60?' s':'');
+export function aim(o,R){const m=o.mode,lv=o.lvl||LEVELS[o.level];if(o.basics||o.school!=null||o.free)return'';if(o.test)return'One minute with this car';if(o.climb)return o.goal.replace(/\.$/,'');if(m==='tag')return'Do not be “it”';if(o.rv)return`Beat ${o.rv.n}: ${fmtTime(o.rv.v)}`;if(o.ko)return'Do not be last';
+ if(o.party)return PARTY[o.party].s;if(o.net)return m==='stunt'||m==='drift'?'Most points win':'First over the line wins';const g=goals(R.id,m,lv);return m==='race'?(g[0]>1?`Finish in the top ${g[0]}`:'Win the race'):m==='time'?`Beat ${T(g[0])}`:m==='clock'?`Drive ${(g[0]/1000).toFixed(1)} km before time runs out`:m==='stunt'?`Score ${fmtInt(g[0])} in 3 minutes`:`Score ${fmtInt(g[0])} points`}
