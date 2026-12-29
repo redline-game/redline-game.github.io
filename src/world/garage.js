@@ -8,29 +8,16 @@ const file=id=>`img/${id==='deck'?'deck':'g_'+id}${LITE?'_lite':''}.webp`,load=a
 const EYE=1.62,R=15,RAD=Math.PI/180;
 const vs='varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}';
 // the picture covers 176 x 112 degrees seen from the point where it was taken
-// the studio of the start page is drawn, not photographed: a wall of light panels with big slanted shapes in the colours of the game and a pale concrete floor. x runs to the right of the screen
-const studio=`vec3 wall(float x,float y){vec3 c=mix(vec3(.16,.07,.5),vec3(.42,.17,.93),smoothstep(-7.5,.5,x));c=mix(c,vec3(.6,.13,.72),smoothstep(1.5,8.5,x));float s=x-.62*y,q=x+.62*y,e=.03;
- #define BAND(v,a,b) (smoothstep(a-e,a+e,v)*smoothstep(b+e,b-e,v))
- c=mix(c,vec3(.6,.38,1.),.62*BAND(s,-3.4,-.7));c=mix(c,vec3(.27,.09,.7),.7*BAND(q,-6.,-3.9));c=mix(c,vec3(.95,.12,.27),.92*BAND(s,2.1,4.3));c=mix(c,vec3(1.,.42,.55),.8*BAND(s,4.65,5.1));c=mix(c,vec3(.33,.1,.72),.6*BAND(q,8.6,11.2));c=mix(c,vec3(1.),.65*BAND(s,-4.1,-4.03));
- float f=fwidth(x)*9.;c*=1.+.07*(1.-min(1.,f))*(sin(x*52.)*sin(y*52.));
- float g=abs(fract(x/2.5+.33)-.5)*2.5,k=fwidth(x);c*=1.-.82*smoothstep(.035+k,.02,g);c*=1.-.55*smoothstep(2.8,6.,y);
- c=mix(c,vec3(.055,.04,.1),smoothstep(.3,.28,y));c=mix(c,vec3(1.,.86,.95),smoothstep(.035,.0,abs(y-.33)));return c;}
- vec3 studio(vec3 o,vec3 r){const float W=12.5;float tw=r.z>.001?(W-o.z)/r.z:1e5,tf=r.y<-.0005?-o.y/r.y:1e5;if(tw<tf){vec3 p=o+r*tw;return wall(-p.x,p.y);}
- vec3 p=o+r*tf;float x=-p.x,z=p.z,n=length(vec2((x-1.15)*.8,z-6.7));vec3 c=mix(vec3(.43,.39,.56),vec3(.12,.09,.21),smoothstep(1.,9.,n));
- vec2 h=abs(fract(vec2(x+1.,z+.6)/4.5)-.5)*4.5,w=fwidth(vec2(x,z));c*=1.-.35*max(smoothstep(.02+w.x,.008,h.x),smoothstep(.02+w.y,.008,h.y));
- float s=x-.55*(z-6.7);c=mix(c,c*vec3(1.5,.62,.8)+vec3(.1,0.,.02),.75*smoothstep(4.4-w.x,4.4+w.x,s)*smoothstep(5.1+w.x,5.1-w.x,s));c=mix(c,c*1.35,.7*smoothstep(-4.6-w.x,-4.6+w.x,s)*smoothstep(-3.5+w.x,-3.5-w.x,s));
- float m=W-z;return c+wall(x+r.x/max(r.z,.2)*-m,m*-r.y/max(r.z,.2)+.4)*.34*exp(-m*.3);}`;
-const fs=`varying vec3 w;uniform sampler2D map;uniform float hq,al,fd,tn,nr;${studio}void main(){vec3 d=normalize(w-vec3(0.,${EYE},0.));vec2 u=vec2(atan(-d.x,d.z)/${(176*RAD).toFixed(5)}+.5,(asin(d.y)+${(62*RAD).toFixed(5)})/${(112*RAD).toFixed(5)});vec3 c=nr>.5?vec3(.114,.094,.188):texture2D(map,u).rgb;
- if(tn>.004)c=mix(c,studio(cameraPosition,normalize(w-cameraPosition)),tn);
+const fs=`varying vec3 w;uniform sampler2D map;uniform float hq,al,fd;void main(){vec3 d=normalize(w-vec3(0.,${EYE},0.));vec2 u=vec2(atan(-d.x,d.z)/${(176*RAD).toFixed(5)}+.5,(asin(d.y)+${(62*RAD).toFixed(5)})/${(112*RAD).toFixed(5)});vec3 c=texture2D(map,u).rgb;
  float a=al;if(hq>.5)c=pow(c,vec3(2.2))*.86;gl_FragColor=vec4(c*fd,a);}`;
 export class Garage{
  constructor(gfx){this.gfx=gfx;this.scene=new THREE.Group();this.grip=1;this.t=0;this.k=0;this.pull=0;this.view='car';this.track={project:()=>({i:0,s:0,t:0,y:0})}}
- async build(){this.rm=this.first||'deck';const map=await load(this.rm).catch(()=>load(this.rm='deck'));this.tex={[this.rm]:map};this.pic={value:map};this.fd={value:1};this.tn={value:1};this.want=this.rm;const u=()=>({map:this.pic,fd:this.fd,tn:this.tn,nr:{value:0},hq:{value:LITE?0:1},al:{value:1}});
+ async build(){this.rm=this.first||'deck';const map=await load(this.rm).catch(()=>load(this.rm='deck'));this.tex={[this.rm]:map};this.pic={value:map};this.fd={value:1};this.want=this.rm;const u=()=>({map:this.pic,fd:this.fd,hq:{value:LITE?0:1},al:{value:1}});
   // walls and ceiling at arm's length of the camera point, floor flattened to the ground
   const P=[],I=[],A=88,B=48;for(let j=0;j<=B;j++)for(let i=0;i<=A;i++){const a=(-87.5+175*i/A)*RAD,e=(-88+137.5*j/B)*RAD/* below -62 the edge of the picture is stretched: plain dark floor */,c=Math.cos(e);let x=-Math.sin(a)*c,y=Math.sin(e),z=Math.cos(a)*c;let k=R;if(y<0)k=Math.min(R,EYE/-y);P.push(x*k,y*k+EYE,z*k)}for(let j=0;j<B;j++)for(let i=0;i<A;i++){const a=j*(A+1)+i,b=a+1,c=a+A+1,d=c+1;I.push(a,c,b,b,c,d)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);const back=new THREE.Mesh(g,new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:u(),side:THREE.DoubleSide,depthWrite:false,fog:false}));back.renderOrder=-10;back.frustumCulled=false;this.scene.add(back);
   // plain dark floor behind the point where the picture was taken
-  const near=new THREE.Mesh(new THREE.PlaneGeometry(60,24).rotateX(-Math.PI/2).translate(0,-.012,-11.9),new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:{...u(),nr:{value:1}},fog:false,depthWrite:false}));near.renderOrder=-9;this.scene.add(near);
+  const near=new THREE.Mesh(new THREE.PlaneGeometry(60,24).rotateX(-Math.PI/2).translate(0,-.012,-11.9),new THREE.MeshBasicMaterial({color:0x1d1830,fog:false,depthWrite:false}));near.renderOrder=-9;this.scene.add(near);
   // polished concrete: the same picture laid thinly over upside-down copies of the vehicles
   const fu=u();fu.al.value=.84;const floor=new THREE.Mesh(new THREE.PlaneGeometry(16,12).rotateX(-Math.PI/2).translate(-1,0,8),new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:fu,transparent:true,depthWrite:false,fog:false}));floor.renderOrder=.5;this.scene.add(floor);
   const sh=new THREE.Mesh(new THREE.PlaneGeometry(16,12).rotateX(-Math.PI/2).translate(-1,.004,8),new THREE.ShadowMaterial({opacity:.34,color:0x080a18}));sh.receiveShadow=true;sh.renderOrder=.8;this.scene.add(sh);
@@ -53,7 +40,7 @@ export class Garage{
  drag(dx){this.turn=(this.turn||0)+dx;this.idle=0}
  // pages with their own full picture cover the workshop, so it need not be drawn
  rest(b){this.off=b}
- camera(C,dt){dt=Math.min(dt,.05);const on=!this.off;if(this.scene.visible!==on||this.v&&this.v.g.visible!==on){this.scene.visible=on;if(this.v)this.v.g.visible=on}if(!on)return;/* the change of the room */if(this.next){this.fd.value-=dt*6;if(this.fd.value<=.02){this.fd.value=.02;this.pic.value=this.next;this.next=null}}else if(this.fd.value<1)this.fd.value=Math.min(1,this.fd.value+dt*3.4);this.tn.value=/* whoever chose a garage of their own sees that one */damp(this.tn.value,this.view==='front'&&!S.room?1:0,9,dt);const V=VIEWS[this.view]||VIEWS.car,B=this.box||[0,0,1,1],A=innerWidth/innerHeight,m=CALM?0:S.set.motion>0?1:0;this.t+=dt;this.idle=(this.idle||0)+dt;if(this.dirty&&--this.dirty<=0||this.dirty===true){this.dirty=0;if(this.v)this.mirror()}
+ camera(C,dt){dt=Math.min(dt,.05);const on=!this.off;if(this.scene.visible!==on||this.v&&this.v.g.visible!==on){this.scene.visible=on;if(this.v)this.v.g.visible=on}if(!on)return;/* the change of the room */if(this.next){this.fd.value-=dt*6;if(this.fd.value<=.02){this.fd.value=.02;this.pic.value=this.next;this.next=null}}else if(this.fd.value<1)this.fd.value=Math.min(1,this.fd.value+dt*3.4);const V=VIEWS[this.view]||VIEWS.car,B=this.box||[0,0,1,1],A=innerWidth/innerHeight,m=CALM?0:S.set.motion>0?1:0;this.t+=dt;this.idle=(this.idle||0)+dt;if(this.dirty&&--this.dirty<=0||this.dirty===true){this.dirty=0;if(this.v)this.mirror()}
   this.k=damp(this.k,0,3.4,dt);if(V.spin&&this.idle>1.2)this.turn=(this.turn||0)+V.spin*m*dt;
   const w=Math.max(.2,B[2]-B[0]),h=Math.max(.2,B[3]-B[1]),up=A<.8&&V.w>4.5,vw=up?V.w*.84:V.w,tf=clamp(vw/2/(w*A)/10.2,Math.tan(FOV/2*RAD),.56),want={h:V.h+(up?.34:0)+(V.sway||0)*Math.sin(this.t*.22)*m+(this.turn||0),
    // far enough away that the car fits the free space both ways
