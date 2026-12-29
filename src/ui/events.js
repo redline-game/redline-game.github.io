@@ -45,5 +45,5 @@ export const Events={
   if(!V.lt||Date.now()-V.lt>5000){V.lt=Date.now();late().then(x=>{if(x)re()})}
   return n}
 };
-export const evName=()=>esc(nameOf(eventOf(cur(false))));
+export const evName=()=>esc(nameOf(eventOf(cur(false)))),evPic=()=>pic(artOf(eventOf(cur(false))));
 // today's Bullseye on the start page: a small card of its own
