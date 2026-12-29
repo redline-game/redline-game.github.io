@@ -45,6 +45,5 @@ export const Events={
   if(!V.lt||Date.now()-V.lt>5000){V.lt=Date.now();late().then(x=>{if(x)re()})}
   return n}
 };
-export function evHome(STR){const e=eventOf(cur(false)),m=held(e.id);return`<button class="k-pan fch" data-a="events">${pic(artOf(e))}${STR}<span class="fhd">Daily event</span><span class="fcx"><small>New one in ${left(e.end-now())}</small><b>${esc(nameOf(e))}</b><small>${MODES[e.mode]}, ${CARS[e.car].name}</small><small class="k-red">${m?m.p?`You are ${ORD(m.p)} of ${fmtInt(m.n)}`:`Your best: ${show(e,m.v)}`:`First finish: ${FIRST.d} credits`}</small></span></button>`}
+export const evName=()=>esc(nameOf(eventOf(cur(false))));
 // today's Bullseye on the start page: a small card of its own
-export function bullHome(){const e=eventOf(cur('bull')),m=held(e.id),n=S.dy?.id===e.id?S.dy.L.length:0,r=brow();return`<button class="k-pan fp1 fpd ${m||n>=8?'did':''}" data-a="daily">${ico('jump')}<span><b>Daily Bullseye</b><small>${e.name}${m?`: ${fmtInt(m.v)}${m.p?`, ${ORD(m.p)}`:''}`:n?`, shot ${n+1} of 8`:''}</small><small class="k-red">${m||n>=8?`New in ${left(e.end-now())}`:r?`${r} day${r>1?'s':''} in a row`:'One try, new every day'}</small></span></button>`}
