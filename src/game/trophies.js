@@ -6,10 +6,10 @@ export const LEAGUES=[{n:'Rookie',at:0,c:0x8a86a8},{n:'Bronze',at:100,c:0xc98b62
 const LAST=LEAGUES.length-1,LC=[0xff3352,0xe8173a,0x8e4bff,0xb7a4ee,0xdcc391],legendAt=k=>5000+2500*k+250*k*(k-1);
 // how strong the rivals should be and how far one can fall: the older steps, players do not see them
 export const tierOf=n=>{n=Math.max(0,+n||0);if(n<LEAGUES[LAST].at){let i=0;while(n>=LEAGUES[i+1].at)i++;const L=LEAGUES[i];return{i,n:L.n,at:L.at,to:LEAGUES[i+1].at,c:L.c}}let k=Math.max(0,Math.floor((-2250+Math.sqrt(2250**2+1000*(n-5000)))/500));while(n>=legendAt(k+1))k++;while(k&&n<legendAt(k))k--;return{i:LAST+k,n:k?'Legend '+(k+1):'Legend',at:legendAt(k),to:legendAt(k+1),c:LC[k%LC.length]}};
-// ---- Frontiers: every 1,000 trophies the road reaches another part of the world, with a picture and credits of its own. After the last one it goes on beyond
-export const FRONT=1000,FRONTIERS=[['Rookie Row','skyline',0x8f7bd8],['Harbor Bay','docks',0x5f93c4],['Gold Canyon','canyon',0xd6a45c],['Neon Quarter','neon',0xb06ae0],['Frostline','frost',0x8fc0dd],['Jungle Run','jungle',0x6fb58a],['Deep Reef','reef',0x4f9fd0],['Toxic Zone','toxic',0x9cc05a],['Violet Ridge','caldera',0xa06ad0],['Cloud City','cloud',0xa9b4ea],['Northern Lights','aurora',0x63c9b4],['Moon Base','moon',0xc3c0d4]];
+// ---- Frontiers: every 1,000 trophies the car on the road gets its next part. Every part has one colour and one picture, so it is known at a glance, and pays credits once. After the last one they turn to gold
+export const FRONT=1000,FRONTIERS=[['Wheels','wheel',0x8d88ad],['Springs','spring',0x4a93d6],['Gears','gear',0xd9a53a],['Exhaust','pipes',0xd9743a],['Engine','engine',0xdc3850],['Turbo','turbo',0x2fae98],['Nitro','nitro',0x35b4dc],['Wing','wing',0x8554f0],['Brakes','disc',0xd9589a],['Speed','speed',0x74b84a],['Fire','fire',0xf0622a],['Chrome','star',0xb9bccd]];
 const LASTF=FRONTIERS.length-1;
-export const frontier=i=>{const[n,art,c]=FRONTIERS[Math.min(i,LASTF)];return{i,n:i>LASTF?`Beyond ${i-LASTF}`:n,art:'c_'+(i>LASTF?'sky':art),c,at:i*FRONT,to:(i+1)*FRONT,pay:i?1000+500*i:0}};
+export const frontier=i=>{const[n,ic,c]=i>LASTF?[`Gold ${i-LASTF}`,'cup',0xd8b04a]:FRONTIERS[i];return{i,n,ic,c,at:i*FRONT,to:(i+1)*FRONT,pay:i?1000+500*i:0}};
 export const leagueOf=n=>frontier(Math.floor(Math.max(0,Math.min(+n||0,1e9))/FRONT));
 const whole=v=>Number.isFinite(+v)?Math.max(0,Math.floor(+v)):0;
 // somebody who played before there were trophies starts with some, 400 at most. A damaged entry is put right in the same way
