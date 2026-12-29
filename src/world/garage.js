@@ -9,8 +9,8 @@ const EYE=1.62,R=15,RAD=Math.PI/180;
 const vs='varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}';
 // the picture covers 176 x 112 degrees seen from the point where it was taken
 const fs=`varying vec3 w;uniform sampler2D map;uniform float hq,al,fd,tn;void main(){vec3 d=normalize(w-vec3(0.,${EYE},0.));vec2 u=vec2(atan(-d.x,d.z)/${(176*RAD).toFixed(5)}+.5,(asin(d.y)+${(62*RAD).toFixed(5)})/${(112*RAD).toFixed(5)});vec3 c=texture2D(map,u).rgb;
- // the start page: the whole room in one cool blue violet, so that the car is the only colour
- float l=dot(c,vec3(.3,.59,.11));l=l*l*(3.-2.*l);vec3 t=mix(vec3(.035,.032,.085),vec3(.2,.17,.52),smoothstep(0.,.5,l));t=mix(t,vec3(.5,.49,.93),smoothstep(.45,1.,l));c=mix(c,t,tn);
+ // the start page: the room in the colours of the game, violet in the shade and red where the evening sky lights it
+ float l=dot(c,vec3(.3,.59,.11));l=l*l*(3.-2.*l);vec3 t=mix(vec3(.05,.03,.12),vec3(.33,.13,.68),smoothstep(0.,.5,l));float sky=smoothstep(-.04,.1,d.y)*smoothstep(.62,.1,d.y);t=mix(t,mix(vec3(.62,.42,1.),vec3(1.,.27,.38),sky),smoothstep(.34,.95,l));c=mix(c,t,tn);
  float a=al;if(hq>.5)c=pow(c,vec3(2.2))*.86;gl_FragColor=vec4(c*fd,a);}`;
 export class Garage{
  constructor(gfx){this.gfx=gfx;this.scene=new THREE.Group();this.grip=1;this.t=0;this.k=0;this.pull=0;this.view='car';this.track={project:()=>({i:0,s:0,t:0,y:0})}}
