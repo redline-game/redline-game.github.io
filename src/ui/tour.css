@@ -1,6 +1,6 @@
 /* the walk over the start page (tour.js) */
 .tour{position:fixed;inset:0;z-index:30;color:#fff;cursor:pointer}/* the fade is on the parts: on the whole it would switch the blur off */.to-b,.to-r{animation:to-in .35s backwards}@keyframes to-in{from{opacity:0}}
-.to-b{position:absolute;inset:0;background:rgba(9,8,22,.62);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}.tour.eco .to-b{background:rgba(9,8,22,.8);-webkit-backdrop-filter:none;backdrop-filter:none}
+.to-b{position:absolute;inset:0;background:rgba(9,8,22,.56);-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px)}.tour.eco .to-b{background:rgba(9,8,22,.8);-webkit-backdrop-filter:none;backdrop-filter:none}
 .to-r{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.to-r rect{fill:none;stroke:#fff;stroke-width:3;animation:to-p 1.3s ease-in-out infinite alternate}@keyframes to-p{from{stroke-opacity:1}to{stroke-opacity:.45}}
 .to-t{position:absolute;left:0;top:0;width:min(340px,calc(100vw - 24px));padding:16px 18px 14px;background:#1c1936;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}.to-t.in>*{animation:to-u .3s both}@keyframes to-u{from{opacity:0;transform:translateY(7px)}}
 .to-t h2{margin:0;font-size:26px;line-height:1;font-style:italic;font-weight:700;text-transform:uppercase}.to-t h2::before{content:"";display:inline-block;width:.26em;height:.74em;margin-right:.36em;background:#e8173a;transform:skewX(-18deg)}.to-t p{margin:8px 0 12px;font-size:17px;line-height:1.3;color:#e8e5f4}
