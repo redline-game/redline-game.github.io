@@ -22,16 +22,16 @@ const ats=new Map(),at=i=>{let v=ats.get(i);if(v===undefined){if(ats.size>4000)a
 const first=f=>{let b=1;while(!f(b))b*=2;let a=0;while(a<b){const m=(a+b)>>1;f(m)?b=m:a=m+1}return a};
 const place=one=>{const G=one?150:118,W=one?132:264,A=one?92:150,x=i=>A+G*.95+i*G+leagueOf(at(i)).i*W,gate=i=>leagueOf(at(i)).i>(i?leagueOf(at(i-1)).i:0)?x(i)-G/2-W/2:null;
  return{G,A,x,gate,of:n=>{const k=first(i=>at(i)>n),g=gate(k);let a=k?at(k-1):0,xa=k?x(k-1):A,b=at(k),xb=x(k);if(g!==null){const q=leagueOf(b).at;if(n>=q){a=q;xa=g}else{b=q;xb=g}}return xa+(xb-xa)*(n-a)/max(1,b-a)},idx:p=>first(i=>x(i)>=p)}};
-const TAB={road:'Road',today:'Today',goals:'Goals'};
+const TAB={road:'Trophy Road',today:'Today',goals:'Accomplishments',world:'Leaderboards'};
 // how hard a goal is, seen from what it pays: 1 bronze, 2 silver, 3 gold
 const tier=b=>b.cr>=2500?3:b.cr>=800?2:1,MET=['','Bronze','Silver','Gold'];
 const ring=(k,c='')=>`<svg class="tr-ring ${c}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28.500"/>${k>0?`<circle class="f" cx="32" cy="32" r="28.500" pathLength="100" stroke-dasharray="${(100*min(1,k)).toFixed(1)} 100"/>`:''}</svg>`;
 export const Trophy={
  trophies(tab){const fresh=this.screen!=='trophies';if(fresh){/* where Back goes: the page it was opened from */this.fto=!this.fth&&this.screen==='prof'?'prof':'home';this.fth=0}
-  if(tab==='endless'){this.tg='endless';tab='goals'}const t=TAB[tab]?tab:'road',n=ready().length,go=v=>{this.keep(()=>this.trophies(v));this.root.querySelector('.body').scrollTop=0};
+  if(tab==='world')return this.boards();if(tab==='endless'){this.tg='endless';tab='goals'}const t=TAB[tab]?tab:'road',n=ready().length,go=v=>{this.keep(()=>this.trophies(v));this.root.querySelector('.body').scrollTop=0};
   const out=()=>{const o=this.root.querySelector('.tr-ov');if(o)return this.trShut();this[this.fto||'home']()};
   const T={road:()=>this.trRoad(),goals:()=>this.trGoals(),today:()=>this.chalTab()},[html,on,after]=T[t]();
-  const N=this.page('trophies','home',html,{tt:v=>v===t||go(v),back:out,...on},'t-'+t,null,{art:'c_neon',title:'Trophies',side:tabs('tt',Object.fromEntries(Object.entries(TAB).map(([k,l])=>[k,k==='road'&&n&&t!=='road'?`${l}<i class="tr-bub">${min(n,99)}</i>`:l])),t)});after?.(N,fresh);return N},
+  const N=this.page('trophies','trophies',html,{tt:v=>v===t||go(v),back:out,...on},'t-'+t,null,{art:'c_neon',title:'Trophies',side:tabs('tt',Object.fromEntries(Object.entries(TAB).map(([k,l])=>[k,k==='road'&&n&&t!=='road'?`${l}<i class="tr-bub">${min(n,99)}</i>`:l])),t)});after?.(N,fresh);return N},
  // ---- the road ----
  trRoad(){return[`<div class="tr"><div class="tr-top"></div><div class="tr-v"><div class="tr-w" tabindex="-1"><div class="tr-in"><div class="tr-rd"></div><div class="tr-rd half"></div><div class="tr-rd lit"></div><div class="tr-me" aria-label="You are here">${pic('v_'+S.car)}<b></b></div></div></div><span class="tr-ar l" data-a="mv" data-v="-1" aria-hidden="true">${ico('back')}</span><span class="tr-ar r" data-a="mv" data-v="1" aria-hidden="true">${ico('go')}</span><span class="tr-bk" data-a="me" aria-hidden="true">${ico('car')}<b>You</b></span></div><p class="tr-say" role="status"></p></div>`,
   {cl:(v,b)=>this.trTake(+v,b),all:()=>this.trAll(),nc:v=>{this.trGo(this.trR.L.x(+v))},mv:v=>{const w=this.trR.w;this.trGo(w.scrollLeft+w.clientWidth*(.5+.7*v))},me:()=>this.trGo(this.trR.me),fz:v=>{const g=this.trR.L.gate(first(i=>at(i)>=v*FRONT));this.trGo(g??0)},ok:()=>this.trShut(),gar:v=>{const c=CARS[v]?v:null;this.garage(null,c)}},
@@ -63,7 +63,7 @@ export const Trophy={
   const off=R.me<s-10?'l':R.me>s+v+10?'r':'';if(off!==R.off){R.off=off;const e=R.N.querySelector('.tr-bk');e.className='tr-bk '+off}R.N.querySelector('.tr-ar.l').classList.toggle('off',s<4)},
  trGo(x){const w=this.trR.w;w.scrollTo({left:x-w.clientWidth/2,behavior:calm()?'auto':'smooth'})},
  // credits in the bar on top after something was collected
- trPaid(){const e=this.root.querySelector('.ft2 .who em');if(e)e.textContent=fmtInt(S.cr)},
+ trPaid(){{const b=this.root.querySelector('.ft2 nav [data-v=trophies]');if(b){b.querySelector('.tr-w8')?.remove();b.insertAdjacentHTML('beforeend',waits())}}const e=this.root.querySelector('.ft2 .who em');if(e)e.textContent=fmtInt(S.cr)},
  trFresh(i,cls=''){const R=this.trR,o=R.m.get(i);if(!o)return null;const f=o===document.activeElement,e=this.trStep(i);if(cls)e.classList.add(cls);o.replaceWith(e);R.m.set(i,e);if(f){R.quiet=e;e.focus({preventScroll:true})}return e},
  trTake(i,b){const R=this.trR;if(got(i))return;const hi=topTrophies();if(at(i)>hi){const m=at(i)-trophies(),t=b.querySelector('.tr-t');b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');if(!t.dataset.was){t.dataset.was=t.innerHTML;t.innerHTML=`<small>You need</small><b>${fmtInt(m)} more</b>`;setTimeout(()=>{t.innerHTML=t.dataset.was;delete t.dataset.was},1500)}R.N.querySelector('.tr-say').textContent=`${fmtInt(m)} more trophies needed`;return}
   const s=claim(i);if(!s)return;this.ding();this.trPaid();const e=this.trFresh(i,'pop');if(e){const f=document.createElement('span');f.className='tr-fx';f.innerHTML=`<u></u>${Array.from({length:10},(_,k)=>`<i style="--r:${k*36+8}deg;--d:${70+k*37%50}px"></i>`).join('')}<b>${s.kind==='cr'?`+${fmtInt(s.v)}`:'Yours!'}</b>`;e.append(f);setTimeout(()=>f.remove(),1300)}this.trStatus();R.N.querySelector('.tr-say').textContent=`${title(s)} collected`;
@@ -89,5 +89,5 @@ export const Trophy={
  trEndless(){const f=(v,u)=>`${fmtInt(floor(v))}${u?' '+u:''}`;return[`<div class="tr-en"><header>${ico('up')}<b>${fmtInt(masterySum())}</b><span>levels in total<small>They never end. Every level pays credits.</small></span></header><div class="tr-eg">${LADDERS.map(l=>{const q=ladder(l.id);if(!q)return'';return`<article class="k-pan"><span class="tr-md">${ring(q.p)}<b>${fmtInt(q.lv)}</b></span><div><h3>${ico(l.ic)}${l.n}</h3><small>${l.d||''}</small><p><b>${q.to<10?q.v:fmtInt(floor(q.v))}</b> of ${f(q.to,l.unit)}</p></div><em><small>Level ${fmtInt(q.lv+1)}</small>${cr(q.cr)}</em></article>`}).join('')}</div></div>`,{}]}
 };
 // what stands inside the Trophies panel of the start page: badge, number, a thin bar to the next reward, and a dot when something can be collected
-// the small card on the start page: the part you are on, your trophies, and whether something waits
-export function homeCard(){const n=trophies(),L=leagueOf(n),r=ready().length;return`${plate(L,40)}<span class="tr-ht"><b>Trophies<em>${fmtInt(n)}</em></b><small class="${r?'k-red':''}">${r?`${plus(r,'reward')} to collect`:`${fmtInt(L.to-n)} to ${frontier(L.i+1).n}`}</small>${kbar((n-L.at)/FRONT,null,'k-v')}</span>${r?'<i class="tr-dot"></i>':''}`}
+// how many rewards wait on the road: the red number in the bar on top
+export const waits=()=>{const r=ready().length;return r?`<i class="tr-w8" aria-label="${plus(r,'reward')} to collect">${min(r,99)}</i>`:''};

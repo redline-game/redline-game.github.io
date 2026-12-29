@@ -25,3 +25,7 @@
 @media(max-height:345px) and (orientation:landscape){.p-garage .gar .hcar{padding-top:56px}}
 .fpt .tr-dot{position:absolute;top:5px;right:5px;bottom:auto;left:auto;width:9px;height:9px;margin:0;border:0;box-shadow:none;transform:none}.fpt .tr-ht{padding-right:9px}
 /* the three cards never grow past their column */.fps{grid-template-columns:minmax(0,1fr)}@media(max-height:480px){.fps{width:170px}.fps .fp1{gap:9px;padding-left:10px;padding-right:10px}.fpt .tr-ht{min-width:0}.fpt .tr-lb{flex:none}}
+/* the number of waiting rewards on the Trophies tab */
+.tr-w8{position:absolute;right:10px;top:8px;min-width:19px;height:19px;padding:0 5px;display:grid;place-items:center;background:#ff3352;color:#fff;font-style:normal;font-weight:700;font-size:13px;line-height:1;border-radius:10px}
+@media(max-height:480px){.tr-w8{right:6px;top:3px;min-width:16px;height:16px;font-size:11px;padding:0 4px}.p-trophies .hd .k-tabs{margin-left:10px}.p-trophies .hd .k-tabs button{padding:0 13px}}
+@media(max-height:345px) and (orientation:landscape){.top.ft2 nav button{font-size:12px;gap:5px;padding:0 3px}.ft2 .lg{margin-right:6px}.tr-w8{position:static;margin-left:-1px}}
