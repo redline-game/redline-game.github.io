@@ -1,0 +1,28 @@
+/* One calm look for all pages, loaded last. Violet: what is chosen. The violet to red mix belongs to one thing per page, the main button.
+   Everything that is pressed with a finger is at least about 40 points large. */
+:root{--k-sel:linear-gradient(100deg,#4d22b0,#6a35d8)}
+.pg:not(.p-home):not(.p-setup){--sel:linear-gradient(110deg,#4d22b0,#6a35d8)}
+.pg:not(.p-home):not(.p-setup) :is(.seg .on,.stabs .on,.lvls .on,.swt[aria-checked=true]),.pg:not(.p-home):not(.p-setup) .seg .on:hover,.k-tabs .on,.k-tabs .on:hover,.lb-nav .on,.lb-nav .on:hover,.lb-r.on,.fd-n .on,.mk-w .on,.mk-w .on:hover,.mk-l .on,.mk-l .on:hover,.boc.on,.ac.on{background:var(--k-sel);border-color:#9a72ff}.tr-ch .on{background:var(--k-sel)!important;border-color:#9a72ff!important}
+.pg:not(.p-home):not(.p-setup) :is(.row,.chp,.ev,.cc).on,.boc.on{box-shadow:0 0 0 2px #9a72ff}.p-setup .qc.on{border-color:#9a72ff}.gt.on::after{background:#9a72ff}.rp .gt.on{box-shadow:inset 0 0 0 2px #9a72ff}
+.tr-al article{background:linear-gradient(140deg,#2a2356,#1f1a3c)!important;box-shadow:inset 0 0 0 1.5px rgba(154,114,255,.55)}
+.pg .ci{background:#3a2f78!important}
+.mt-i .lk{background:linear-gradient(140deg,#2a2550,#211c42)!important;box-shadow:none!important}
+/* two places where the name stands. It is changed in Settings */
+.wnm{margin:0 0 6px;font-size:var(--k-t5);line-height:1;overflow:hidden;text-overflow:ellipsis}.fr3 .you .yc{display:grid}.fr3 .you{align-content:center}
+/* garage: four tabs, and small ones for what belongs to the chosen tab */
+.p-garage .dock .tabs{gap:4px}.gsub{display:flex;gap:4px;margin-left:auto;align-self:center}.gsub button{min-height:40px;padding:0 15px;font-weight:600;font-size:var(--k-t2);color:#cfcbe2;background:rgba(150,140,220,.12)}.gsub .on{background:var(--k-sel);color:#fff}
+/* larger targets. The part you see grows a little, the part you can press reaches further */
+.k-ar{width:44px;height:44px}.hd .bk,.k-ar:not(.fa),.swt,.pp-x{position:relative}.hd .bk::after,.k-ar:not(.fa)::after{content:"";position:absolute;inset:-6px -3px}.gmn-x{width:52px;height:52px}.pg .seg button{min-height:42px}
+@media(max-height:480px){.pg .hd .bk,.pg.p-trophies .hd .bk,.p-boards .hd .bk{width:48px;height:42px;min-height:42px}.k-ar,.qcar .k-ar,.qo .k-ar{width:44px;height:40px}.k-pick{min-height:46px}.pg .seg button{min-height:40px}.pg .k-tabs button,.pg .stabs button{min-height:40px}.top.ft2 .set2{min-width:50px}}
+@media(max-height:345px) and (orientation:landscape){.pg .ft2{height:41px}.pg .hd .bk,.pg.p-trophies .hd .bk,.pg.p-boards .hd .bk{width:50px;height:42px;min-height:42px}.pg .hd .k-btn,.pg .hd .btn{min-height:42px;height:42px}.k-ar,.qcar .k-ar,.qo .k-ar{width:46px;height:42px}.pg .det .k-pick,.gmn-o .k-pick{min-height:46px}.top.ft2 .set2{min-width:54px}.ev-a .k-tabs button,.stabs button{min-height:40px!important}.p-garage .gar .dock .tabs button{min-height:40px}.gsub button{min-height:40px;padding:0 13px;font-size:14px}.p-garage .cc img{height:46px}}
+/* the small menu: two columns of choices, so four or five fit without scrolling */
+@media(max-height:480px){.gmn-o{grid-template-columns:repeat(2,minmax(0,1fr))}.gmn-c{grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);width:min(800px,100%)}.gmn-p h2{font-size:24px;padding:0 14px 12px}.gmn-o .k-pick b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gmn-a .k-btn{min-height:46px!important}.gmn-b p{font-size:14px}}
+/* start page: one row of the road, large enough to read */
+.hr{grid-template-columns:auto minmax(0,1fr);align-items:stretch;gap:10px}.hr-t{position:relative;flex-direction:column;justify-content:center;gap:4px;min-width:84px;padding:6px 8px;background:rgba(27,24,54,.92);box-shadow:inset 0 0 0 1.5px rgba(150,140,220,.3)}.hr-t b{font-size:19px}.hr-t em{padding:3px 7px;background:var(--k-red);font-style:normal;font-weight:700;font-size:13px;white-space:nowrap;text-shadow:none}.hr-in{--w:124px;--h:98px;gap:7px}.hr-s span{bottom:27px}.hr-s b{height:27px;font-size:17px}.hr-s b .ic{width:15px;height:15px}.hr-s q{font-size:17px}.hr-f .ic{width:50px;height:50px}.hr-f b{font-size:18px}
+@media(max-height:480px){.hr{gap:7px}.hr-t{min-width:68px;padding:3px 6px;gap:2px}.hr-t .tr-lb{width:26px!important;height:26px!important}.hr-t b{font-size:15px}.hr-t em{font-size:11.5px;padding:2px 5px}.hr-in{--w:88px;--h:68px;gap:6px}.hr-s span{bottom:21px}.hr-s b{height:21px;font-size:14px;gap:4px}.hr-s b .ic{width:12px;height:12px}.hr-s q{font-size:14px}.hr-s .k_cr .tr-pi .ic{width:22px;height:22px}.hr-f .ic{width:32px;height:32px}.hr-f b{font-size:14px}}
+@media(max-height:345px){.hr-in{--w:84px;--h:60px}.hr-s span{bottom:20px}.hr-s b{height:20px;font-size:14.5px}.hr-s q{font-size:15px}.hr-f .ic{width:27px;height:27px}.hr-t{padding:2px 6px}.p-home .fa.k-wh{width:50px;height:50px}}
+.hr-s .tr-pi{position:static}.tr-gl .tr-en p b{display:inline!important}.mt-i .lk{border-color:var(--k-line)!important}
+@media(max-height:480px){.fr3 .you .yc{background:none;display:block}.fr3 .you .yc img{display:none}.fr3 .you .yc span{padding:2px 6px}.p-garage .gphb span{display:none}.p-garage .gphb{padding:0 12px}}
+@media(max-height:345px) and (orientation:landscape){.p-levels .det .k-pick{min-height:42px}.p-levels .det .k-ar{height:38px}.p-levels .det .fx,.p-levels .det .tip{display:none}.p-levels .hd,.p-park .hd{padding-top:3px!important}.p-park .pk-l>.pk-p{flex-basis:32px;min-height:32px}.p-park .pk-l{gap:5px}.pg .body{padding-bottom:5px!important}}
+.pp-s .k-btn.red{background:#322a62;border-color:#9a72ff}
+@media(max-height:345px) and (orientation:landscape){.p-garage .gar .hcar{padding-top:56px}}
