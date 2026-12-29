@@ -8,6 +8,9 @@ let s=get(K);if(s){try{localStorage.setItem(K+'.copy',JSON.stringify(s))}catch{}
 // coming from the old address of the game: its saved progress arrives after the # and is used only if nothing has been earned here yet.
 // Only plain numbers, switches and short simple words get through
 const clean=(v,d=0)=>{if(typeof v==='number')return Number.isFinite(v)?v:0;if(typeof v==='boolean'||v===null)return v;if(typeof v==='string')return/^[\w |.,:#+-]{0,60}$/.test(v)?v:'';if(d>6||typeof v!=='object')return 0;if(Array.isArray(v))return v.slice(0,4000).map(x=>clean(x,d+1));const o={};for(const k in v)if(/^[\w|.:-]{1,60}$/.test(k)&&k!=='__proto__'&&k!=='constructor'&&k!=='prototype')o[k]=clean(v[k],d+1);return o};
+// a whole saved game that comes back from the server (net/keep.js): plain data only, texts without signs that could become page code, ghosts may be long
+export const sound=(v,d=0)=>{if(typeof v==='number')return Number.isFinite(v)?v:0;if(typeof v==='boolean'||v===null)return v;if(typeof v==='string')return v.length<3e6&&!/[<>"`\\]/.test(v)?v:'';if(d>9||typeof v!=='object')return 0;if(Array.isArray(v))return v.slice(0,20000).map(x=>sound(x,d+1));const o={};for(const k of Object.keys(v))if(/^[^<>"`\\]{1,200}$/.test(k)&&k!=='__proto__'&&k!=='constructor'&&k!=='prototype')o[k]=sound(v[k],d+1);return o};
+export const put=o=>{const t=JSON.stringify(o),L=localStorage,old=JSON.stringify(S);/* room for the new one first: the second copy and the backup only when there is space */try{L.removeItem(K+'.copy');L.removeItem(K+'.before');L.setItem(K,t)}catch(e){try{L.setItem(K,old)}catch{}throw e}frozen=true;/* nothing of the old game may be written after this */try{L.setItem(K+'.before',old)}catch{}try{L.setItem(K+'.copy',t)}catch{}};let frozen=false;
 const mv=/^#keep=(.+)$/.exec(globalThis.location?.hash||'');if(mv){try{const q=clean(JSON.parse(decodeURIComponent(escape(atob(mv[1])))));if(q&&typeof q==='object'&&!Array.isArray(q)&&!(s&&(s.xp>0||s.cr>0))){s=q;localStorage.setItem(K,JSON.stringify(q))}}catch{}try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
 export const S={...structuredClone(D),...(s||{})};S.set={...D.set,...S.set};S.paint={...D.paint,...S.paint};S.st={...D.st,...S.st};
 // 6: nitro along the walls no longer wins and six circuits have new loops, so circuit times and ghosts start again. The old results stay in S.old, so medals already won in the career still count (career.js)
@@ -24,6 +27,6 @@ for(const k of['camH','camD','camT'])if(!(S.set[k]>=0&&S.set[k]<=1))S.set[k]=.5;
 if(S.set.ped!==4){if(S.set.ped!==3)S.set.touch='arrows';S.set.ped=4;delete S.set.autogas;if(S.teach)delete S.teach.steer,delete S.teach.drift}
 // a saved name that breaks the name rules is replaced too
 if(!S.name||S.name==='Driver'||!checkName(S.name).ok){S.name=randomName();try{localStorage.setItem(K,JSON.stringify(S))}catch{}}
-export function save(){try{localStorage.setItem(K,JSON.stringify(S));return true}catch{return false}}
+export function save(){if(frozen)return true;try{localStorage.setItem(K,JSON.stringify(S));return true}catch{return false}}
 export const bestKey=(r,m)=>r+'|'+m;
 export const better=(m,a,b)=>!b||(m==='stunt'?a.pts>b.pts:m==='drift'?a.score>b.score:m==='clock'?a.far>b.far:m==='race'?(a.pos<b.pos||a.pos===b.pos&&a.time<b.time):a.time<b.time);

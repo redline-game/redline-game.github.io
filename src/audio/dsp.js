@@ -73,6 +73,12 @@ export function engine(R,id,b,red,ch=0){const V=VOICES[id],rpm=red*BANDS[b],cyc=
 const env=(a,at,d,p=1)=>{const A=at*SR;for(let i=0;i<a.length;i++){const t=(i-A)/SR;a[i]*=i<A?i/A:Math.exp(-t/d)**p}const F=Math.min(400,a.length>>2);for(let i=0;i<F;i++)a[a.length-1-i]*=i/F;return a};
 const S=s=>Math.round(s*SR);
 export const CARFX={
+ // police siren: one slow wail up and down, rounded off so it stays in the background. A whole number of waves, so the loop has no seam
+ siren:R=>{const n=S(2.4),o=new Float32Array(n);let p=0;const W=[];for(let i=0;i<n;i++){const f=880-300*Math.cos(TAU*i/n);p+=f/SR;W.push(p)}const k=Math.round(p)/p;for(let i=0;i<n;i++){const x=TAU*W[i]*k;o[i]=Math.sin(x)+.34*Math.sin(2*x)+.2*Math.sin(3*x)}return level(o,.1)},
+ // a pot of paint hits the floor: a wet slap, then drops
+ splat:R=>{const n=S(.55),o=new Float32Array(n),r=rnd(23),a=biquad(env(read(R.bump,1.1,0,n,false),.001,.05),'lp',1100,.8);add(o,a,.13/rms(a));const w=env(read(R.skid,1.5,.5,n),.004,.05);biquad(biquad(w,'bp',900,1.2),'lp',2600,.7);add(o,w,.07/rms(w),S(.006));for(let k=0;k<9;k++){const m=S(.05),f=380+r()*900,d=new Float32Array(m);let p=0;for(let i=0;i<m;i++){const t=i/m;p+=f*(1+1.1*t)/SR;d[i]=Math.sin(TAU*p)*Math.sin(Math.PI*t)**2}add(o,d,.09+.1*r(),S(.05+k*.035+r()*.03))}return peak(level(o,.1),.8)},
+ // a tile breaks off and drops: a crack, then a low knock
+ tile:R=>{const n=S(.6),o=new Float32Array(n),c=biquad(env(read(R.crash,1.5,.03,n,false),.001,.035),'hp',700,.7);add(o,c,.05/rms(c));const a=biquad(env(read(R.bump,.62,0,n,false),.002,.12),'lp',620,.8);add(o,a,.13/rms(a),S(.03));return peak(level(o,.1),.8)},
  // boost whistle: wind, sped up and squeezed through a narrow opening
  whis:R=>{const n=S(2),N=n+FD,o=biquad(biquad(read(R.wind,9,1,N),'bp',2300,7),'bp',2500,5);add(o,biquad(read(R.wind,7,4,N),'hp',1500,.7),.35);return level(seam(o,n),.1)},
  // electric motor: one thin partial of the engine recording

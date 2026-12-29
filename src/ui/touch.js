@@ -28,9 +28,9 @@ export class Touch{
   {const b=n.querySelector('[data-p=KeyV]'),f=v=>e=>{e.preventDefault();T.bk=v;b.classList.toggle('on',v)};b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);f(true)(e)});for(const k of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(k,f(false))}document.getElementById('hud')?.addEventListener('pointerdown',e=>{if(this.on&&e.target.closest('.hd-g'))press('KeyC')});addEventListener('resize',()=>this.dash());n.addEventListener('contextmenu',e=>e.preventDefault())}
  buzz(){this.vib(8)}
  // short vibration, only on touch screens that have it (iPhones do not)
- vib(p){if(this.on&&S.set.vibrate!==false&&!this.n.hidden)try{navigator.vibrate?.(p)}catch{}}
+ vib(p){if(this.on&&S.set.vibrate!==false&&S.set.rumble!==false&&!this.n.hidden)try{navigator.vibrate?.(p)}catch{}}
  // a hint points at one button by letting it pulse
- point(k){if(this.pk===k)return;this.pk=k;for(const b of this.r.children)b.classList.toggle('pt',!!k&&b.dataset.k===k)}
+ point(k){if(this.pk===k)return;this.pk=k;for(const b of this.r.children)b.classList.toggle('pt',!!k&&b.dataset.k===k);for(const b of this.n.querySelectorAll('.tp button'))b.classList.toggle('pt',!!k&&b.dataset.p===k)}
  home(){this.k.style.transform='';this.w.style.cssText='';this.w.classList.remove('on')}
  steer(x){const R=64,o=this.x0;this.x0=clamp(this.x0,x-R,x+R);if(o!==this.x0)this.w.style.left=parseFloat(this.w.style.left)+this.x0-o+'px';const d=clamp((x-this.x0)/R,-1,1),a=Math.abs(d)<.08?0:d;this.i.touch.s=-Math.sign(a)*Math.abs(a)**1.2;this.k.style.transform=`rotate(${(d*100).toFixed(0)}deg)`}
  clear(){this.held.clear();this.sh.clear();this.sid=null;this.i.touch.s=0;this.home();this.sync();this.ss()}

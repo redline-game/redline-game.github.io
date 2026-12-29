@@ -29,3 +29,6 @@
 .tr-w8{position:absolute;right:10px;top:8px;min-width:19px;height:19px;padding:0 5px;display:grid;place-items:center;background:#ff3352;color:#fff;font-style:normal;font-weight:700;font-size:13px;line-height:1;border-radius:10px}
 @media(max-height:480px){.tr-w8{right:6px;top:3px;min-width:16px;height:16px;font-size:11px;padding:0 4px}.p-trophies .hd .k-tabs{margin-left:10px}.p-trophies .hd .k-tabs button{padding:0 13px}}
 @media(max-height:345px) and (orientation:landscape){.top.ft2 nav button{font-size:12px;gap:5px;padding:0 3px}.ft2 .lg{margin-right:6px}.tr-w8{position:static;margin-left:-1px}}
+/* the lesson about the reset button: the button itself pulses, and its picture stands in the sentence */
+.hd-t.off_{display:none}.hd-h kbd.rs_{min-width:0;padding:.12em .4em;vertical-align:middle;--ib:#22183f;color:#22183f}.hd-h kbd.rs_ .ic{width:1.25em;height:1.25em;display:block}
+#pad .tp button.pt{outline:3px solid #ffc94d;outline-offset:1px;background:#f1eef6!important;--ib:#22183f;color:#22183f;animation:tp-pt .55s infinite alternate ease-in-out}#pad .tp button.pt svg{--ib:#22183f}@keyframes tp-pt{to{outline-offset:6px;outline-color:rgba(255,201,77,.35)}}

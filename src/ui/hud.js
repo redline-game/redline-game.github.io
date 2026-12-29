@@ -52,7 +52,7 @@ export class Hud{
   {const f=c.fwd,O=[];if(g.ghost&&!g.gp.gone)O.push([g.gp.p[0],g.gp.p[2],'#b7a4ee',5.5,1]);for(const[id,r]of g.remote){if(r.out)continue;const it=g.tag?.it===id;O.push([r.p.p[0],r.p.p[2],it?'#ff4056':r.ai?'#aab4e6':'#8fe0c0',it?6:4.6,!r.ai||it])}if(g.pk?.bs)O.push([g.pk.bs.tx,g.pk.bs.now.to[1],'#ff4056',6,1]);else if(g.pk&&!g.pk.sc)g.pk.P.LETTERS.forEach(([l,x,y,z],i)=>{if(!g.pk.got.has(i))O.push([x,z,'#b38cff',5,0])});this.map.draw(dt,c.p[0],c.p[2],Math.atan2(f[0],f[2]),c.speed,O)}
   this.calls(dt,g,c,run);this.drift(dt,g,s,run);
   if(g.state==='count'){const n=Math.ceil(g.count);if(this.cn!==n&&n>0){this.cn=n;n<=3?this.moment(String(n),!g.stb&&n>1&&(S.st.pst||0)<4?this.ui.touch.on?'Nitro on 2 for a boost':`${g.input.label('nitro')} on 2 for a boost`:g.stb===2?'Boost ready':'','num',950,3):this.note('Get ready')}}else this.cn=0;
-  const T=g.tag,now=T?Math.max(0,g.tagNow()):0,left=T?Math.max(0,T.dur-now)/1000:g.ko?Math.max(0,g.ko.next-g.t):g.left,down=T||g.ko||m==='clock'||g.pk&&!g.o.free;{const[a,b]=clock(down?left:g.t);tx(E.tb,a);tx(E.td,b);cl(E.t,'low',down&&run&&left<6)}
+  const T=g.tag,now=T?Math.max(0,g.tagNow()):0,left=T?Math.max(0,T.dur-now)/1000:g.ko?Math.max(0,g.ko.next-g.t):g.left,down=T||g.ko||m==='clock'||g.pk&&!g.o.free;{const[a,b]=clock(down?left:g.t);tx(E.tb,a);tx(E.td,b);cl(E.t,'low',down&&run&&left<6);/* a lesson has no clock */cl(E.t,'off_',!!g.pk?.sc)}
   cl(E.w,'on',run&&g.wrong>1);
   if((this.tick-=dt)<=0){this.tick=.2;this.slow(g,c,run,T,now)}
   this.names();cl(E.o,'on',ui.fps);if(ui.fps)tx(E.o,`${Math.round(fps)} fps`)}

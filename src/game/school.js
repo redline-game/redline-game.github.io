@@ -34,7 +34,7 @@ export class School{
   if(!this.ok){if(L.go){this.f=max(L.id==='combo'?0:this.f,min(1,L.go(g,dt,this.m)));if(this.f>=1)this.pass()}}
   else if((this.ok-=dt)<=0&&!c.stick&&!c.tr){if(++this.i>=this.L.length){this.i=this.L.length-1;this.ok=1e9;this.over=true;g.on('school',this.cr)}else this.begin()}
   this.show(dt,c)}
- show(dt,c){const on=!!this.now.to&&!this.ok,A=this.arrow,B=this.beam;if(on&&!c.air&&((this.at=(this.at||0)-dt)<0||!this.goal||!!this.goal.loop!==(this.now.to==='loop'))){this.at=.5;this.aim()}const q=on&&this.goal;A.visible=!!q&&!c.air&&!c.stick;B.visible=!!q&&this.near>16;if(!q)return;
+ show(dt,c){/* the lesson about the reset button is not about the ramp: no arrow */const on=!!this.now.to&&!this.now.quiet&&!this.ok,A=this.arrow,B=this.beam;if(on&&!c.air&&((this.at=(this.at||0)-dt)<0||!this.goal||!!this.goal.loop!==(this.now.to==='loop'))){this.at=.5;this.aim()}const q=on&&this.goal;A.visible=!!q&&!c.air&&!c.stick;B.visible=!!q&&this.near>16;if(!q)return;
   const u=(c.p[0]-q.x)*q.sn+(c.p[2]-q.z)*q.cs,v=(c.p[0]-q.x)*q.cs-(c.p[2]-q.z)*q.sn,ready=u<-q.e-4&&abs(v)<(this.ready?20:13);
   const back=ready?0:RUN,X=q.x-q.sn*back-c.p[0],Z=q.z-q.cs*back-c.p[2],h=atan2(X,Z);this.h=this.h==null?h:this.h+atan2(sin(h-this.h),cos(h-this.h))*min(1,dt*9);/* on the side of the car that points to the ramp, drawn over everything */A.position.set(c.p[0]+sin(this.h)*3.3,c.p[1]+.75+.08*sin(this.t*5),c.p[2]+cos(this.h)*3.3);A.rotation.set(0,this.h,0);A.material.color.setHex(ready?0x7dffb0:0xffc94d);B.position.set(ready?q.x:c.p[0]+X,30,ready?q.z:c.p[2]+Z);B.material.color.setHex(ready?0x1c7a45:0x8a5a10);this.near=Math.round(hypot(X,Z));this.ready=ready}
  // the school is over, the ride goes on
