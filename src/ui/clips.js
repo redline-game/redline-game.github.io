@@ -21,7 +21,7 @@ export function askClip(ui,done){const g=ui.g,T=g.tape;let m=null,p=null;try{if(
 const seen=()=>new Set((Array.isArray(S.seen)?S.seen:[]).slice(-300));
 const ago=s=>s<90?'just now':s<5400?`${Math.round(s/60)} min ago`:`${Math.round(s/3600)} h ago`;
 export const Clips={
- async clips(){const n0=this.page('clips','home','<div class="clp-0"><p>Loading clips</p></div>',{},'',null,{art:'c_neon',title:'Clips'}),box=n0.querySelector('.clp-0');let L;const back=this.from;
+ async clips(){const n0=this.page('clips','friends','<div class="clp-0"><p>Loading clips</p></div>',{},'',null,{art:'c_neon',title:'Clips'}),box=n0.querySelector('.clp-0');let L;const back=this.from;
   try{L=(await ask('feed')).clips}catch(e){if(box.isConnected)box.innerHTML=`${ico('film')}<h2>No connection</h2><p>The clips could not be loaded.</p>${btn('again','again','Try again')}`;box.querySelector('button')?.addEventListener('click',()=>this.clips());return}if(!box.isConnected)return;
   const hid=new Set(S.hide||[]),old=seen();L=L.filter(c=>!hid.has(c.i));L=[...L.filter(c=>!old.has(c.i)),...L.filter(c=>old.has(c.i))];
   if(!L.length){box.innerHTML=`${ico('film')}<h2>No videos today</h2><p>Clips stay here for one day. Drive a race, and the game picks your best moment.</p>${btn('race','flag','Race now','k-redb')}`;const b=box.querySelector('button');b.addEventListener('click',()=>this.setup());b.focus({preventScroll:true});return}
