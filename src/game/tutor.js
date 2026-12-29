@@ -6,12 +6,10 @@ const up=(s,k,on,dt,need)=>(s[k]=(s[k]||0)+(on?dt:0))/need,T=(id,n,trick,k,g,t,t
 export const COURSE=[
  {id:'b-go',n:'Gas',tank:0,say:{k:'Hold {up} until you reach 80 km/h',g:'Hold [RT] until you reach 80 km/h',t:'Hold [Gas] until you reach 80 km/h'},go:g=>g.car.speed/22.2},
  {id:'b-steer',n:'Steer',tank:0,say:{k:'Keep moving. Press {left}, then {right}',g:'Keep moving. Push [Left stick] left, then right',t:'Keep moving. Steer left, then right'},go:(g,dt,s)=>{const i=g.last?.steer||0,m=g.car.speed>6;return(Math.min(1,up(s,'l',m&&i>.4,dt,.6))+Math.min(1,up(s,'r',m&&i<-.4,dt,.6)))/2}},
- {id:'b-brake',n:'Brake',tank:0,say:{k:'Get fast, then hold {down} until you stop',g:'Get fast, then hold [LT] until you stop',t:'Get fast, then hold [Brake] until you stop'},go:(g,dt,s)=>{const v=g.car.speed;if(v>14)s.f=1;return s.f?v<2?1:.5+.5*Math.max(0,1-v/14):.5*v/14}},
- {id:'b-rev',n:'Reverse',tank:0,say:{k:'Keep holding {down} to drive backwards',g:'Keep holding [LT] to drive backwards',t:'Keep holding [Brake] to drive backwards'},go:(g,dt,s)=>up(s,'b',g.car.vf<-1.5,dt,.7)},
- {id:'b-drift',n:'Drift',also:'drift',tank:0,say:{k:'Get fast, then hold {hb} and steer with {left} or {right}',g:'Get fast, then hold [A] and steer',t:'Get fast, steer and hold [Brake]'},go:(g,dt,s)=>up(s,'d',g.score.active,dt,1.2)},
- {id:'b-fill',n:'Fill your nitro',say:{k:'Drifting fills the blue bar. Drift with {hb} until it is half full',g:'Drifting fills the blue bar. Drift with [A] until it is half full',t:'Drifting fills the ring round Nitro. Drift until it is half full'},go:g=>g.car.nitro/.5},
- {id:'b-turbo',n:'Use your nitro',tank:1,say:{k:'Point the car straight and hold {nitro}',g:'Point the car straight and hold [B]',t:'Point the car straight and hold [Nitro]'},go:(g,dt,s)=>up(s,'n',g.car.na>.5,dt,1.2)},
- {id:'b-reset',n:'Start again',to:'ramp',quiet:true,say:{k:'Press {reset} to reset your car',g:'Press [Back] to reset your car',t:'Tap [Reset] to reset your car'},tip:'For when you crash, flip over or get lost. Try it now.'},
+ // stopping and driving backwards are one button, so they are one lesson
+ {id:'b-brake',n:'Brake and reverse',tank:0,say:{k:'Get fast, then hold {down} until you drive backwards',g:'Get fast, then hold [LT] until you drive backwards',t:'Get fast, then hold [Brake] until you drive backwards'},go:(g,dt,s)=>{const v=g.car.speed;if(v>12)s.f=1;return s.f?g.car.vf<0?.75+up(s,'b',g.car.vf<-1.5,dt,2):.35+.4*Math.max(0,1-v/14):.35*v/12}},
+ {id:'b-drift',n:'Drift',also:'drift',tank:0,say:{k:'Get fast, then hold {hb} and steer with {left} or {right}',g:'Get fast, then hold [A] and steer',t:'Get fast, steer and hold [Brake]'},go:(g,dt,s)=>up(s,'d',g.score.active,dt,1.5),tip:'Drifting fills your nitro.'},
+ {id:'b-turbo',n:'Nitro',tank:1,say:{k:'Point the car straight and hold {nitro}',g:'Point the car straight and hold [B]',t:'Point the car straight and hold [Nitro]'},go:(g,dt,s)=>up(s,'n',g.car.na>.5,dt,1.2)},
  {id:'b-jump',n:'Jump',did:'jump',also:'jump',to:'ramp',say:{k:'Follow the arrow. Hold {up} and drive straight over the ramp',g:'Follow the arrow. Hold [RT] and drive straight over the ramp',t:'Follow the arrow. Hold [Gas] and drive straight over the ramp'}},
  T('b-trick','Backflip',['back','back2'],'In the air, hold {down} and tap {hb}','In the air, hold [LT] and tap [A]','In the air, tap [Brake]','Every trick refills some nitro.'),
  T('t-roll','Barrel roll',['roll'],'In the air, hold {left} or {right} and tap {hb}','In the air, hold [Left stick] to a side and tap [A]','In the air, steer and tap [Brake]'),
@@ -32,7 +30,9 @@ export const learnt=()=>S.park&&typeof S.park==='object'&&S.park.school||{};
 export const schooled=()=>['jump','trick','loop','drift','combo'].every(k=>learnt()[k]);
 const phone=()=>document.body.classList.contains('touch');
 export const lessonsHere=L=>phone()?L.filter(l=>l.say.t):L;
+// the first ride of a new player ends with the first trick. The other tricks wait in the tricks school (Stunt Parks)
+export const BASICS=COURSE.slice(0,FIRST+1);
 // where to go on: the first lesson that is not done yet, or the beginning when all are
-export const nextLesson=(from=0)=>{const L=lessonsHere(COURSE),a=Math.max(0,L.indexOf(COURSE[from])),i=L.findIndex((l,i)=>i>=a&&!learnt()[l.id]);return i<0?a:i};
+export const nextLesson=(from=0,C=COURSE)=>{const L=lessonsHere(C),a=Math.max(0,L.indexOf(COURSE[from])),i=L.findIndex((l,i)=>i>=a&&!learnt()[l.id]);return i<0?a:i};
 // somebody who has not done the school and never raced
 export const fresh=()=>!S.tut&&!S.st.races;
