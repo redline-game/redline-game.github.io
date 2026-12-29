@@ -8,11 +8,13 @@ const file=id=>`img/${id==='deck'?'deck':'g_'+id}${LITE?'_lite':''}.webp`,load=a
 const EYE=1.62,R=15,RAD=Math.PI/180;
 const vs='varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}';
 // the picture covers 176 x 112 degrees seen from the point where it was taken
-const fs=`varying vec3 w;uniform sampler2D map;uniform float hq,al,fd;void main(){vec3 d=normalize(w-vec3(0.,${EYE},0.));vec2 u=vec2(atan(-d.x,d.z)/${(176*RAD).toFixed(5)}+.5,(asin(d.y)+${(62*RAD).toFixed(5)})/${(112*RAD).toFixed(5)});vec3 c=texture2D(map,u).rgb;
+const fs=`varying vec3 w;uniform sampler2D map;uniform float hq,al,fd,tn;void main(){vec3 d=normalize(w-vec3(0.,${EYE},0.));vec2 u=vec2(atan(-d.x,d.z)/${(176*RAD).toFixed(5)}+.5,(asin(d.y)+${(62*RAD).toFixed(5)})/${(112*RAD).toFixed(5)});vec3 c=texture2D(map,u).rgb;
+ // the start page: the whole room in one cool blue violet, so that the car is the only colour
+ float l=dot(c,vec3(.3,.59,.11));l=l*l*(3.-2.*l);vec3 t=mix(vec3(.035,.032,.085),vec3(.2,.17,.52),smoothstep(0.,.5,l));t=mix(t,vec3(.5,.49,.93),smoothstep(.45,1.,l));c=mix(c,t,tn);
  float a=al;if(hq>.5)c=pow(c,vec3(2.2))*.86;gl_FragColor=vec4(c*fd,a);}`;
 export class Garage{
  constructor(gfx){this.gfx=gfx;this.scene=new THREE.Group();this.grip=1;this.t=0;this.k=0;this.pull=0;this.view='car';this.track={project:()=>({i:0,s:0,t:0,y:0})}}
- async build(){this.rm=this.first||'deck';const map=await load(this.rm).catch(()=>load(this.rm='deck'));this.tex={[this.rm]:map};this.pic={value:map};this.fd={value:1};this.want=this.rm;const u=()=>({map:this.pic,fd:this.fd,hq:{value:LITE?0:1},al:{value:1}});
+ async build(){this.rm=this.first||'deck';const map=await load(this.rm).catch(()=>load(this.rm='deck'));this.tex={[this.rm]:map};this.pic={value:map};this.fd={value:1};this.tn={value:1};this.want=this.rm;const u=()=>({map:this.pic,fd:this.fd,tn:this.tn,hq:{value:LITE?0:1},al:{value:1}});
   // walls and ceiling at arm's length of the camera point, floor flattened to the ground
   const P=[],I=[],A=88,B=48;for(let j=0;j<=B;j++)for(let i=0;i<=A;i++){const a=(-87.5+175*i/A)*RAD,e=(-88+137.5*j/B)*RAD/* below -62 the edge of the picture is stretched: plain dark floor */,c=Math.cos(e);let x=-Math.sin(a)*c,y=Math.sin(e),z=Math.cos(a)*c;let k=R;if(y<0)k=Math.min(R,EYE/-y);P.push(x*k,y*k+EYE,z*k)}for(let j=0;j<B;j++)for(let i=0;i<A;i++){const a=j*(A+1)+i,b=a+1,c=a+A+1,d=c+1;I.push(a,c,b,b,c,d)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);const back=new THREE.Mesh(g,new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:u(),side:THREE.DoubleSide,depthWrite:false,fog:false}));back.renderOrder=-10;back.frustumCulled=false;this.scene.add(back);
@@ -40,7 +42,7 @@ export class Garage{
  drag(dx){this.turn=(this.turn||0)+dx;this.idle=0}
  // pages with their own full picture cover the workshop, so it need not be drawn
  rest(b){this.off=b}
- camera(C,dt){dt=Math.min(dt,.05);const on=!this.off;if(this.scene.visible!==on||this.v&&this.v.g.visible!==on){this.scene.visible=on;if(this.v)this.v.g.visible=on}if(!on)return;/* the change of the room */if(this.next){this.fd.value-=dt*6;if(this.fd.value<=.02){this.fd.value=.02;this.pic.value=this.next;this.next=null}}else if(this.fd.value<1)this.fd.value=Math.min(1,this.fd.value+dt*3.4);const V=VIEWS[this.view]||VIEWS.car,B=this.box||[0,0,1,1],A=innerWidth/innerHeight,m=CALM?0:S.set.motion>0?1:0;this.t+=dt;this.idle=(this.idle||0)+dt;if(this.dirty&&--this.dirty<=0||this.dirty===true){this.dirty=0;if(this.v)this.mirror()}
+ camera(C,dt){dt=Math.min(dt,.05);const on=!this.off;if(this.scene.visible!==on||this.v&&this.v.g.visible!==on){this.scene.visible=on;if(this.v)this.v.g.visible=on}if(!on)return;/* the change of the room */if(this.next){this.fd.value-=dt*6;if(this.fd.value<=.02){this.fd.value=.02;this.pic.value=this.next;this.next=null}}else if(this.fd.value<1)this.fd.value=Math.min(1,this.fd.value+dt*3.4);this.tn.value=damp(this.tn.value,this.view==='front'?1:0,7,dt);const V=VIEWS[this.view]||VIEWS.car,B=this.box||[0,0,1,1],A=innerWidth/innerHeight,m=CALM?0:S.set.motion>0?1:0;this.t+=dt;this.idle=(this.idle||0)+dt;if(this.dirty&&--this.dirty<=0||this.dirty===true){this.dirty=0;if(this.v)this.mirror()}
   this.k=damp(this.k,0,3.4,dt);if(V.spin&&this.idle>1.2)this.turn=(this.turn||0)+V.spin*m*dt;
   const w=Math.max(.2,B[2]-B[0]),h=Math.max(.2,B[3]-B[1]),up=A<.8&&V.w>4.5,vw=up?V.w*.84:V.w,tf=clamp(vw/2/(w*A)/10.2,Math.tan(FOV/2*RAD),.56),want={h:V.h+(up?.34:0)+(V.sway||0)*Math.sin(this.t*.22)*m+(this.turn||0),
    // far enough away that the car fits the free space both ways
