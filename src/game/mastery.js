@@ -11,7 +11,7 @@ export const LADDERS=[
  {id:'combos',n:'Mixer',d:'Named combos landed',ic:'star',unit:'',b:5,g:1.5,f:()=>S.combos&&typeof S.combos==='object'?Object.values(S.combos).reduce((a,v)=>a+(+v||0),0):0},
  {id:'jumps',n:'Kangaroo',d:'Jumps landed',ic:'jump',unit:'',b:20,g:1.5,f:()=>st('jumps')},
  {id:'air',n:'Head in the clouds',d:'Minutes in the air',ic:'air',unit:'min',b:1,g:1.5,f:()=>st('air')/60},
- {id:'bull',n:'Sharp shooter',d:'Bullseye points',ic:'eye',unit:'',b:5000,g:1.5,f:()=>st('bull')},
+ {id:'bull',n:'Sharp shooter',d:'Target Jump points',ic:'eye',unit:'',b:5000,g:1.5,f:()=>st('bull')},
  {id:'fight',n:'Last one standing',d:'Car fights won',ic:'crash',unit:'',b:3,g:1.5,f:()=>+S.arena?.win||0},
  {id:'tag',n:'Catch me',d:'Rounds of Tag won',ic:'tag',unit:'',b:3,g:1.5,f:()=>st('tagw')},
  {id:'pst',n:'Quick feet',d:'Perfect starts',ic:'time',unit:'',b:5,g:1.45,f:()=>st('pst')}];

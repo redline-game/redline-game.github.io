@@ -37,7 +37,7 @@ export const PARK={id:'stunt',name:'Stunt World',ring:true,park:true,laps:1,lap:
 export const ROOFS={id:'roofs',name:'Rooftops',ring:true,park:true,laps:1,lap:1,weather:'neon',text:'Ten roofs high over the city at night. Jump from house to house.',stunt:[7000,25000,60000]};export const PARKS={stunt:PARK,roofs:ROOFS};
 // only for Bullseye, so it stands in none of the lists
 export const ISLANDS={id:'sky',name:'Sky Islands',ring:true,park:true,laps:1,lap:1,weather:'cloud',text:'Islands that float above the clouds.',stunt:[2000,4000,6500]};
-/* the islands of one day, for the daily Bullseye (daily.js) */const DAYS={},dayOf=id=>DAYS[id]||(DAYS[id]={...ISLANDS,id,base:'sky',name:'Daily Bullseye'});
+/* the islands of one day, for the daily Bullseye (daily.js) */const DAYS={},dayOf=id=>DAYS[id]||(DAYS[id]={...ISLANDS,id,base:'sky',name:'Target Jump'});
 export const routeOf=id=>id==='sky'?ISLANDS:/^day\d+$/.test(id)?dayOf(id):Object.hasOwn(PARKS,id)?PARKS[id]:ALL.find(r=>r.id===id)||ROUTES[0];
 // The career. Every level states one clear goal; k is the pace of the quickest rival (1 = the computer's best lap).
 // Later levels in a chapter raise the pace or add rivals, and each chapter opens with an easier one in a new skill.

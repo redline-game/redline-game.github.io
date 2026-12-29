@@ -47,7 +47,7 @@
 .hd-h.les kbd{font-size:1.08em;padding:.18em .7em;box-shadow:0 .16em 0 #9d93b8;transition:transform .06s,background .06s}.hd-h.les kbd.dn_{background:#ffc94d;box-shadow:none;transform:translateY(.14em)}
 .hd-h.les small{display:block;font-size:.86em;line-height:1.35;color:#cfc6ea}.hd-h.les small:empty{display:none}.hd-h.les.bad small{color:#ffc94d;font-weight:600}
 .hd-h.les.now{outline:.2em solid #ffc94d;clip-path:none}.hd-h button[hidden]{display:none}
-.touch .teach .hd-f{visibility:hidden}
+.touch .teach :is(.hd-f,.hd-t small){visibility:hidden}
 /* two buttons beside the title of a page stand next to each other */
 .pg .hdb+.hdb{margin-left:10px!important}
 /* the arrow to the next car keeps clear of the small cards at the top right */

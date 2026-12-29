@@ -1,7 +1,7 @@
 // Party modes: goofy rules on the normal roads and arenas. bomb and swap are races (game.js), sumo and trail are car fights (sim/brawl.js), the others with an arena have rules of their own (sim/modes.js).
 import {CARS} from '../sim/car.js';
 export const PARTY={
- bull:{n:'Bullseye',art:'c_stunt',i:'jump',s:'Trick shots onto a giant target',tip:'Eight shots. Fly off the ramp and land in the middle. Hoops and flips on the way pay extra, and it gets tighter.',park:true},
+ bull:{n:'Target Jump',art:'c_sky',i:'jump',s:'Jump off a ramp, land on the target',tip:'Eight shots. Fly off the ramp and land in the middle. Hoops and flips on the way pay extra, and it gets tighter.',park:true},
  bomb:{n:'Bomb Rush',art:'c_caldera',i:'fire',s:'Slow down and you blow up',tip:'There is a bomb in your car. Stay above the speed limit or the fuse burns down. The limit keeps rising.',road:true},
  swap:{n:'Shapeshift',art:'c_twins',i:'spin',s:'Your car keeps changing',tip:'Every few seconds your car turns into a different one. Get used to it fast, and win anyway.',road:true},
  sumo:{n:'Sumo',art:'a_ice',i:'crash',s:'Push everyone off the ice',tip:'Nobody takes damage. Shove the others off the edge while the ice breaks away.',arena:'ice'},
