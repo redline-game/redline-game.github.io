@@ -90,7 +90,7 @@ export class Car{
  get speed(){const v=this.v;return Math.hypot(v[0],v[1],v[2])}
  get vf(){const R=this.R,v=this.v;return v[0]*R[2]+v[1]*R[5]+v[2]*R[8]}
  torque(rpm){const t=this.s.tq;if(rpm<=t[0][0])return t[0][1];for(let i=1;i<t.length;i++)if(rpm<t[i][0])return lerp(t[i-1][1],t[i][1],(rpm-t[i-1][0])/(t[i][0]-t[i-1][0]));return 0}
- shift(d){const g=clamp(this.gear+d,-1,this.s.gears.length);if(g===0&&d>0){this.gear=1;this.sh=this.s.shift;return}if(g===0&&d<0)return;if(g!==this.gear){this.gear=g;this.sh=this.s.shift;this.shifted=d}}
+ shift(d){const g=clamp(this.gear+d,-1,this.s.gears.length);if(g===0&&d>0){this.gear=1;this.sh=this.s.shift;return}if(g===0&&d<0)return;if(d<0&&!this.auto&&g>0&&this.vf/this.s.R*this.s.gears[g-1]*this.s.fd*9.549>this.s.red*1.06)return;if(g!==this.gear){this.gear=g;this.sh=this.s.shift;this.shifted=d}}
  step(dt,inp,world){
   const S=this.s,B=S.feel||EVEN,R=this.R,p=this.p,v=this.v,w=this.w;this.time+=dt;this.rot();const D3=!!world.d3;
   const rx=R[0],ry=R[3],rz=R[6],ux=R[1],uy=R[4],uz=R[7],fx=R[2],fy=R[5],fz=R[8]; // +X is the car's left

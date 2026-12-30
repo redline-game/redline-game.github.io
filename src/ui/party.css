@@ -60,10 +60,17 @@
 /* very low screens: the notes stand beside the medal line, above the arrows there is no room */
 @media(max-height:345px){.touch #hud .hd-f{left:calc(var(--sl) + 262px);top:calc(var(--st) + 134px)}}
 
-/* handbrake over the brake, and the gears beside the left thumb: plus on top, minus below. The one to press next lights up */
+/* handbrake over the brake */
 #pad .car .kh{width:calc(88px*var(--u));height:calc(88px*var(--u));right:calc(120px*var(--u))}#pad .kh svg.hbt{width:52%;height:auto;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}#pad .car .kh span{font-size:.82em}
 .dash #pad .tb .kh.on{background:rgba(122,58,232,.85)!important}
-#pad .gs{position:absolute;z-index:2;left:calc(var(--sl) + 244px*var(--u));bottom:var(--sb);display:grid;justify-items:center;gap:3px}#pad .gs[hidden]{display:none}#pad .gs span{font-size:11px;font-weight:700;font-style:italic;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px rgba(8,5,16,.9)}
-#pad .gs button{width:calc(74px*var(--u));height:calc(66px*var(--u));min-width:46px;min-height:44px;display:grid;place-items:center;border:0;color:#fff;background:rgba(28,25,50,.6);clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%)}#pad .gs b{font-size:30px;line-height:1;font-weight:600}
-#pad .gs .hot{background:#e8173a;animation:gs-h .3s infinite alternate}@keyframes gs-h{to{background:#ff4d68}}#pad .gs .on{background:#7a3ae8}
+/* the gear lever beside the left thumb (LEVER in touch.js) */
+#pad .gs{--h:calc(162px*var(--u));position:absolute;z-index:2;left:calc(var(--sl) + 240px*var(--u));bottom:var(--sb);height:var(--h);width:calc(var(--h)*.524);touch-action:none}#pad .gs[hidden]{display:none}#pad .gs::before{content:"";position:absolute;inset:-10px -14px -12px -8px}
+#pad .gs :is(.g-p,.g-l){stroke:none}.gs svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.g-p{fill:rgba(28,25,50,.66)}.g-s{fill:rgba(6,5,14,.75);stroke:rgba(255,255,255,.16);stroke-width:1.5}.g-u,.g-d{fill:none;stroke:rgba(255,255,255,.62);stroke-width:4;stroke-linecap:square}.g-l{fill:rgba(255,255,255,.16)}
+.gs:is([data-l="1"],[data-l="2"],[data-l="3"],[data-l="4"],[data-l="5"]) .l1,.gs:is([data-l="2"],[data-l="3"],[data-l="4"],[data-l="5"]) .l2,.gs:is([data-l="3"],[data-l="4"],[data-l="5"]) .l3{fill:#fff}.gs:is([data-l="4"],[data-l="5"]) .l4,.gs[data-l="5"] .l5{fill:#ff3350}
+.g-k{position:absolute;left:36%;width:53%;top:50%;aspect-ratio:1;margin-top:calc(var(--h)*-.139);display:grid;place-items:center;border-radius:46% 46% 42% 42%;background:linear-gradient(178deg,#f7f5fc 0,#d9d5e6 46%,#a49fb8 100%);box-shadow:0 3px 0 #5d5872,0 7px 10px rgba(5,4,12,.55);transition:transform .08s,background .1s}
+#pad .g-k b{font-size:calc(var(--h)*.2);line-height:1;font-style:italic;font-weight:700;color:#1b1830;transform:translateX(-.04em)}
+.gs.held .g-k{transform:scale(.94)}.gs[data-h=up] .g-u,.gs[data-h=dn] .g-d{stroke:#ff3350;stroke-width:6;animation:g-b .28s infinite alternate}@keyframes g-b{to{stroke:#fff}}.gs[data-h=up] .g-k,.gs[data-h=dn] .g-k{background:linear-gradient(178deg,#ff5a72 0,#e8173a 50%,#a90c28 100%);box-shadow:0 3px 0 #6d0719,0 7px 10px rgba(5,4,12,.55)}#pad .gs:is([data-h=up],[data-h=dn]) .g-k b{color:#fff}
+.g-k.u{animation:g-up .26s cubic-bezier(.2,.9,.3,1)}.g-k.d{animation:g-dn .26s cubic-bezier(.2,.9,.3,1)}.g-k.no{animation:g-no .22s linear}@keyframes g-up{28%{transform:translateY(-72%)}48%{transform:translateY(-66%)}84%{transform:translateY(5%)}}@keyframes g-dn{28%{transform:translateY(72%)}48%{transform:translateY(66%)}84%{transform:translateY(-5%)}}@keyframes g-no{25%{transform:translateX(-9%)}75%{transform:translateX(9%)}}
+@media(max-height:345px){#pad .gs{--h:min(calc(162px*var(--u)),128px)}}
+@media(prefers-reduced-motion:reduce){.gs *{animation-duration:.01s!important;animation-iteration-count:1!important}}
 .srow .hk{padding:6px 14px}
