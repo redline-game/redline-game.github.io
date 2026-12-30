@@ -7,7 +7,7 @@ export const STORMS={
  snow:{name:'Snowstorm',loss:.13,wet:.12,sun:.80,sky:.25,tint:[.94,1,1.08],lum:.95,den:.0032,v:[9,-4.2,5],len:.004,wide:.055,col:[.94,.96,1],a:.8,n:.8,round:1,dust:[.72,.78,.86,.62],news:[['A snowstorm is coming','The road gets slippery'],['Snow on the road','Brake earlier'],['The snow stops','The road clears slowly'],['The road is clear','Full grip again']]},
  sand:{name:'Sandstorm',loss:.10,wet:0,sun:.72,sky:.30,tint:[1.20,.96,.70],lum:.80,den:.0042,v:[21,-1.2,9],len:.018,wide:.015,col:[1,.80,.56],a:.5,n:.9,dust:[.50,.35,.21,.5],news:[['A sandstorm is coming','You will see less'],['Sand on the road','Brake earlier'],['The wind drops','The sand blows away'],['The road is clear','Full grip again']]},
  ash:{name:'Ash storm',loss:.10,wet:0,sun:.45,sky:.05,tint:[1.10,.84,1.06],lum:1.25,den:.0026,v:[7,-3,-4],len:.004,wide:.045,col:[.56,.48,.62],a:.75,n:.7,round:1,flash:1,dust:[.17,.14,.20,.6],news:[['Ash is coming down','The road gets slippery'],['Ash on the road','Brake earlier'],['The ash stops','The road clears slowly'],['The road is clear','Full grip again']]}};
-const KIND={frost:'snow',aurora:'snow',canyon:'sand',dunes:'sand',salt:'sand',caldera:'ash',moon:'',reef:''};
+const KIND={frost:'snow',aurora:'snow',canyon:'sand',dunes:'sand',salt:'sand',caldera:'ash',moon:'',reef:'',lions:'sand',mars:'sand',phobos:'sand',acacia:'sand',cavern:'',shaft:'',glowcap:'',spores:'',sugar:'',lolly:''};
 // what kind of storm a road gets, or '' where there is no air for one
 export const stormAt=r=>KIND[r?.base||r?.id]??'rain';
 const rnd=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};

@@ -1,5 +1,5 @@
 // Closed stunt circuits. A lap is a chain of frames (position, forward, up, left) every 2 m, so the road can climb, bank, roll and go upside down.
-import {clamp,lerp,smooth,fbm,ridge} from '../core/util.js';
+import {LAND} from './landforms.js';import {clamp,lerp,smooth,fbm,ridge} from '../core/util.js';const NOISE={fbm,ridge,smooth,lerp};
 import {FALL} from '../sim/car.js';import {FAR_TRACKS} from './newtracks.js';import {setMovers,place,knock,dodge} from './movers.js';
 export const STEP=2,HALF=8.5;
 // the sides of a loop: up to SAFE the car keeps its line, beyond it slides outwards by itself, slowly at the bottom and faster the more the road leans, and at EDGE the outer wheels are off the road and it falls
@@ -175,6 +175,7 @@ export class Ring{
     if(ty==='toxic')h=Math.max(-8,lerp(Math.min(y-3.4,4)+f*3,-3.6+f*17,smooth(16,58,b))+smooth(60,420,out)*(12+120*ridge(x*.0026+sd,z*.0026+sd,5)));
     if(ty==='moon'){let k=0;const i0=Math.floor(x/150),j0=Math.floor(z/150);for(let a=-1;a<2;a++)for(let e=-1;e<2;e++){const u=i0+a,v=j0+e,q=Math.sin(u*127.1+v*311.7+sd)*43758.5,r1=q-Math.floor(q),r2=r1*97.3%1,r3=r1*31.7%1,R=24+r3*r3*62,D2=Math.hypot(x-(u+r1)*150,z-(v+r2)*150)/R;if(D2<1.7)k+=R*(D2<1?.30*D2*D2-.20:.10*(1-smooth(1,1.7,D2)))}h=y-3.4+f*5+smooth(16,46,b)*k+smooth(20,140,b)*(f*16-3)+smooth(60,420,out)*(6+95*ridge(x*.0022+sd,z*.0022+sd,5))}
     if(ty==='deep'){const m=fbm(x*.006+sd,z*.006+sd,3);h=y-3.6+f*6+smooth(20,120,b)*(f*34-7+smooth(.08,.2,m)*30)+smooth(30,420,out)*(14+90*ridge(x*.003+sd,z*.003+sd,5))}
+    if(LAND[ty])h=LAND[ty]({x,z,y,f,b,out,sd,F:NOISE});
     if(ty==='sky')h=-60;if(lo<1e8)h=Math.min(h,lo-.9)}
    if(d.place){h=2.3+smooth(70,420,out)*(24+120*ridge(x*.0022+sd,z*.0022+sd,5));if(d.quay&&x>d.quay+1)h=-9;h=Math.min(h,lo-.6)}
    if(d.neon==='city')h=Math.min(2.3,lo-.6);if(d.neon==='sea')h=out>230?2.3:-9;

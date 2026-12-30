@@ -39,7 +39,7 @@ const ownPay=t=>Math.min(1,t/100);
 export function offer(id,mode){const R=routeOf(id);if(R.my){const k=ownPay(mode==='clock'?60:recorded(R)),w=mode==='race';return[Math.round((400+(w?150:0))*k*boost()),Math.round((210+(w?95:0))*k)]}const had=medal(id,mode,S.best[bestKey(id,mode)]),up=3-had,r=mode==='race';return[Math.round((400+(r?150:0)+up*250)*boost()/10)*10,210+(r?95:0)+(up?80:0)]}
 export function pay(i,m){const l=LEVELS[i];return reward(l.m,m,lvMedal(i),l.m==='race'?m?4-m:4:0)}
 // Chapters open with medals. An event you have already driven, or the one right after it, is always open, so an older saved game loses nothing.
-const NEED=[0,1,3,4,7,9,11,14,17,20,24,28];
+const NEED=[0,1,3,4,7,9,11,14,17,20,24,28,33,40,48];
 export const medals=()=>LEVELS.reduce((a,_,i)=>a+lvMedal(i),0);
 export const chNeed=c=>NEED[c]||0;
 export const evOpen=(i,n=medals())=>!!S.vip||n>=chNeed(LEVELS[i].ch)||!!S.best[lvKey(i)]||i>0&&!!S.best[lvKey(i-1)];

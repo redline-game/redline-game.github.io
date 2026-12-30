@@ -18,12 +18,22 @@ export const SURF={
  moon:{tex:'concrete_c',s:4.6,code:'B=vec3(dot(S,vec3(.34)))*vec3(.52,.53,.57);'+J(8),line:[.86,.86,.92],wear:.7},
  aurora:{code:'B=vec3(dot(B,vec3(.34)))*vec3(.60,.74,.94);',line:[.66,.80,.90]},
  reef:{tex:'paving_c',s:5.2,code:'B=mix(vec3(dot(S,vec3(.34))),S,.2)*vec3(.62,.78,.80);',line:[.62,.80,.80],wear:.4},
- cloud:{tex:'paving_c',s:5.6,code:'B=mix(vec3(dot(S,vec3(.34))),S,.25)*vec3(1.22,1.16,1.34);',line:[.86,.80,.92],wear:.6}
+ cloud:{tex:'paving_c',s:5.6,code:'B=mix(vec3(dot(S,vec3(.34))),S,.25)*vec3(1.22,1.16,1.34);',line:[.86,.80,.92],wear:.6},
+ // the eight worlds that came later. A second track in the same place has like: 'lions' and shares all this
+ lions:{code:'B=vec3(dot(B,vec3(.34)))*vec3(1.0,.86,.70);',line:[.84,.76,.58]},
+ tulip:{code:'B=vec3(dot(B,vec3(.34)))*vec3(.66,.67,.72);',line:[.86,.85,.82]},
+ bamboo:{tex:'paving_c',s:4.8,code:'B=mix(vec3(dot(S,vec3(.34))),S,.3)*vec3(.66,.70,.62);',line:[.74,.72,.60],wear:.7},
+ glowcap:{code:'B=vec3(dot(B,vec3(.34)))*vec3(.50,.56,.74);',line:[.34,.92,.86],wear:.6},
+ cavern:{code:'{float g=dot(B,vec3(.34));vec2 c=vec2(fract(vR.x/6.),fract((vR.y+8.5)/4.25));float e=max(smoothstep(.485,.497,abs(c.x-.5)),smoothstep(.482,.496,abs(c.y-.5)));B=(vec3(.15,.145,.18)+g*.5)*(1.-.5*e);B=mix(B,vec3(.17,.12,.12),smoothstep(.62,.78,texture2D(nT,vR*vec2(.22,.4)/64.*3.).g)*.45);}',line:[.80,.76,.90],wear:.5},
+ mars:{tex:'concrete_c',s:4.8,code:'B=vec3(dot(S,vec3(.34)))*vec3(.74,.60,.54);'+J(8),line:[.92,.86,.80],wear:.8},
+ sugar:{code:'B=mix(vec3(dot(B,vec3(.34))),vec3(.30),.45)*vec3(1.40,1.02,1.22);',line:[.96,.92,.94],wear:.5},
+ marble:{tex:'concrete_c',s:5,code:'B=S*vec3(.84,.81,.76);'+J(10),line:[.24,.48,.66],wear:.6}
 };
 // walls and pillars. tex: scanned texture, col: tint, stripe: second colour of a painted barrier
 export const WALL={
  skyline:{col:[.42,.46,.54]},lagoon:{col:[1.22,1.18,1.10]},twins:{tex:'stonewall_c',col:[.95,.93,.92]},docks:{col:[1.12,1.12,1.14],stripe:[.86,.13,.15]},
- works:{col:[.66,.72,.86],stripe:[.30,.31,.40]},crown:{col:[1.12,.98,1.08]},pier:{col:[.95,.92,1.02]},foundry:{col:[.44,.45,.55],stripe:[.60,.58,.64]},jungle:{tex:'stonewall_c',col:[.78,.84,.70]},dunes:{col:[1.10,.96,.80]},salt:{col:[1.12,1.12,1.14]},toxic:{col:[.44,.48,.42],stripe:[.62,.70,.30]},moon:{tex:'concrete_c',col:[.80,.82,.90]},aurora:{col:[.74,.90,1.06]},reef:{tex:'stonewall_c',col:[.62,.80,.78]}};
+ works:{col:[.66,.72,.86],stripe:[.30,.31,.40]},crown:{col:[1.12,.98,1.08]},pier:{col:[.95,.92,1.02]},foundry:{col:[.44,.45,.55],stripe:[.60,.58,.64]},jungle:{tex:'stonewall_c',col:[.78,.84,.70]},dunes:{col:[1.10,.96,.80]},salt:{col:[1.12,1.12,1.14]},toxic:{col:[.44,.48,.42],stripe:[.62,.70,.30]},moon:{tex:'concrete_c',col:[.80,.82,.90]},aurora:{col:[.74,.90,1.06]},reef:{tex:'stonewall_c',col:[.62,.80,.78]},
+ lions:{col:[1.12,1.0,.84]},tulip:{col:[1.10,1.10,1.08],stripe:[.86,.42,.10]},bamboo:{tex:'stonewall_c',col:[.80,.84,.76]},glowcap:{col:[.52,.56,.76]},cavern:{col:[.52,.50,.64],stripe:[.86,.60,.10]},mars:{col:[1.12,1.02,.96],stripe:[.86,.36,.12]},sugar:{col:[1.15,1.08,1.10]},marble:{tex:'stonewall_c',col:[1.28,1.24,1.14]}};
 // far mountains. h: height, turn: which side of the range faces the road, col: shader line that recolours them
 export const PEAK={
  skyline:{h:1.25,turn:.6,col:'diffuseColor.rgb=mix(vec3(.10,.10,.17),r*vec3(.70,.72,1.0),smoothstep(400.,1100.,vP.y+n*300.));'},
@@ -40,6 +50,11 @@ export const PEAK={
  toxic:{h:.62,turn:.5,col:'diffuseColor.rgb=vec3(.07,.095,.055)*(.6+n);'},
  moon:{h:.34,turn:2.6,y:-70,col:'diffuseColor.rgb=vec3(.34,.34,.355)*(.55+.9*n);'},
  aurora:{h:1.1,turn:4.9,col:'diffuseColor.rgb=mix(vec3(.42,.58,.76),r*vec3(.55,.80,1.15),smoothstep(.66,.40,N.y+n*.2));'},
+ lions:{h:.42,turn:2.3,y:-60,col:'diffuseColor.rgb=mix(vec3(.30,.21,.13),vec3(.42,.31,.20),smoothstep(.4,.7,n))*(.7+.5*n);'},
+ bamboo:{h:.62,turn:3.7,y:-30,col:'diffuseColor.rgb=mix(vec3(.09,.15,.09),vec3(.22,.27,.22),smoothstep(500.,900.,vP.y+n*250.))*(.7+n);'},
+ glowcap:{h:.60,turn:1.7,col:'diffuseColor.rgb=vec3(.045,.06,.11)*(.6+n);'},
+ mars:{h:.50,turn:5.6,y:-40,col:'{float bd=fract(vP.y*.010+n*1.1);diffuseColor.rgb=mix(vec3(.36,.13,.065),vec3(.50,.23,.13),smoothstep(.35,.6,bd))*(.6+.8*n);}'},
+ sugar:{h:.42,turn:.9,y:-50,col:'diffuseColor.rgb=mix(vec3(.72,.40,.54),vec3(.92,.86,.88),smoothstep(300.,560.,vP.y+n*220.))*(.8+.35*n);'},
  canyon:{h:.62,turn:1.9},frost:{h:1.15,turn:4.0},caldera:{h:1.0,turn:2.4}};
 // tone of the hills: broad patches, darker hollows and a dry rim, so the slopes do not look painted in one colour
 export const HILLS='{float w0=texture2D(nT,p*.011/64.*4.).g,w1=texture2D(nT,p*.035/64.*4.+.31).g;g*=mix(vec3(.70,.76,.86),vec3(1.22,1.13,.98),smoothstep(.30,.70,w0));g=mix(g,vec3(dot(g,vec3(.34)))*vec3(1.05,1.03,.92),smoothstep(.54,.70,w1)*.45);g*=.86+.28*smoothstep(.34,.62,texture2D(nT,p*.9/64.).g);}';

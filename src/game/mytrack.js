@@ -4,7 +4,7 @@ import {Ring,RingDriver,shape,dive,heights,JUMP,MEGA,KICK,SWERVE} from '../world
 const PI=Math.PI,D2=PI/180;
 export const MAX=40,FAR=9000,WIDE=2300,KEEP=30;
 // where the track is: the look of a built-in circuit, and how high the start lies
-export const PLACES=[['skyline','Dusk hills',5],['lagoon','Islands',5],['twins','Autumn wood',5],['crown','Blossom hills',5],['neon','Neon city',5],['tide','Night sea',5],['canyon','Red desert',9],['frost','Snow peaks',7],['caldera','Lava crater',9],['cloud','Clouds',16],['jungle','Rainforest',9],['dunes','Golden dunes',9],['salt','Salt flats',5],['toxic','Toxic marsh',5],['moon','The Moon',9],['aurora','Aurora ice',9],['reef','Sea floor',9]];
+export const PLACES=[['skyline','Dusk hills',5],['lagoon','Islands',5],['twins','Autumn wood',5],['crown','Blossom hills',5],['neon','Neon city',5],['tide','Night sea',5],['canyon','Red desert',9],['frost','Snow peaks',7],['caldera','Lava crater',9],['cloud','Clouds',16],['jungle','Rainforest',9],['dunes','Golden dunes',9],['salt','Salt flats',5],['toxic','Toxic marsh',5],['moon','The Moon',9],['aurora','Aurora ice',9],['reef','Sea floor',9],['lions','Savanna',9],['tulip','Tulip fields',5],['bamboo','Bamboo forest',9],['glowcap','Giant mushrooms',9],['cavern','Crystal cave',9],['mars','Mars',9],['sugar','Candy land',5],['marble','Marble coast',9]];
 // ---- pieces. A bend: a degrees (left is +), R metres, k bank. A straight: L metres, on: what stands on it (as in ring.js), dy: [from,to,metres up,kind]
 const jEnd=J=>{const D=2*J.th*J.v*J.v/FALL,top=J.th*(J.up/2+J.hold);return Math.ceil(J.up+J.hold+D+(top-J.th*J.land/2)/J.th+J.land)};
 const helixX=tn=>{const m=Math.round(328*tn+62),e=62/m,E=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*t*(t*(t*6-15)+10)},ks=2*PI*tn/(m*(1-e));let x=0,h=0;for(let j=0;j<=m;j++){h+=E(0,e,j/m)*(1-E(1-e,1,j/m))*ks;x+=Math.cos(h)}return Math.round(x)+1};
@@ -93,10 +93,10 @@ export async function drive(id,wait,cars=['kestrel','solenne']){const R=routeOf(
 export function breather(say,go){let t=performance.now();return async k=>{if(go&&!go())return false;if(performance.now()-t>12){say?.(k);await new Promise(r=>setTimeout(r));t=performance.now()}return true}}
 // ---- links and saving
 const b64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),un=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
-const PC='0123456789abcdefghij';export const pack=t=>`${PC[t.place]}${t.laps}${t.parts}.${b64(t.name)}`;
+const PC='0123456789abcdefghijklmno';export const pack=t=>`${PC[t.place]}${t.laps}${t.parts}.${b64(t.name)}`;
 export const tidyName=(s,alt='My track')=>{const c=checkName(s);return c.ok?c.name:alt};
 // links come from strangers: only known pieces, places and lap counts get through, and names follow the name rules
-export function unpack(s){const m=/^([0-9a-j])([1-5])([A-Za-z]{1,40})\.([\w-]{0,90})$/.exec(String(s||''));if(!m||!PLACES[PC.indexOf(m[1])]||![...m[3]].every(c=>Object.hasOwn(PIECES,c)))return null;let n='';try{n=un(m[4])}catch{}return{name:tidyName(n,'Shared track'),place:PC.indexOf(m[1]),laps:+m[2],parts:m[3]}}
+export function unpack(s){const m=/^([0-9a-o])([1-5])([A-Za-z]{1,40})\.([\w-]{0,90})$/.exec(String(s||''));if(!m||!PLACES[PC.indexOf(m[1])]||![...m[3]].every(c=>Object.hasOwn(PIECES,c)))return null;let n='';try{n=un(m[4])}catch{}return{name:tidyName(n,'Shared track'),place:PC.indexOf(m[1]),laps:+m[2],parts:m[3]}}
 const ok=t=>t&&typeof t==='object'&&typeof t.parts==='string'?unpack(`${PC[t.place]}${t.laps}${t.parts}.${b64(String(t.name||''))}`):null;
 export const mine=()=>(Array.isArray(S.my)?S.my:[]).map(t=>{const o=ok(t);if(o&&t.t&&typeof t.t==='object'){const q={};for(const c in t.t)if(Object.hasOwn(CARS,c)&&t.t[c]>1&&t.t[c]<3000)q[c]=+t.t[c];if(q.kestrel)o.t=q}return o}).filter(Boolean);
 export function keep(t,old){const L=mine().filter(x=>idOf(x)!==idOf(t)&&(!old||idOf(x)!==old));if(L.length>=KEEP)return false;const was=S.my;S.my=[{name:t.name,place:t.place,laps:t.laps,parts:t.parts,...(t.t?{t:t.t}:{})},...L];if(save())return true;S.my=was;return false}

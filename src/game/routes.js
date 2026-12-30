@@ -28,7 +28,7 @@ const MID={a:14,part:.8,r0:30,r1:65},GOOD={a:21,part:1.2,r0:20,r1:80};
 const times=r=>(r.ring?TF:TR).map(f=>{const t=recorded(r)*f;return Math.round(t)}),drifts=r=>r.ring?(c=>{const m=slideScore(c,r.laps,MID);return[nice(m*.2),nice(m),nice(Math.max(m*1.8,slideScore(c,r.laps,GOOD)))]})(circuitOf(r.id)):DF.map(f=>nice((PACE[r.id+'|drift']?.kestrel?.score||DRE[r.id])*f));
 const goalsOf=r=>Object.defineProperties(r,{time:{get(){return times(r)}},drift:{get(){return drifts(r)}}});
 ROUTES.forEach(goalsOf);
-export const RINGS=CIRCUITS.map(c=>goalsOf({id:c.id,name:c.name,ring:true,laps:c.laps,lap:c.lap||RL[c.id][0],weather:FARW[c.id]||RL[c.id][1],own:!!c.own,text:c.text}));
+export const RINGS=CIRCUITS.map(c=>goalsOf({id:c.id,name:c.name,ring:true,laps:c.laps,lap:c.lap||RL[c.id][0],weather:c.wx||FARW[c.id]||RL[c.id][1],own:!!c.own,like:c.like,text:c.text}));
 export const ALL=[...RINGS,...ROUTES];
 // a track made by a player: from now on it is a circuit like the others, only not in the lists of built-in roads
 export function addRoute(d,lap,weather){addCircuit(d);let r=ALL.find(x=>x.id===d.id);if(!r)ALL.push(r=goalsOf({id:d.id,ring:true,my:true}));return Object.assign(r,{name:d.name,base:d.base,laps:d.laps,lap,weather,text:d.text})}
@@ -41,7 +41,7 @@ export const ISLANDS={id:'sky',name:'Sky Islands',ring:true,park:true,laps:1,lap
 export const routeOf=id=>id==='sky'?ISLANDS:/^day\d+$/.test(id)?dayOf(id):Object.hasOwn(PARKS,id)?PARKS[id]:ALL.find(r=>r.id===id)||ROUTES[0];
 // The career. Every level states one clear goal; k is the pace of the quickest rival (1 = the computer's best lap).
 // Later levels in a chapter raise the pace or add rivals, and each chapter opens with an easier one in a new skill.
-export const CHAPTERS=['First laps','Finding grip','Air time','Street circuits','Big stunts','The pass at night','New ground','Beat the clock','Drift school','Neon nights','Far places','Other worlds'];
+export const CHAPTERS=['First laps','Finding grip','Air time','Street circuits','Big stunts','The pass at night','New ground','Beat the clock','Drift school','Neon nights','Far places','Other worlds','Wild lands','After dark','Strange new worlds'];
 // laps: fewer laps than usual. lvRoute(level) is the road with the right number of laps
 export const LEVELS=[
  {ch:0,r:'neon',m:'race',laps:1,n:3,k:.66,name:'First Night',tip:'Hold the gas and stay in the race. Let go of it in a loop and the car falls off.'},
@@ -88,7 +88,31 @@ export const LEVELS=[
  {ch:11,r:'toxic',m:'drift',name:'Green Glow',tip:'The swerves link into one long chain.'},
  {ch:11,r:'aurora',m:'race',n:4,k:.93,name:'Northern Lights',tip:'Turn before the ice, never on it.'},
  {ch:11,r:'reef',m:'time',name:'Deep Dive',tip:'Two turns down, two turns up. Keep to the inside on both.'},
- {ch:11,r:'moon',m:'race',n:5,k:.96,name:'One Giant Loop',tip:'Hit both pads before the giant loop and keep the wheel straight.'}];
+ {ch:11,r:'moon',m:'race',n:5,k:.96,name:'One Giant Loop',tip:'Hit both pads before the giant loop and keep the wheel straight.'},
+ {ch:12,r:'lions',m:'race',n:3,k:0.87,name:'On Safari',tip:'Hold the outside line in the long bends and let the bank carry you.'},
+ {ch:12,r:'tulip',m:'time',name:'Full Bloom',tip:'Flat out nearly all the way. Save nitro for the straight before the wings.'},
+ {ch:12,r:'mills',m:'race',n:4,k:0.9,name:'Dutch Wind',tip:'Watch the wrecking balls swing twice before you go through.'},
+ {ch:12,r:'marble',m:'race',n:4,k:0.91,name:'Sea View',tip:'Keep your speed up on both walls. Slow cars slide down.'},
+ {ch:12,r:'acacia',m:'drift',name:'Dust and Sunset',tip:'The swerves after the double loop make the longest chain.'},
+ {ch:12,r:'olive',m:'time',name:'Hairpin Harvest',tip:'Brake in a straight line, turn once, then full throttle.'},
+ {ch:12,r:'lions',m:'clock',name:'Outrun the Sun',tip:'The waves and the loop pay extra seconds. Hit both clean.'},
+ {ch:12,r:'mills',m:'race',n:5,k:0.95,name:'Windmill Final',tip:'Two spirals. Stay on the inside of both.'},
+ {ch:13,r:'bamboo',m:'race',n:3,k:0.88,name:'Green Tunnel',tip:'Tight bends all the way. Slow in, fast out.'},
+ {ch:13,r:'glowcap',m:'time',name:'Follow the Glow',tip:'Stay on the gas over the big drop and keep the wheel straight.'},
+ {ch:13,r:'mist',m:'race',n:4,k:0.92,name:'Lantern Run',tip:'The lanterns on the wall show you where the road bends.'},
+ {ch:13,r:'cavern',m:'race',n:4,k:0.92,name:'Going Under',tip:'You drive upside down for a while. Speed keeps you up.'},
+ {ch:13,r:'spores',m:'drift',name:'Spore Drift',tip:'Start the slide early in the big banked bends.'},
+ {ch:13,r:'shaft',m:'time',name:'Gold Rush',tip:'The spiral up is long. Use nitro as soon as you leave it.'},
+ {ch:13,r:'glowcap',m:'clock',name:'Lights Out Soon',tip:'The corkscrew and the drop give the most time back.'},
+ {ch:13,r:'cavern',m:'race',n:5,k:0.96,name:'Heart of the Mountain',tip:'Rivals brake for the tunnel. You do not have to.'},
+ {ch:14,r:'sugar',m:'race',n:3,k:0.88,name:'Sugar Rush Hour',tip:'The bumps throw you up. Land straight before the next one.'},
+ {ch:14,r:'mars',m:'race',n:4,k:0.92,name:'First on Mars',tip:'Both pads, then the giant jump. Do not steer in the air.'},
+ {ch:14,r:'lolly',m:'time',name:'Sweet Tooth',tip:'The double corkscrew needs speed. Do not lift before it.'},
+ {ch:14,r:'marble',m:'drift',name:'Temple Slide',tip:'Link the bends along the coast into one chain.'},
+ {ch:14,r:'phobos',m:'race',n:4,k:0.94,name:'Two Moon Race',tip:'The wings lean left and right. Stay in the middle of the road.'},
+ {ch:14,r:'mars',m:'clock',name:'Last Oxygen',tip:'The giant loop pays well. Take it every lap.'},
+ {ch:14,r:'lolly',m:'race',n:5,k:0.96,name:'Candy Crown',tip:'Two kinds of loop on one lap. Hit every pad.'},
+ {ch:14,r:'phobos',m:'race',n:5,k:0.98,name:'Edge of Space',tip:'The fastest rivals so far. One clean lap wins it.'}];
 export const lvRoute=l=>{const r=routeOf(l.r);return l.laps?{...r,laps:l.laps}:r};
 // The race for new players became the first event, so every later event moved up by one. Results of older saved games move along once.
 if(S.ord!==1){for(const n of['best','friends','old']){const B=S[n];if(!B)continue;const N={};for(const k in B){const m=/^(\w+\|race\|)(\d+)$/.exec(k);N[m?m[1]+(+m[2]+1):k]=B[k]}S[n]=N}S.ord=1;save()}

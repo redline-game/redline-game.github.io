@@ -1,9 +1,10 @@
 // Small building blocks for the menu pages: icons, medals, maps, sliders and switches. One look for all of them.
 import {stormAt} from '../world/storm.js';import {MAPS} from '../game/maps.js';import {routeOf,lenOf,MEDALS} from '../game/routes.js';import {fmtTime,fmtInt} from '../core/util.js';
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-export const WX={change:'Changing',golden:'Golden hour',day:'Clear day',overcast:'Overcast',rain:'Rain',dusk:'Dusk',night:'Night',neon:'Neon night',desert:'Desert sun',snow:'Snow',ember:'Violet dusk',cloud:'Above the clouds',jungle:'Jungle haze',dunes:'Dune sunset',salt:'Salt glare',toxic:'Toxic night',moon:'Open space',aurora:'Northern lights',deep:'Deep water'};
+export const WX={change:'Changing',golden:'Golden hour',day:'Clear day',overcast:'Overcast',rain:'Rain',dusk:'Dusk',night:'Night',neon:'Neon night',desert:'Desert sun',snow:'Snow',ember:'Violet dusk',cloud:'Above the clouds',jungle:'Jungle haze',dunes:'Dune sunset',salt:'Salt glare',toxic:'Toxic night',moon:'Open space',aurora:'Northern lights',deep:'Deep water',savanna:'Dry season',sunset:'African sunset',evening:'Warm evening',fields:'Spring day',bamboo:'Morning mist',lantern:'Lantern light',fungi:'Glowing night',spore:'Violet night',cave:'Crystal light',amber:'Amber light',mars:'Martian day',phobos:'Martian night',candy:'Sugar sky',sherbet:'Pink evening',marble:'Sea breeze'};
 // the choices for one road: no storms where there is no air
-export const wxOf=R=>{if(stormAt(R))return WX;const{change,...o}=WX;return o};
+export const wxOf=R=>{const o={};for(const k in WX)if(k!=='change'||stormAt(R))if(!LATE.has(k)||k===R.weather)o[k]=WX[k];return o};
+/* the light of the newest worlds is offered at home only, or the list would never end */const LATE=new Set(['savanna','sunset','evening','fields','bamboo','lantern','fungi','spore','cave','amber','mars','phobos','candy','sherbet','marble']);
 export const MODES={time:'Time trial',drift:'Drift',race:'Race',tag:'Tag',clock:'Beat the clock',stunt:'Stunts'};
 export const km=v=>(v/1000).toFixed(2)+' km',ORD=n=>n+(['','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th'),dist=r=>(lenOf(r)/1000).toFixed(1)+' km';
 export const val=(m,g)=>m==='clock'?km(g.far):m==='stunt'?fmtInt(g.pts):m==='drift'?fmtInt(g.score):m==='race'?`${ORD(g.pos)} place`:fmtTime(g.time);
