@@ -99,3 +99,4 @@
 @media(max-height:480px){.p-levels .det .k-pick{margin:4px 0 6px;min-height:44px}.p-levels .det:has(.k-pick) .mp{display:none}}
 
 .qp h2 small{display:none;font-size:13px;font-weight:500;font-style:normal;text-transform:none;line-height:1.2}@media(max-height:480px){.qp h2 small{display:block}}
+.qc i.nw{position:absolute;right:0;top:0;padding:3px 9px 3px 11px;background:var(--k-red,#e8173a);color:#fff;font:italic 700 13px/1.1 var(--k-f,inherit);text-transform:uppercase;clip-path:polygon(6px 0,100% 0,100% 100%,0 100%)}

@@ -9,7 +9,7 @@ export const STORMS={
  ash:{name:'Ash storm',loss:.10,wet:0,sun:.45,sky:.05,tint:[1.10,.84,1.06],lum:1.25,den:.0026,v:[7,-3,-4],len:.004,wide:.045,col:[.56,.48,.62],a:.75,n:.7,round:1,flash:1,dust:[.17,.14,.20,.6],news:[['Ash is coming down','The road gets slippery'],['Ash on the road','Brake earlier'],['The ash stops','The road clears slowly'],['The road is clear','Full grip again']]}};
 const KIND={frost:'snow',aurora:'snow',canyon:'sand',dunes:'sand',salt:'sand',caldera:'ash',moon:'',reef:'',lions:'sand',mars:'sand',phobos:'sand',acacia:'sand',cavern:'',shaft:'',glowcap:'',spores:'',sugar:'',lolly:''};
 // what kind of storm a road gets, or '' where there is no air for one
-export const stormAt=r=>KIND[r?.base||r?.id]??'rain';
+export const stormAt=r=>KIND[r?.like||r?.base||r?.id]??'rain';
 const rnd=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const UP=13,DOWN=15,WET=17,DRY=32;
 export class Storm{

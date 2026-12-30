@@ -1,12 +1,12 @@
 // Barrels standing on the circuits. Any car that touches one sends it flying; they stand up again a little later, out of sight.
-import * as THREE from 'three';import {HALF} from './ring.js';import {rng} from '../core/util.js';
+import * as THREE from 'three';import {rng} from '../core/util.js';
 const R=.34,Hh=.46;
 export class Barrels{
  constructor(w,src){this.w=w;const r=rng(9),L=[];const put=(s,t)=>{const a=w.at(s);if(a.f||a.N[1]<.9||w.rampBy(s-26,40,t))return;L.push([0,1,2].map(i=>a.p[i]+a.L[i]*t))};
-  for(const f of w.feat){const L0=f.s1-f.s0;if(f.t==='swerve')for(let k=0;k*74<L0;k++){const s=f.s0+k*74+37,i=Math.floor(s/2)%w.n,sd=Math.sign(w.K[i])||1;for(let q=0;q<5;q++)put(s-8+q*4,sd*(HALF-1.5-(q%2)*1.1))}
-   if(f.t==='waves')for(let q=0;q<3;q++){const sd=r()<.5?1:-1;put(f.s0+33+q*66,sd*(HALF-1.4));put(f.s0+34.2+q*66,sd*(HALF-2.4))}}
+  for(const f of w.feat){const L0=f.s1-f.s0;if(f.t==='swerve')for(let k=0;k*74<L0;k++){const s=f.s0+k*74+37,i=Math.floor(s/2)%w.n,sd=Math.sign(w.K[i])||1;for(let q=0;q<5;q++)put(s-8+q*4,sd*((w.hw||8.5)-1.5-(q%2)*1.1))}
+   if(f.t==='waves')for(let q=0;q<3;q++){const sd=r()<.5?1:-1;put(f.s0+33+q*66,sd*((w.hw||8.5)-1.4));put(f.s0+34.2+q*66,sd*((w.hw||8.5)-2.4))}}
   // small groups at the outside of some corners
-  let last=-200;for(let i=0;i<w.n;i++){if(i*2-last<260||Math.abs(w.K[i])<.02||w.F[i])continue;last=i*2;const sd=-Math.sign(w.K[i]);for(let q=0;q<4;q++)put(i*2+q*1.3,sd*(HALF-1.2-(q%2)*.8))}
+  let last=-200;for(let i=0;i<w.n;i++){if(i*2-last<260||Math.abs(w.K[i])<.02||w.F[i])continue;last=i*2;const sd=-Math.sign(w.K[i]);for(let q=0;q<4;q++)put(i*2+q*1.3,sd*((w.hw||8.5)-1.2-(q%2)*.8))}
   this.b=L.map(p=>({h:p,p:[...p],v:[0,0,0],w:0,ax:[1,0,0],t:0,q:new THREE.Quaternion()}));
   src.updateWorldMatrix(true,true);let M;src.traverse(o=>{if(o.isMesh)M=o});const g=M.geometry.clone().applyMatrix4(M.matrixWorld);g.computeBoundingBox();const bb=g.boundingBox,k=.92/(bb.max.y-bb.min.y);g.translate(-(bb.min.x+bb.max.x)/2,-(bb.min.y+bb.max.y)/2,-(bb.min.z+bb.max.z)/2);g.scale(k,k,k);
   this.m=new THREE.InstancedMesh(g,M.material,Math.max(1,L.length));this.m.count=L.length;this.m.castShadow=true;this.m.receiveShadow=true;this.m.frustumCulled=false;this.X=new THREE.Matrix4();this.V=new THREE.Vector3();this.one=new THREE.Vector3(1,1,1);this.dq=new THREE.Quaternion();this.reset()}
@@ -17,8 +17,8 @@ export class Barrels{
      const k=.75+Math.random()*.35;b.v=[v[0]*k+fz*s*3,2.2+sp*.07+Math.random()*1.5,v[2]*k-fx*s*3];b.ax=[fz,Math.random()*.4,-fx];b.w=4+sp*.25;b.t=1e-3;if(c===me){hit=Math.max(hit,sp);v[0]*=.988;v[2]*=.988}}};
   near(me);if(others)for(const r of others.values())if(r.seen)near(r.p);
   this.b.forEach((b,i)=>{if(!b.t)return;b.t+=dt;if(b.t>9){const dx=b.h[0]-me.p[0],dz=b.h[2]-me.p[2];if(dx*dx+dz*dz>14400){b.p=[...b.h];b.t=0;b.q.identity();this.set(i)}return}
-   b.v[1]-=14*dt;for(let e=0;e<3;e++)b.p[e]+=b.v[e]*dt;const q=this.w.project(b.p[0],b.p[1],b.p[2],b.i??-1);b.i=q.i;let g=-1e9;if(q.f!==1&&Math.abs(q.t)<HALF+.3&&q.h>-1.5&&q.h<30)g=b.p[1]-q.h;g=Math.max(g,this.w.height(b.p[0],b.p[2]));
-   if(Math.abs(q.t)>HALF-.4&&Math.abs(q.t)<HALF+1&&q.h<1){const vn=b.v[0]*q.L[0]+b.v[2]*q.L[2];if(vn*q.t>0){b.v[0]-=1.5*vn*q.L[0];b.v[2]-=1.5*vn*q.L[2]}}
+   b.v[1]-=14*dt;for(let e=0;e<3;e++)b.p[e]+=b.v[e]*dt;const q=this.w.project(b.p[0],b.p[1],b.p[2],b.i??-1);b.i=q.i;let g=-1e9;if(q.f!==1&&Math.abs(q.t)<(this.w.hw||8.5)+.3&&q.h>-1.5&&q.h<30)g=b.p[1]-q.h;g=Math.max(g,this.w.height(b.p[0],b.p[2]));
+   if(Math.abs(q.t)>(this.w.hw||8.5)-.4&&Math.abs(q.t)<(this.w.hw||8.5)+1&&q.h<1){const vn=b.v[0]*q.L[0]+b.v[2]*q.L[2];if(vn*q.t>0){b.v[0]-=1.5*vn*q.L[0];b.v[2]-=1.5*vn*q.L[2]}}
    if(b.p[1]<g-.1){b.p[1]=g-.1;if(b.v[1]<0)b.v[1]*=-.35;const f=Math.exp(-2.2*dt);b.v[0]*=f;b.v[2]*=f;b.w*=f}
    if(b.w>.05){this.V.set(...b.ax).normalize();b.q.premultiply(this.dq.setFromAxisAngle(this.V,b.w*dt))}this.set(i)});return hit}
 }

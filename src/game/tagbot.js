@@ -1,5 +1,5 @@
 // Computer drivers for Tag. They keep to the road's recorded line, choose their own speed and lane, chase when they are "it" and dodge when they are not.
-import {clamp,damp,lerp} from '../core/util.js';import {Shove} from './contact.js';import {HALF} from '../world/ring.js';import {dodge,hop,lifted} from '../world/movers.js';
+import {clamp,damp,lerp} from '../core/util.js';import {Shove} from './contact.js';import {dodge,hop,lifted} from '../world/movers.js';
 const PACE=[.75,.85,.93,.99,1.05];// by level, see skill.js
 import {at5} from './skill.js';
 // the recorded car was not always in the middle of the road: how far to the side it was, so that off is the real place on the road
@@ -24,7 +24,7 @@ export class TagBot{
    // clear of side ramps, and never two cars in one place unless one of them is "it"
    let go=clamp(lane+Math.sin(t*.31+this.slot*2.1)*.25,-lim,lim);if(Math.abs(go)>2.4&&W.rampBy(W.s0+this.prog-6,46+this.v*.7,Math.sign(go)))go=Math.sign(go)*2.4;const Z=this.z||(this.z={}),dg=dodge(W,W.s0+this.prog,this.off,this.v,Z);if(dg)go=clamp(go,Z.lo,Z.hi);const was=this.off;this.off=damp(this.off,go,dg?3.5:1.5,dt);this.vo=damp(this.vo,(this.off-was)/dt,12,dt);this.yaw=damp(this.yaw,clamp(this.vo/Math.max(this.v,14)*1.15,-.16,.16),8,dt);
    if(T.it!==this.id)for(const o of field){if(o.id===T.it||o.id===G.meId)continue;const d=this.gap(this.prog,o.prog);if(d>0&&d<4.9&&Math.abs(o.off-this.off)<2.05)this.prog-=Math.min(4.9-d,14*dt)}}
-  const sv=this.sv;if(dt>0){this.prog+=sv.step(dt,p,W.at(W.s0+this.prog),this.off,HALF-1.9)}
+  const sv=this.sv;if(dt>0){this.prog+=sv.step(dt,p,W.at(W.s0+this.prog),this.off,W.hw-1.9)}
   const q2=L+((this.prog%L)+L)%L,T2=g.timeAt(q2),l=clamp(T2*20,0,n-1.001),k0=Math.floor(l),x=this.off+sv.x-lerp(this.lat[k0],this.lat[k0+1],l-k0);g.at(T2,p);p.na=this.na;const A=W.at(W.s0+q2);for(let e=0;e<3;e++)p.p[e]+=A.L[e]*x;const y=sv.y;sv.y=y+this.yaw;sv.turn(p.q);sv.y=y;hop(W,this,W.s0+q2,this.v,dt);lifted(this,p,A.N);
   if(this.lp&&dt>0){const k=1/dt;for(let e=0;e<3;e++)p.v[e]=clamp((p.p[e]-this.lp[e])*k,-90,90)}else if(!this.lp)p.v[0]=p.v[1]=p.v[2]=0;this.lp=p.p.slice();
   return p}

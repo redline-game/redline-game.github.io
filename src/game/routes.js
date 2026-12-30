@@ -41,7 +41,7 @@ export const ISLANDS={id:'sky',name:'Sky Islands',ring:true,park:true,laps:1,lap
 export const routeOf=id=>id==='sky'?ISLANDS:/^day\d+$/.test(id)?dayOf(id):Object.hasOwn(PARKS,id)?PARKS[id]:ALL.find(r=>r.id===id)||ROUTES[0];
 // The career. Every level states one clear goal; k is the pace of the quickest rival (1 = the computer's best lap).
 // Later levels in a chapter raise the pace or add rivals, and each chapter opens with an easier one in a new skill.
-export const CHAPTERS=['First laps','Finding grip','Air time','Street circuits','Big stunts','The pass at night','New ground','Beat the clock','Drift school','Neon nights','Far places','Other worlds','Wild lands','After dark','Strange new worlds'];
+export const CHAPTERS=['First laps','Finding grip','Air time','Street circuits','Big stunts','The pass at night','New ground','Beat the clock','Drift school','Neon nights','Far places','Other worlds','Wild lands','After dark','Strange worlds','Experiments'];
 // laps: fewer laps than usual. lvRoute(level) is the road with the right number of laps
 export const LEVELS=[
  {ch:0,r:'neon',m:'race',laps:1,n:3,k:.66,name:'First Night',tip:'Hold the gas and stay in the race. Let go of it in a loop and the car falls off.'},
@@ -104,7 +104,7 @@ export const LEVELS=[
  {ch:13,r:'spores',m:'drift',name:'Spore Drift',tip:'Start the slide early in the big banked bends.'},
  {ch:13,r:'shaft',m:'time',name:'Gold Rush',tip:'The spiral up is long. Use nitro as soon as you leave it.'},
  {ch:13,r:'glowcap',m:'clock',name:'Lights Out Soon',tip:'The corkscrew and the drop give the most time back.'},
- {ch:13,r:'cavern',m:'race',n:5,k:0.96,name:'Heart of the Mountain',tip:'Rivals brake for the tunnel. You do not have to.'},
+ {ch:13,r:'cavern',m:'race',n:5,k:0.96,name:'Mountain Heart',tip:'Rivals brake for the tunnel. You do not have to.'},
  {ch:14,r:'sugar',m:'race',n:3,k:0.88,name:'Sugar Rush Hour',tip:'The bumps throw you up. Land straight before the next one.'},
  {ch:14,r:'mars',m:'race',n:4,k:0.92,name:'First on Mars',tip:'Both pads, then the giant jump. Do not steer in the air.'},
  {ch:14,r:'lolly',m:'time',name:'Sweet Tooth',tip:'The double corkscrew needs speed. Do not lift before it.'},
@@ -112,7 +112,17 @@ export const LEVELS=[
  {ch:14,r:'phobos',m:'race',n:4,k:0.94,name:'Two Moon Race',tip:'The wings lean left and right. Stay in the middle of the road.'},
  {ch:14,r:'mars',m:'clock',name:'Last Oxygen',tip:'The giant loop pays well. Take it every lap.'},
  {ch:14,r:'lolly',m:'race',n:5,k:0.96,name:'Candy Crown',tip:'Two kinds of loop on one lap. Hit every pad.'},
- {ch:14,r:'phobos',m:'race',n:5,k:0.98,name:'Edge of Space',tip:'The fastest rivals so far. One clean lap wins it.'}];
+ {ch:14,r:'phobos',m:'race',n:5,k:0.98,name:'Far Side of Mars',tip:'The fastest rivals so far. One clean lap wins it.'},
+ {ch:15,r:'pocket',m:'race',n:3,k:0.88,name:'Blink and Miss It',tip:'Five tiny laps. The inside line wins it.'},
+ {ch:15,r:'runway',m:'race',n:5,k:0.9,name:'Wide Open',tip:'There is room for everybody. Use the whole road and cut the bends.'},
+ {ch:15,r:'coaster',m:'time',name:'Hold Your Stomach',tip:'Stay on the gas over the hills. The car floats, then settles.'},
+ {ch:15,r:'needle',m:'race',n:3,k:0.9,name:'Thread the Needle',tip:'You cannot pass just anywhere. Wait for a straight and use nitro.'},
+ {ch:15,r:'leap',m:'race',n:4,k:0.92,name:'Mind the Gap',tip:'Keep the car straight before each jump and let it fly.'},
+ {ch:15,r:'plunge',m:'race',n:4,k:0.93,name:'Over the Edge',tip:'Do not brake on the way down. The road catches you.'},
+ {ch:15,r:'knot',m:'time',name:'Untie Me',tip:'The road crosses itself all the time. Watch the arrow, not the other roads.'},
+ {ch:15,r:'avalanche',m:'drift',name:'Snow Slide',tip:'Start one long slide in the swerves after the slope.'},
+ {ch:15,r:'flip',m:'race',n:4,k:0.95,name:'Wrong Way Up',tip:'Speed keeps you on the ceiling. Never lift up there.'},
+ {ch:15,r:'marathon',m:'race',n:5,k:0.97,name:'The Long Way Home',tip:'One lap, almost eight kilometres. Save your nitro for the end.'}];
 export const lvRoute=l=>{const r=routeOf(l.r);return l.laps?{...r,laps:l.laps}:r};
 // The race for new players became the first event, so every later event moved up by one. Results of older saved games move along once.
 if(S.ord!==1){for(const n of['best','friends','old']){const B=S[n];if(!B)continue;const N={};for(const k in B){const m=/^(\w+\|race\|)(\d+)$/.exec(k);N[m?m[1]+(+m[2]+1):k]=B[k]}S[n]=N}S.ord=1;save()}

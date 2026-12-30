@@ -2,7 +2,7 @@
 // Which event it is follows from the date alone (days and weeks change at midnight UTC), so the game and the leaderboard server (server/board.js) agree without asking each other. No page code here.
 import {ROADS,SLOW,WEEKS} from './eventdata.js';
 export const DAY=864e5,WEEK=7*DAY,/* a Monday */T0=Date.UTC(2026,11,21);
-const PC='0123456789abcdefghijklmno',SKY=['golden','day','overcast','dusk','night'],OWN=['jungle','dunes','salt','toxic','moon','aurora','reef','cloud','frost','canyon','lions','acacia','tulip','mills','bamboo','mist','glowcap','spores','cavern','shaft','mars','phobos','sugar','lolly','marble','olive'];
+const PC='0123456789abcdefghijklmno',SKY=['golden','day','overcast','dusk','night'],OWN=['jungle','dunes','salt','toxic','moon','aurora','reef','cloud','frost','canyon','lions','acacia','tulip','mills','bamboo','mist','glowcap','spores','cavern','shaft','mars','phobos','sugar','lolly','marble','olive','pocket','needle','runway','plunge','avalanche','coaster','leap','flip','knot','marathon'];
 export const rnd=s=>()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return(s>>>8)/16777216};
 // every road comes once before one comes again. n: number of the day
 const deal=(L,n,salt)=>{const k=Math.floor(n/L.length),r=rnd(k*7919+salt),A=[...L];r();r();for(let i=A.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[A[i],A[j]]=[A[j],A[i]]}return A[((n%L.length)+L.length)%L.length]};
@@ -29,7 +29,7 @@ export function eventOf(id){{const w=/^(?:x-([tcm])|c(w\d{1,5}))$/.exec(id);if(w
  if(m[1]==='b'){const idea=deal(Object.keys(BULL),n,41),start=T0+n*DAY;return{id,week:false,bull:true,n,idea,name:BULL[idea].n,plan:deal(PLN,n,43),start,end:start+DAY,route:'day'+n,mode:'stunt',car:deal(BCAR,n,47),wx:deal(BWX,n,53),len:0,sec:180,drift:null,goal:[2000,4000,6500]}}
  if(m[1]==='p'){const route=n%2?'roofs':'stunt',tw=deal(TW,n,23),k=tw==='one'?.3:1,start=T0+n*DAY;return{id,week:false,park:true,n,name:'',start,end:start+DAY,route,mode:'stunt',car:deal(DEALT,n,29),wx:PW[route][n%PW[route].length],tw,len:0,sec:180,drift:null,goal:PG[route].map(v=>Math.round(v*k/500)*500)}}
  if(m[1]==='w'){const[name,place,parts,car,lap,sec]=WEEKS[n%WEEKS.length],start=T0+n*WEEK;return{id,week:true,n,name,start,end:start+WEEK,mode:'time',car,place,parts,laps:2,track:PC[place]+2+parts,wx:null,len:lap*2,sec,goal:G.map(f=>Math.round(sec*f))}}
- /* sixteen roads came on 4 January 2027: the days before keep the road they had */const route=deal(n<14?Object.keys(ROADS).slice(0,21):Object.keys(ROADS),n,3),car=deal(DEALT,n,11),[len,k,drift]=ROADS[route],/* a drift day needs a road with enough tight bends */mode=n%3===2&&drift[2]>=4000?'drift':'time',sec=k*SLOW[car],start=T0+n*DAY;
+ /* twenty-six roads came on 4 January 2027: the days before keep the road they had */const route=deal(n<14?Object.keys(ROADS).slice(0,21):Object.keys(ROADS),n,3),car=deal(DEALT,n,11),[len,k,drift]=ROADS[route],/* a drift day needs a road with enough tight bends */mode=n%3===2&&drift[2]>=4000?'drift':'time',sec=k*SLOW[car],start=T0+n*DAY;
  return{id,week:false,n,name:'',start,end:start+DAY,route,mode,car,wx:OWN.includes(route)?null:SKY[Math.floor(rnd(n*31+5)()*997)%SKY.length],len,sec,goal:mode==='drift'?drift:G.map(f=>Math.round(sec*f))}}
 export const idAt=(week,t)=>(week?'w':'d')+Math.max(0,Math.floor((t-T0)/(week?WEEK:DAY)));
 export const parkAt=t=>'p'+Math.max(0,Math.floor((t-T0)/DAY));

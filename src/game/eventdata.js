@@ -37,7 +37,17 @@ export const ROADS={"skyline":[9264,205.6,[200,800,2500]],
  "lolly":[8796,179.8,[300,1300,5500]],
  "marble":[7716,165.7,[600,3000,11000]],
  "cavern":[6804,149.9,[600,2750,14000]],
- "olive":[8032,183.1,[700,3250,18000]]};
+ "olive":[8032,183.1,[700,3250,18000]],
+ "pocket":[5220,143.5,[1100,5500,29000]],
+ "runway":[8936,170.2,[200,1200,6000]],
+ "coaster":[7916,149.4,[100,700,2500]],
+ "leap":[7728,151.7,[300,1600,5750]],
+ "flip":[8332,156,[300,1400,5000]],
+ "knot":[7840,202.7,[300,1300,4750]],
+ "marathon":[7738,164.3,[300,1600,5000]],
+ "needle":[5352,133.8,[400,2250,11000]],
+ "plunge":[9324,243.5,[1000,5000,15000]],
+ "avalanche":[6256,148.7,[600,3000,9000]]};
 // how much slower or faster than the Kestrel a car is
 export const SLOW={"rf180":1.195,"strada":1.101,"kestrel":1,"solenne":0.965,"vortex":0.966,"ironvale":1.113,"norden":1.094,"arden":1.043,"marlow":1.145,"corvane":0.983,"halden":0.951,"brannock":1.084,"harrow":1.104,"falkner":1.103,"kaido":1.069,"ravento":0.972,"seraph":0.972,"monarch":0.956,"castellan":1.06};
 // [name, place, pieces, car, metres of one lap, seconds for both laps]

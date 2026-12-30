@@ -1,6 +1,6 @@
 // Computer rivals. The road position comes from a recorded lap, so they are cheap and always drive a lap that is possible.
 // On top of that each one has a character: its own pace through the race, line, nerve, nitro habits and mistakes.
-import {Shove} from './contact.js';import {clamp,lerp,smooth,damp} from '../core/util.js';import {HALF} from '../world/ring.js';import {dodge,hop,lifted} from '../world/movers.js';
+import {Shove} from './contact.js';import {clamp,lerp,smooth,damp} from '../core/util.js';import {dodge,hop,lifted} from '../world/movers.js';
 // launch: first seconds. pace(u): faster or slower at u of the race. cut: how far into a corner. wide: how far out before it. duck: how long it sits in a slipstream.
 // pass: 0..1 how soon it goes for a gap. defend: 0..1. slip: seconds between mistakes. nerve: how much a car behind hurries the next mistake. shot: seconds of nitro in one go
 export const CHARS={
@@ -56,16 +56,16 @@ export class Rival{
    // --- where on the road: out, in, out, each in its own way
    const v=this.v,K=clamp(this.bend(pr+v*.18)*75,-1,1),F=clamp(this.bend(pr+18+v*.75)*70,-1,1),in_=Math.abs(K);let L=K*2.7*C.cut-F*2*C.wide*(1-in_)+this.lane*.42*(1-in_)+Math.sin(t*(.23+C.weave*.9)+this.wob)*(.25+C.weave);
    // tuck in behind, then pull out and go past
-   if(a&&free&&!e){const ao=at(a),fast=this.k*ls-a.v;if(!(this.hop&&this.hop.o===a)&&(this.duck>C.duck||ad<13&&fast>-1.5&&Math.random()<C.pass*dt*2.2)){const ok=s=>{const q=ao+s*3;if(Math.abs(q)>4.9||Math.abs(q)>2.6&&W.rampBy(W.s0+pr,60,Math.sign(q)))return-9;let z=1.6-Math.abs(q-off)*.3+s*clamp(this.bend(pr+50)*60,-1,1);for(const o of all)if(o!==this&&o!==a&&!o.done&&Math.abs(o.prog-pr-6)<15&&Math.abs(at(o)-q)<2.4)z-=5;return z},l=ok(1),r=ok(-1);if(Math.max(l,r)>-1)this.hop={o:a,s:l>r?1:-1,t:3.6}}
+   if(a&&free&&!e){const ao=at(a),fast=this.k*ls-a.v;if(!(this.hop&&this.hop.o===a)&&(this.duck>C.duck||ad<13&&fast>-1.5&&Math.random()<C.pass*dt*2.2)){const ok=s=>{const q=ao+s*3;if(Math.abs(q)>W.hw-3.6||Math.abs(q)>2.6&&W.rampBy(W.s0+pr,60,Math.sign(q)))return-9;let z=1.6-Math.abs(q-off)*.3+s*clamp(this.bend(pr+50)*60,-1,1);for(const o of all)if(o!==this&&o!==a&&!o.done&&Math.abs(o.prog-pr-6)<15&&Math.abs(at(o)-q)<2.4)z-=5;return z},l=ok(1),r=ok(-1);if(Math.max(l,r)>-1)this.hop={o:a,s:l>r?1:-1,t:3.6}}
     if(!this.hop&&ad>5&&ad<30&&v>25&&(C.duck>.4||ad>14))L=ao+Math.sin(t+this.wob)*.2}
    if(this.hop){const h=this.hop,d=h.o.prog-pr;h.t-=dt;if(h.t<0||d<-7||d>40||h.o.done)this.hop=null;else L=at(h.o)+h.s*2.95}
    // cover the lane of a car that comes from behind, one move at a time
    else if(b&&free&&!e){this.gc-=dt;if(this.guard>0){this.guard-=dt;if(bd>7.5)L=lerp(L,clamp(at(b),-3.6,3.6),.85)}else if(this.gc<0&&bd>8&&bd<24&&b.v>v-1.5){this.gc=5+Math.random()*4;if(Math.random()<C.defend)this.guard=1.5}}
-   if(e&&e.kind!=='miss')L=-e.s*(e.kind==='slide'?1.6:4.2);
+   if(e&&e.kind!=='miss')L=-e.s*(e.kind==='slide'?1.6:Math.min(4.2,W.hw-3.4));
    // room for whoever is alongside, and clear of ramps and barriers
-   let lo=-4.9,hi=4.9,H=0;const see=46+v*.7;if(W.rampBy(W.s0+pr-6,see,1))hi=2.45;if(W.rampBy(W.s0+pr-6,see,-1))lo=-2.45;const tight=off>hi+.3||off<lo-.3;if(sq)for(const o of sq){const oo=at(o),left=oo>off||oo===off&&(o.slot??9)>this.slot;if(left)hi=Math.min(hi,oo-2.65);else lo=Math.max(lo,oo+2.65);const x=WID+.05-Math.abs(oo-off);if(x>0&&Math.abs(o.prog-pr)<LEN)H+=(left?-1:1)*x}
+   let lo=3.6-W.hw,hi=W.hw-3.6,H=0;const see=46+v*.7;if(W.rampBy(W.s0+pr-6,see,1))hi=2.45+W.dw;if(W.rampBy(W.s0+pr-6,see,-1))lo=-2.45-W.dw;const tight=off>hi+.3||off<lo-.3;if(sq)for(const o of sq){const oo=at(o),left=oo>off||oo===off&&(o.slot??9)>this.slot;if(left)hi=Math.min(hi,oo-2.65);else lo=Math.max(lo,oo+2.65);const x=WID+.05-Math.abs(oo-off);if(x>0&&Math.abs(o.prog-pr)<LEN)H+=(left?-1:1)*x}
    /* moving pieces come first: be on the open side in time */const Z=this.z||(this.z={});let late=false;if(dodge(W,W.s0+pr,off,v,Z)){lo=Math.max(lo,Z.lo);hi=Math.min(hi,Z.hi);if(lo>hi){lo=Z.lo;hi=Z.hi}late=off<Z.lo-.2||off>Z.hi+.2}
-   const go=lo>hi?(lo+hi)/2:clamp(L,lo,hi),rush=tight||late?2.2:1,vw=clamp((go-this.off)*2.1*rush,-4.2*rush,4.2*rush)*(free?1:.45)*smooth(4,16,v);this.vo+=clamp(vw-this.vo,-11*rush*dt,11*rush*dt);this.off=clamp(this.off+(this.vo+clamp(H*7,-4,4))*dt,-5.4,5.4);
+   const go=lo>hi?(lo+hi)/2:clamp(L,lo,hi),rush=tight||late?2.2:1,vw=clamp((go-this.off)*2.1*rush,-4.2*rush,4.2*rush)*(free?1:.45)*smooth(4,16,v);this.vo+=clamp(vw-this.vo,-11*rush*dt,11*rush*dt);this.off=clamp(this.off+(this.vo+clamp(H*7,-4,4))*dt,3.1-W.hw,W.hw-3.1);
    this.yaw=damp(this.yaw,clamp(this.vo/Math.max(v,14)*1.15,-.16,.16)+(!e?0:e.kind==='slide'?e.s*.42*Math.sin(Math.min(1,eu*1.15)*Math.PI*1.5)*(1-eu*.5):e.kind==='wide'?-e.s*.07*Math.sin(eu*Math.PI):0),8,dt);
    if(e?.kind==='slide'&&this.smoke&&eu<.75&&(this.sm=(this.sm||0)+dt)>.06){this.sm=0;this.smoke(p)}}
   // --- into the world
@@ -73,7 +73,7 @@ export class Rival{
   // past the flag: ease off and roll to a stop, one behind the other
   if(this.at==null&&q>=this.fin){this.at=t;this.tx={s:q,v:Math.max(20,this.v),e:this.fin+116-this.slot*9}}
   if(this.at!=null&&dt>0){const x=this.tx;x.v=Math.max(0,Math.min(x.v-dt*5,(x.e-x.s)*.75));x.s+=x.v*dt;q=x.s;this.done=q>this.fin+4||this.at<this.t-2;this.off=damp(this.off,this.lane*1.3,.8,dt);this.yaw=damp(this.yaw,0,4,dt);this.na=damp(this.na,0,5,dt)}else if(this.at!=null)q=this.tx.s;
-  const sv=this.sv;if(dt>0){const o=this.off+sv.x,lim=Math.abs(o)>2.6&&W.rampBy(W.s0+q-4,30,Math.sign(o))?Math.max(2.6,Math.abs(o)-9*dt):HALF-1.9,m=sv.step(dt,p,W.at(W.s0+q),this.off,lim);if(m&&this.at==null){this.gt=Math.max(0,this.gt+clamp(m/Math.max(8,ls),-.2,.2));q+=m}
+  const sv=this.sv;if(dt>0){const o=this.off+sv.x,lim=Math.abs(o)>2.6&&W.rampBy(W.s0+q-4,30,Math.sign(o))?Math.max(2.6,Math.abs(o)-9*dt):W.hw-1.9,m=sv.step(dt,p,W.at(W.s0+q),this.off,lim);if(m&&this.at==null){this.gt=Math.max(0,this.gt+clamp(m/Math.max(8,ls),-.2,.2));q+=m}
    // last word: two computer cars are never in the same place
    if(all&&this.at==null)for(const o of all){if(o===this||o===me||o.done)continue;const d=o.prog-q;if(d>0&&d<LEN-.5&&Math.abs(at(o)-at(this))<WID-.25){const m=Math.min(LEN-.5-d,16*dt);q-=m;this.gt=Math.max(0,this.gt-m/Math.max(8,ls));this.rate=Math.min(this.rate,Math.max(.2,o.v/ls))}}
    this.v=damp(this.v,clamp((q-this.prog)/dt,0,110),14,dt)}

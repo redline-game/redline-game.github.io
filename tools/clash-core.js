@@ -1,6 +1,6 @@
 // Finds triangles that stand inside the space a car and the camera behind it use: across the whole road, from just above the surface to `top` metres.
 // W: a Ring. put(name,a,b,c) takes one triangle in world metres. list(): what was found, grouped by part and place on the lap.
-export function clash(W,{top=5,half=8.1,low=.07,step=.45}={}){const n=W.n,C=W.C,T=W.T,N=W.N,L=W.L,cell=12,G=new Map(),key=(x,z)=>Math.floor(x/cell)*100003+Math.floor(z/cell);
+export function clash(W,{top=5,half=W.hw-.4,low=.07,step=.45}={}){const n=W.n,C=W.C,T=W.T,N=W.N,L=W.L,cell=12,G=new Map(),key=(x,z)=>Math.floor(x/cell)*100003+Math.floor(z/cell);
  for(let i=0;i<n;i++){const s=new Set();for(let t=-10;t<=10;t+=5)for(const h of[0,top/2,top,12])s.add(key(C[i*3]+L[i*3]*t+N[i*3]*h,C[i*3+2]+L[i*3+2]*t+N[i*3+2]*h));for(const k of s){let a=G.get(k);if(!a)G.set(k,a=[]);a.push(i)}}
  const hit=new Map(),over=new Float32Array(n).fill(1e9);const point=(name,x,y,z)=>{const a=G.get(key(x,z));if(!a)return;for(const i of a){const e=i*3,dx=x-C[e],dy=y-C[e+1],dz=z-C[e+2],u=dx*T[e]+dy*T[e+1]+dz*T[e+2];if(u>1.02||u<-1.02)continue;if(W.F[i]===1&&name!=='any')continue;
    // the same surface the wheels roll on: the frame turns evenly from one station to the next, with a small bow
