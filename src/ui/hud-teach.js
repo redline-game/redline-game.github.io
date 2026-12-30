@@ -6,7 +6,7 @@ const H={
  steer:{h:'Drive',k:`{up} gas {left}{right} steer`,g:`${K('RT')} gas ${K('Left stick')} steer`,t:()=>(S.set.touch==='arrows'?'Press the arrows to steer. ':'Turn the wheel with your left thumb. ')+'Hold Gas to go.'},
  nitro:{h:'Nitro',k:`Hold {nitro} on a straight`,g:`Hold ${K('B')} on a straight`,t:()=>'Hold the Nitro button on a straight.'},
  drift:{h:'Drift',k:`Hold {hb} in the corner and steer`,g:`Hold ${K('A')} in the corner and steer`,t:()=>'Steer into the corner and hold Brake.'},
- gear:{h:'Gears',k:`Press the number of the gear that lights up red`,g:`${K('RB')} next gear, ${K('LB')} lower gear`,t:()=>'Tap the gear that lights up red.'},
+ gear:{h:'Gears',k:`Press the number of the gear that lights up red`,g:`${K('RB')} next gear, ${K('LB')} lower gear`,t:()=>'Tap the arrow when it lights up red.'},
  air:{h:'Air tricks',k:`Tap {hb} now to spin. Add {left} or {right} to roll, {down} to flip. Tap again for a combo`,g:`Tap ${K('A')} now to spin. Steer to roll, ${K('LT')} to flip. Tap again for a combo`,t:()=>'Tap Brake now to flip. Steer too for a roll. Tap again for a combo.'},
  stuck:{h:'Stuck?',k:`{reset} puts you back on the road`,g:`${K('Back')} puts you back on the road`,t:()=>`Tap <kbd class="rs_">${ico('again')}</kbd> to put the car back on the road`}};
 export class Teach{
