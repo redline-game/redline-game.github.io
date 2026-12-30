@@ -63,12 +63,22 @@
 /* handbrake over the brake */
 #pad .car .kh{width:calc(88px*var(--u));height:calc(88px*var(--u));right:calc(120px*var(--u))}#pad .kh svg.hbt{width:52%;height:auto;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}#pad .car .kh span{font-size:.82em}
 .dash #pad .tb .kh.on{background:rgba(122,58,232,.85)!important}
-/* the gear stick (shifter.js): between the car and the brake, so the thumb that lets go of the gas moves it */
-#pad .gs{--k:calc(1.18*var(--u));position:absolute;z-index:2;right:calc(var(--sr) + 228px*var(--u));bottom:var(--sb);width:calc(var(--w,1)*1px*var(--k));height:calc(var(--ht,1)*1px*var(--k));touch-action:none}#pad .gs[hidden]{display:none}#pad .gs::before{content:"";position:absolute;inset:-26px -8px -14px -14px}
-#pad .gs svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}#pad .gs svg *{stroke-linecap:round;stroke-linejoin:round}#pad .gs :is(.s-p,.s-s,.s-c,.s-w){stroke:none}#pad .gs .s-p{opacity:.94}#pad .gs .s-e{fill:none;stroke:rgba(255,255,255,.34);stroke-width:1.2}
-#pad .gs .s-r{fill:none;stroke:rgba(255,255,255,.3);stroke-width:15.5}#pad .gs .s-h{fill:none;stroke:#07060f;stroke-width:12.5}.gs .s-w{fill:rgba(4,3,10,.42)}
-#pad .gs text{font-style:italic;font-weight:700;text-anchor:middle;stroke:none}#pad .gs .s-n{font-size:16px;fill:rgba(255,255,255,.74)}#pad .gs .s-n.on{fill:#fff}#pad .gs .s-n.hot{fill:#ff3350;font-size:21px;animation:sh-h .26s infinite alternate}@keyframes sh-h{to{fill:#ff9dab}}#pad .gs .s-k text{font-size:19px;fill:#1b1830}
-.gs.no svg{animation:sh-n .24s linear}@keyframes sh-n{20%,60%{transform:translateX(-3px)}40%,80%{transform:translateX(3px)}}
-@media(max-height:345px){#pad .gs{--k:calc(1.12*var(--u))}}
-@media(prefers-reduced-motion:reduce){.gs *{animation:none!important}}
+/* computers: the gear stick (shifter.js) in a dial as big as the map, right beside it. Letter size as #hud, so all dials grow together */
+#gate{position:fixed;inset:0;z-index:5;pointer-events:none;user-select:none;-webkit-user-select:none;font-size:clamp(14px,1.18vw,19px)}body.fly #gate,#hud[hidden]~#gate{display:none}
+#gate .gs{position:absolute;left:13.2em;bottom:.9em;width:11.4em;height:11.4em;border-radius:50%;pointer-events:auto;touch-action:none;cursor:grab}#gate .gs[hidden]{display:none}#gate .gs.held{cursor:grabbing}
+#gate svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}#gate svg *{stroke:none;stroke-linecap:round;stroke-linejoin:round}#gate .s-p{opacity:.95}#gate .s-e{fill:none;stroke:rgba(255,255,255,.5);stroke-width:2.4}
+#gate :is(.s-b,.s-g,.s-r,.s-h){fill:none}#gate .s-b{stroke:#08070f;stroke-width:29}#gate .s-g{stroke:url(#sg);stroke-width:25}#gate .s-r{stroke:#5b566f;stroke-width:15}#gate .s-h{stroke:#05040b;stroke-width:12}#gate .s-w{fill:rgba(4,3,10,.5)}#gate .s-o{fill:none;stroke:rgba(20,16,38,.5);stroke-width:1.2}
+#gate text{font-style:italic;font-weight:700;text-anchor:middle}#gate .s-n{font-size:17px;fill:rgba(255,255,255,.72)}#gate .s-n.on{fill:#fff}#gate .s-n.hot{fill:#ff3350;font-size:22px;animation:sh-h .26s infinite alternate}@keyframes sh-h{to{fill:#ff9dab}}#gate .s-k text{font-size:19px;fill:#1b1830}
+.gs.no svg,.pdl .no>b{animation:sh-n .24s linear}@keyframes sh-n{20%,60%{transform:translateX(-3px)}40%,80%{transform:translateX(3px)}}
+@media(max-height:660px){body.stick #hkeys{left:calc(clamp(14px,1.18vw,19px)*25.4 + 16px)}}
+/* phones: two paddles, left over the steering, right over the brake */
+#pad .pdl[hidden]{display:none}#pad .pdl button{position:absolute;z-index:2;width:calc(112px*var(--u));height:calc(94px*var(--u));padding:0;border:0;background:none;color:#fff;display:grid;place-items:center}#pad .pdl button::before{content:"";position:absolute;inset:-8px -8px -6px}
+#pad .pdl button>svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 5px rgba(5,4,12,.45))}#pad .pdl .dn>svg{transform:scaleX(-1)}#pad .pdl .pa{fill:rgba(28,25,50,.78);stroke:rgba(255,255,255,.2);stroke-width:1.5}#pad .pdl .pb{fill:none;stroke:rgba(255,255,255,.5);stroke-width:2;stroke-linecap:round}#pad .pdl small{position:absolute;top:14%;left:14%;font-size:calc(17px*var(--u));font-weight:700;font-style:italic;text-transform:uppercase;color:rgba(255,255,255,.86)}#pad .pdl b{position:absolute;left:14%;top:31%;display:flex;align-items:center;gap:calc(7px*var(--u));font-size:calc(47px*var(--u));line-height:1;font-weight:700}#pad .pdl i{font-style:italic}#pad .pdl .pv{position:static;width:calc(26px*var(--u));height:auto;filter:none;transform:none!important}#pad .pdl .pv path{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:square}#pad .pdl .dn small{left:auto;right:14%}#pad .pdl .dn b{left:auto;right:14%;flex-direction:row-reverse}#pad .pdl .off{opacity:.45}#pad .pdl .off b{visibility:hidden}
+#pad .pdl .dn{left:calc(var(--sl) + 48px*var(--u));bottom:calc(var(--sb) + 118px*var(--u))}#pad .pdl .up{right:calc(var(--sr) + 106px*var(--u));bottom:calc(var(--sb) + 114px*var(--u))}
+/* beside the steering wheel, which needs the room above it */#pad .ar[hidden]~.pdl .dn{left:calc(var(--sl) + 200px*var(--u));bottom:var(--sb)}
+#pad .pdl .hot .pa{fill:#e8173a;animation:pd-h .28s infinite alternate}@keyframes pd-h{to{fill:#ff5069}}#pad .pdl .on .pa{fill:#7a3ae8;animation:none}#pad .pdl .on>svg{transform:scale(.94)}#pad .pdl .dn.on>svg{transform:scale(-.94,.94)}
+/* with the paddles there, the optional handbrake stands left of the brake */
+.pdls #pad .car .kh{right:calc(232px*var(--u));bottom:0}
+@media(max-height:345px){#pad .pdl .dn{left:calc(var(--sl) + 236px*var(--u));bottom:var(--sb)}}
+@media(prefers-reduced-motion:reduce){.gs *,.pdl *{animation:none!important}}
 .srow .hk{padding:6px 14px}

@@ -192,7 +192,8 @@ export class Car{
   this.slip=maxS;this.load=load;
   if(this.as.stab&&!this.air){Ty-=w[1]*S.I[1]*1.1+this.beta*-S.I[1]*2.2*clamp(sp/10,0,1)}
   // Drift assist: a limited yaw push towards the angle the driver is asking for. Tyres still do the cornering.
-  if(this.dr&&real&&!this.air&&sp>4){/* only a brake on spinning round: the more the car is sideways, the slower it may turn further */const m=1.9-1.5*clamp((Math.abs(an)-.35)/.55,0,1),y=(wy_-this.wc)*this.ds;if(y>m){const q=-(y-m)*this.ds*S.I[1]*9;Tx+=ax*q;Ty+=ay*q;Tz+=az*q}}
+  if(this.dr&&real&&!this.air&&sp>4){/* only a brake on spinning round: the more the car is sideways, the slower it may turn further */const m=1.9-1.5*clamp((Math.abs(an)-.35)/.55,0,1),y=(wy_-this.wc)*this.ds;if(y>m){const q=-(y-m)*this.ds*S.I[1]*9;Tx+=ax*q;Ty+=ay*q;Tz+=az*q}
+   /* nobody steers and the handbrake is off: the car comes straight by itself, in about a second */if(!inp.hb&&Math.abs(inp.steer)<.12){const q=clamp((this.wc-this.ds*1.5*Math.min(.6,Math.abs(an))-wy_)*8,-9,9)*S.I[1];Tx+=ax*q;Ty+=ay*q;Tz+=az*q}}
   if(this.as.drift&&!(this.dr&&real)&&!this.air&&sp>5&&vf>0){let at=null,k=1;if(this.dr){at=this.ds*this.da*(1-.55*(this.edge||0))}else if(Math.abs(an)>.07){at=Math.sign(an)*.05;k=1.3}
    if(at!==null){const wide=this.dr&&(at-an)*this.ds<0,m=wide?5:2.3,want=this.wc+clamp((at-an)*(wide?7:4.6),-m-this.ft*2.4,m+this.ft*2.4);const q=clamp((want-wy_)*(wide?14:9),wide?-26:-11,wide?26:11)*S.I[1]*k*clamp((sp-3)/4,0,1);Tx+=ax*q;Ty+=ay*q;Tz+=az*q}}
   // The nose turns first and the car goes where it points: a yaw push only, all sideways force comes from the tyres.
