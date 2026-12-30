@@ -58,4 +58,12 @@
 /* a big moment has the middle of the screen for itself */
 .touch .mom .hd-t small{visibility:hidden}
 /* very low screens: the notes stand beside the medal line, above the arrows there is no room */
-@media(max-height:345px){.touch #hud .hd-f{left:calc(var(--sl) + 166px);top:calc(var(--st) + 134px)}}
+@media(max-height:345px){.touch #hud .hd-f{left:calc(var(--sl) + 262px);top:calc(var(--st) + 134px)}}
+
+/* handbrake over the brake, and the gears beside the left thumb: plus on top, minus below. The one to press next lights up */
+#pad .car .kh{width:calc(88px*var(--u));height:calc(88px*var(--u));right:calc(120px*var(--u))}#pad .kh svg.hbt{width:52%;height:auto;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}#pad .car .kh span{font-size:.82em}
+.dash #pad .tb .kh.on{background:rgba(122,58,232,.85)!important}
+#pad .gs{position:absolute;z-index:2;left:calc(var(--sl) + 244px*var(--u));bottom:var(--sb);display:grid;justify-items:center;gap:3px}#pad .gs[hidden]{display:none}#pad .gs span{font-size:11px;font-weight:700;font-style:italic;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px rgba(8,5,16,.9)}
+#pad .gs button{width:calc(74px*var(--u));height:calc(66px*var(--u));min-width:46px;min-height:44px;display:grid;place-items:center;border:0;color:#fff;background:rgba(28,25,50,.6);clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%)}#pad .gs b{font-size:30px;line-height:1;font-weight:600}
+#pad .gs .hot{background:#e8173a;animation:gs-h .3s infinite alternate}@keyframes gs-h{to{background:#ff4d68}}#pad .gs .on{background:#7a3ae8}
+.srow .hk{padding:6px 14px}
