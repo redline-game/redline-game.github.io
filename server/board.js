@@ -7,11 +7,11 @@ import {eventOf,idAt,parkAt,bullAt,climbAt,before,cmp,possible,RIVALS,WORLD} fro
 const TOP=50,GHOSTS=10,FULL=20000,RFULL=1000,LATE=20*6e4;
 // The world lists (ids x-t trophies, x-c the Climb, x-m levels, cw3 the Climb of week 3): one whole number per browser, no driven line. The server cannot see how it was won,
 // so it only checks that somebody could have played that much. FIRST: the most a new row may start with (people have played before the lists existed). PER: the most a
-// value can rise per minute of real time, with room to spare: a won race takes a minute or more and gives about 30 trophies, twice that for the first win of a day, a stage of the Climb takes 40 seconds at the very
+// value can rise per minute of real time, with room to spare: a won race takes a minute or more and gives 20 to 90 trophies, twice that for the first win of a day, a stage of the Climb takes 40 seconds at the very
 // least, and one early race can bring a few levels at once. Real time since the row last changed counts in full, so somebody who played a week without a connection gets everything.
 // SLACK: on top of it, five minutes of play. Every rise uses up the time it is worth, and that is remembered in the row (f), so sending often in small steps gains nothing.
 // A value that is too high is refused with 422 and the highest one that would do (max): the game then sends that one and the rest later. Trophies may go down, the newest number counts; the rest only rises
-const FIRST={t:1500,c:60,cw:60,m:150},PER={t:60,c:1.5,cw:1.5,m:4},MOST={t:200000,c:5000,cw:5000,m:20000},SLACK=5*6e4,CARS=[...Object.keys(SLOW),...LEGENDS];
+const FIRST={t:6000,c:60,cw:60,m:150},PER={t:240,c:1.5,cw:1.5,m:4},MOST={t:200000,c:5000,cw:5000,m:20000},SLACK=5*6e4,CARS=[...Object.keys(SLOW),...LEGENDS];
 export const memory=()=>{const M=new Map();return{load:e=>[...(M.get(e)?.values()||[])].map(r=>({...r,g:e[0]==='r'&&r.g?1:r.g})),line:(e,k)=>M.get(e)?.get(k)?.g||'',save(e,r){(M.get(e)||M.set(e,new Map()).get(e)).set(r.k,{...r})},cut(e,k){M.get(e)?.delete(k)},drop(L){for(const e of M.keys())if(!L.includes(e))M.delete(e)},forget(k){for(const m of M.values())m.delete(k)}}};
 export function makeBoard(store,clock=Date.now){const E=new Map(),hits=new Map();let swept=0;
  // this week and the four before it, today and the seven days before it, the same for the park

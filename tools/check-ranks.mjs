@@ -11,13 +11,13 @@ ok('a bad name is replaced',run(5,7,'x-t',{n:'\u0066uck you'})[1].me.n==='Driver
 // down and up
 t+=10*MIN;ok('trophies may go down',run(2,250)[1].me.v===250);run(2,90);ok('and the place follows',top('x-t',2).me.p===3);run(1,100,'x-c');ok('too high a first stage is refused',run(1,61,'x-c')[0]===422);run(1,40,'x-c');t+=MIN*60;r=run(1,30,'x-c');ok('the Climb only goes up',r[0]===200&&r[1].me.v===40);run(1,20,'x-m');ok('levels too',run(1,19,'x-m')[1].me.v===20);
 // limits
-for(const[e,f]of[['x-t',1500],['x-c',60],['x-m',150]]){r=run(20,f+1,e);ok(`${e}: a first value over ${f} is refused, with the highest that would do`,r[0]===422&&r[1].max===f&&run(20,f,e)[0]===200)}
+for(const[e,f]of[['x-t',6000],['x-c',60],['x-m',150]]){r=run(20,f+1,e);ok(`${e}: a first value over ${f} is refused, with the highest that would do`,r[0]===422&&r[1].max===f&&run(20,f,e)[0]===200)}
 ok('half numbers, text, too much: refused',[1.5,-1,'9',NaN,null,undefined,Infinity,1e9,{},[5]].every(v=>run(21,v)[0]===422)&&!top('x-t',21).me);
 ok('impossible even after years',(t+=900*DAY,run(20,200001)[0]===422));B=makeBoard(st,()=>t);
-// speed: 60 trophies a minute, five minutes of slack that can be used only once
-run(30,1000);t+=2*MIN;ok('a race later: a normal rise',run(30,1040)[0]===200);r=run(30,1040+600);ok('too much at once: refused',r[0]===422&&r[1].max<1040+420);
-{let v=1040,n=0;for(let i=0;i<200;i++)if(run(30,v+20)[0]===200){v+=20;n++}ok('many small steps gain no more than one big one: '+v,v<=1000+(2+5)*60)}
-t+=60*MIN;ok('an hour without a connection counts in full',run(30,1000+60*60)[0]===200);{t+=MIN;let v=4600;run(30,v-3000);const w=run(30,v+5000);ok('down and up again does not help',w[0]===422)}
+// speed: 240 trophies a minute, five minutes of slack that can be used only once
+run(30,1000);t+=2*MIN;ok('a race later: a normal rise',run(30,1040)[0]===200);r=run(30,1040+2400);ok('too much at once: refused',r[0]===422&&r[1].max<1040+1680);
+{let v=1040,n=0;for(let i=0;i<200;i++)if(run(30,v+20)[0]===200){v+=20;n++}ok('many small steps gain no more than one big one: '+v,v<=1000+(2+5)*240)}
+t+=60*MIN;ok('an hour without a connection counts in full',run(30,1000+60*240)[0]===200);{t+=MIN;let v=15400;run(30,v-3000);const w=run(30,v+5000);ok('down and up again does not help',w[0]===422)}
 run(31,60,'x-c');t+=4*MIN;ok('six stages in four minutes, not more',run(31,75,'x-c')[0]===422&&run(31,66,'x-c')[0]===200);{let v=66;while(run(31,v+1,'x-c')[0]===200)v++;ok('the end is near then: stage '+v,v<=60+Math.floor((4+5)*1.5))}
 {const B2=makeBoard(st,()=>t),v=top('x-c',31).me.v;ok('a restarted server remembers all that',ask({a:'run',e:'x-c',k:K(31),n:'x',v:v+3},B2)[0]===422&&ask({a:'top',e:'x-c',k:K(31)},B2)[1].me.v===v)}
 // a week
