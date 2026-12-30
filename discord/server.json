@@ -1,0 +1,32 @@
+{
+ "name": "Redline Frontier",
+ "play": "https://redline-game.github.io",
+ "icon": "public/icons/512.png",
+ "color": 15210298,
+ "groups": [
+  {"name": "Start here", "channels": [
+   {"name": "welcome", "topic": "What this is and the rules", "read": true},
+   {"name": "updates", "topic": "Posted by itself every time the game gets an update", "read": true, "news": true},
+   {"name": "secrets", "topic": "Sneak peeks and things you won't find in the game", "read": true}]},
+  {"name": "Talk", "channels": [
+   {"name": "chat", "topic": "Say hi and talk about the game"},
+   {"name": "clips", "topic": "Your best jumps, crashes and photos"},
+   {"name": "ideas-and-bugs", "topic": "What should we add? What broke?", "slow": 30},
+   {"name": "race-together", "topic": "Post your room code and race with others"},
+   {"name": "Race talk", "voice": true}]},
+  {"name": "Team", "private": true, "channels": [
+   {"name": "team", "topic": "Only the team can see this. Reports from Discord land here"}]}
+ ],
+ "welcome": {
+  "title": "Welcome to Redline Frontier",
+  "text": "A free racing game with loops, giant jumps and 51 tracks. It runs in your browser, on phone and computer. Nothing to install.\n\n**Where to go**\n{updates} every update, the moment it is out\n{secrets} sneak peeks\n{race-together} find people to race\n{clips} show off\n\n**Rules**\n1. Be nice. No insults, no hate.\n2. No spam and no ads.\n3. Keep it clean. Younger players are here too.\n4. Never share your real name, address, school or passwords.",
+  "image": "https://redline-game.github.io/img/l_plunge.webp"},
+ "secrets": {
+  "title": "You found the secret room",
+  "text": "Sneak peeks of new cars and tracks show up here before anyone else sees them. Keep an eye on it.",
+  "image": ""},
+ "first": {
+  "text": "26 new tracks in new worlds, and a faster Trophy Road",
+  "more": ["Eight new places: savanna, tulip fields, bamboo forest, giant mushrooms, crystal cave, Mars, candy land and a marble coast", "Ten weird tracks. Try Cliff Dive, Avalanche and Cloud Hopper", "You win more trophies, so the Trophy Road goes much faster", "34 new career races"],
+  "image": "https://redline-game.github.io/img/l_avalanche.webp"}
+}

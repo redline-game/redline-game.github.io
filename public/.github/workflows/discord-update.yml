@@ -1,0 +1,20 @@
+# Posts every update of the website in Discord. It lies in public so that every build carries it to the gh-pages branch.
+name: Discord update
+on:
+  push:
+    branches: [gh-pages]
+permissions: {contents: read, statuses: write}
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: site}
+      - uses: actions/checkout@v4
+        with: {ref: main, path: src, sparse-checkout: discord}
+      - name: Post
+        run: |
+          export RELEASE_TEXT="$(git -C site log -1 --format=%B)" SITE_INDEX="$PWD/site/index.html"
+          cd src && node discord/update.mjs
+        env: {DISCORD_TOKEN: '${{ secrets.DISCORD_TOKEN }}', GITHUB_TOKEN: '${{ github.token }}'}

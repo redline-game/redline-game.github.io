@@ -1,0 +1,9 @@
+// Talks to Discord. The bot's key comes from a GitHub secret and is never written anywhere.
+const API=process.env.DISCORD_API||'https://discord.com/api/v10',KEY=(process.env.DISCORD_TOKEN||'').trim().replace(/^Bot\s+/i,'');
+export const hasKey=!!KEY,sleep=ms=>new Promise(r=>setTimeout(r,ms));
+export async function dc(method,path,body){for(let i=0;i<6;i++){const r=await fetch(API+path,{method,headers:{Authorization:'Bot '+KEY,'Content-Type':'application/json','User-Agent':'DiscordBot (https://redline-game.github.io, 1)'},body:body===undefined?undefined:JSON.stringify(body)});if(r.status===429||r.status>=500){const j=await r.json().catch(()=>({}));await sleep(Math.min(30,(j.retry_after||2)+.3)*1000);continue}const t=await r.text(),j=t?JSON.parse(t):null;if(!r.ok){const e=new Error(`${method} ${path}: ${r.status} ${t.slice(0,300)}`);e.status=r.status;throw e}return j}throw new Error(`${method} ${path}: Discord is busy`)}
+// a line on the commit, so the result can be read without opening the log
+export async function note(state,text,url){console.log(state,text,url||'');const{GITHUB_TOKEN:t,GITHUB_REPOSITORY:r,GITHUB_SHA:s}=process.env;if(!t||!r||!s)return;const a=await fetch(`https://api.github.com/repos/${r}/statuses/${s}`,{method:'POST',headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'},body:JSON.stringify({state,context:'discord',description:text.slice(0,139),...(url?{target_url:url}:{})})});if(!a.ok)console.log('note not saved',a.status)}
+const line=s=>s.replace(/@(everyone|here)/g,'$1');
+// how an update looks in the channel
+export const post=(S,u)=>({embeds:[{title:'New update',url:S.play,color:S.color,description:line(['**'+u.text+'**',...(u.more?.length?['',...u.more.map(m=>'• '+m)]:[])].join('\n')).slice(0,4000),...(u.image?{image:{url:u.image}}:{})}],components:[{type:1,components:[{type:2,style:5,label:'Play now',url:S.play}]}],allowed_mentions:{parse:[]}});

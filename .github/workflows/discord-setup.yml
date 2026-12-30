@@ -1,0 +1,17 @@
+# Builds the Discord server from discord/server.json. Runs when that file changes, or by hand.
+name: Discord setup
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['discord/server.json']
+permissions: {contents: read, statuses: write}
+concurrency: {group: discord, cancel-in-progress: true}
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - run: node discord/setup.mjs
+        env: {DISCORD_TOKEN: '${{ secrets.DISCORD_TOKEN }}', GITHUB_TOKEN: '${{ github.token }}'}
