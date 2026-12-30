@@ -82,7 +82,7 @@ export class Car{
  constructor(spec,setup={}){this.s={...spec,...setup};this.p=[0,0,0];this.q=[0,0,0,1];this.v=[0,0,0];this.w=[0,0,0];
   this.wh=[0,1,2,3].map(i=>({f:i<2,l:i%2===0,om:0,x:0,px:0,fz:0,al:0,ka:0,slip:0,rot:0,fx:0,fy:0,g:0,c:[0,0,0],hint:-1,surf:0,on:false}));
   this.gear=1;this.oe=100;this.steer=0;this.sh=0;this.cl=1;this.u=this.ur=this.uy=this.gm=0;this.nitro=0;this.nx=0;this.rubT=0;this.na=0;this.dr=0;this.ds=1;this.da=0;this.ns=0;this.nt=0;this.ht=0;this.ft=0;this.rl=0;this.co=0;this.wc=0;this.dax=0;this.day=0;this.daz=0;this.stick=false;this.airT=0;this.hit=0;this.rpm=900;this.beta=0;this.auto=true;this.as={abs:true,tc:false,stab:false,steer:true};this.thr=0;this.R=new Float64Array(9);this.surf={y:0,nx:0,ny:1,nz:0,mu:1,rr:0,k:0};this.time=0}
- place(x,y,z,h,pitch=0){this.p=[x,y+this.s.cg+.02,z];const c=Math.cos(h/2),s=Math.sin(h/2),cp=Math.cos(-pitch/2),sp=Math.sin(-pitch/2);this.q=[c*sp,s*cp,-s*sp,c*cp];this.v=[0,0,0];this.w=[0,0,0];this.gear=1;this.oe=100;this.steer=0;this.sh=0;this.u=this.ur=this.uy=this.gm=this.dr=this.na=this.wc=this.dax=this.day=this.daz=0;this.fg=true;this.stick=false;this.weak=null;this.drop=this.off=0;this.airT=0;this.ti=-1;this.launch=0;this.push=0;for(const w of this.wh){w.om=0;w.x=w.px=.06;w.hint=-1;/* what the tyres still remember of the last slide would turn the car on the spot */w.al=w.ka=w.slip=w.fx=w.fy=0}this.rot()}
+ place(x,y,z,h,pitch=0){this.p=[x,y+this.s.cg+.02,z];const c=Math.cos(h/2),s=Math.sin(h/2),cp=Math.cos(-pitch/2),sp=Math.sin(-pitch/2);this.q=[c*sp,s*cp,-s*sp,c*cp];this.v=[0,0,0];this.w=[0,0,0];this.gear=1;this.oe=100;this.steer=0;this.sh=0;this.u=this.ur=this.uy=this.gm=this.dr=this.na=this.wc=this.dax=this.day=this.daz=0;this.fg=true;this.mr=false;this.stick=false;this.weak=null;this.drop=this.off=0;this.airT=0;this.ti=-1;this.launch=0;this.push=0;for(const w of this.wh){w.om=0;w.x=w.px=.06;w.hint=-1;/* what the tyres still remember of the last slide would turn the car on the spot */w.al=w.ka=w.slip=w.fx=w.fy=0}this.rot()}
  rot(){const[x,y,z,w]=this.q,R=this.R;R[0]=1-2*(y*y+z*z);R[1]=2*(x*y-z*w);R[2]=2*(x*z+y*w);R[3]=2*(x*y+z*w);R[4]=1-2*(x*x+z*z);R[5]=2*(y*z-x*w);R[6]=2*(x*z-y*w);R[7]=2*(y*z+x*w);R[8]=1-2*(x*x+y*y)}
  // nitro won by a stunt, a barrel, a close pass. Half of what it used to be, so nobody can hold the key all race
  gain(v){this.nitro=Math.min(1,this.nitro+v*.5)}
@@ -90,7 +90,9 @@ export class Car{
  get speed(){const v=this.v;return Math.hypot(v[0],v[1],v[2])}
  get vf(){const R=this.R,v=this.v;return v[0]*R[2]+v[1]*R[5]+v[2]*R[8]}
  torque(rpm){const t=this.s.tq;if(rpm<=t[0][0])return t[0][1];for(let i=1;i<t.length;i++)if(rpm<t[i][0])return lerp(t[i-1][1],t[i][1],(rpm-t[i-1][0])/(t[i][0]-t[i-1][0]));return 0}
- shift(d){const g=clamp(this.gear+d,-1,this.s.gears.length);if(g===0&&d>0){this.gear=1;this.sh=this.s.shift;return}if(g===0&&d<0)return;if(d<0&&!this.auto&&g>0&&this.vf/this.s.R*this.s.gears[g-1]*this.s.fd*9.549>this.s.red*1.06)return;if(g!==this.gear){this.gear=g;this.sh=this.s.shift;this.shifted=d}}
+ shift(d){const g=clamp(this.gear+d,-1,this.s.gears.length);if(g===0&&d>0){this.gear=1;this.sh=this.s.shift;return}if(g===0&&d<0)return;if(this.auto){if(g!==this.gear){this.gear=g;this.sh=this.s.shift}}else this.setGear(g)}
+ // straight into a gear, as with a real stick. No: a low gear at high speed, and reverse before the car stands
+ setGear(g){if(g===this.gear){this.mr=g<0;return true}if(g<0){if(this.speed>3)return false}else if(!(g<=this.s.gears.length)||this.vf/this.s.R*this.s.gears[g-1]*this.s.fd*9.549>this.s.red*1.06)return false;this.gear=g;this.mr=g<0;this.sh=this.s.shift;return true}
  step(dt,inp,world){
   const S=this.s,B=S.feel||EVEN,R=this.R,p=this.p,v=this.v,w=this.w;this.time+=dt;this.rot();const D3=!!world.d3;
   const rx=R[0],ry=R[3],rz=R[6],ux=R[1],uy=R[4],uz=R[7],fx=R[2],fy=R[5],fz=R[8]; // +X is the car's left
@@ -129,7 +131,7 @@ export class Car{
   // gearbox
   let th=inp.throttle,br=inp.brake;let rev=this.gear===-1;
   /* put down on the road while rolling: with manual gears the right one is already in */if(this.fg){this.fg=false;if(!this.auto&&vf>6){let g=1;while(g<S.gears.length&&vf/S.R*S.gears[g-1]*S.fd*9.549>S.red*.8)g++;this.gear=g}}
-  /* the brake drives backwards once the car stands, with manual gears too */{if(vf<1&&br>.1&&th<.05&&!inp.hb){if(!rev&&sp<1.2)this.gear=-1}else if(rev&&th>.1&&vf>-1.5)this.gear=1;if(this.gear===-1){const t=th;th=br;br=t}rev=this.gear===-1}
+  /* the brake drives backwards once the car stands, with manual gears too *//* reverse chosen with the stick: the gas drives backwards until another gear is in */if(this.mr&&!rev)this.mr=false;if(!(this.mr&&!this.auto)){if(vf<1&&br>.1&&th<.05&&!inp.hb){if(!rev&&sp<1.2)this.gear=-1}else if(rev&&th>.1&&vf>-1.5)this.gear=1;if(this.gear===-1){const t=th;th=br;br=t}rev=this.gear===-1}
   const ratio=rev?-3.4*S.fd:S.gears[this.gear-1]*S.fd;const dr=S.drive==='FWD'?[0,1]:S.drive==='RWD'?[2,3]:[0,1,2,3];
   let om=0;for(const i of dr)om+=this.wh[i].om;om/=dr.length;const ot=om*ratio;
   if(this.sh>0)this.sh-=dt;else if(this.auto&&!rev&&!inp.clutch){const rpmW=Math.abs(vf/S.R*ratio)*9.549;if(this.oe*9.549>S.red-250&&this.gear<S.gears.length&&rpmW>S.red*.84)this.shift(1);else if(this.gear>1){const lo=Math.abs(vf/S.R*S.gears[this.gear-2]*S.fd)*9.549;if(lo<(th>.6?S.red*.62:S.red*.4))this.shift(-1)}}
