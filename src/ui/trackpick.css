@@ -15,3 +15,4 @@
 /* rooms: the rows with a name inside need no title above them, so everything fits above Start */
 .lobby.lfi .opt:first-child:has(.k-pick){grid-column:auto}.lobby .opts{align-items:end}.lobby .opt .k-pick{min-height:46px;padding-right:0}.lobby .opt .k-pick>span{min-width:0;flex:1;overflow:hidden}.lobby .opt .k-pick b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 @media(max-height:480px){.lobby .opt .k-pick{min-height:42px;padding-left:8px;gap:0}.lobby .opt .k-pick>span:first-child{padding-left:0}.lobby .opt .k-pick .k-ar{width:32px;height:38px}.lobby .opt .k-pick b{font-size:15px}}
+@media(max-height:480px){.lobby.lfi .opt .k-pick b{font-size:13px;line-height:1.05;white-space:normal}}
