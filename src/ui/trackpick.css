@@ -1,0 +1,17 @@
+/* the window with every road */
+.tpk{z-index:60}.gmn.tpk .gmn-c{height:100%;max-height:min(900px,100%);overflow:hidden;gap:10px}.gmn.tpk header{position:static;flex:none;gap:14px;padding:8px 0 0}.tpk h2{margin-right:auto!important}
+.tpk-r{min-height:44px;padding:0 16px;width:auto;flex:none}.tpk .k-tabs{flex:none}.tpk .k-tabs button{min-height:42px}
+.tpk-g{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(120px,21vh,190px);gap:10px;align-content:start;padding:2px;scrollbar-width:thin}
+.tpk .qc{min-height:0}.tpk .qc b{font-size:var(--k-t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.tpk .qc.on{border-color:#9a72ff;box-shadow:0 0 0 1px #9a72ff}.tpk .qc span{display:flex;align-items:baseline;gap:8px}.tpk .qc b{flex:1;min-width:0}.tpk .qc small{flex:none}.tpk .qc:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+/* the row that opens it */
+.trk{width:100%;text-align:left}.trk>span:first-child{flex:1;min-width:0;overflow:hidden}.trk b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trk i{flex:none;font-style:italic;font-weight:700;text-transform:uppercase;font-size:var(--k-t2);color:#ff5f76;padding:0 12px 0 8px}
+.qall{font-style:italic;text-transform:uppercase;flex:none;margin-top:9px;min-height:40px;width:100%}
+@media(max-height:480px){.gmn.tpk{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}.gmn.tpk .gmn-c{gap:6px;padding-bottom:0}.gmn.tpk header{padding:4px 0 0}.tpk-r{min-height:40px;font-size:14px}.tpk .k-tabs button{min-height:38px;font-size:13px}.tpk-g{grid-auto-rows:98px;gap:7px;padding-bottom:10px}.tpk .qc b{font-size:14px}.qall{margin-top:6px;min-height:36px;font-size:13px}}
+@media(max-width:860px) and (orientation:portrait){.tpk-g{grid-template-columns:repeat(2,minmax(0,1fr))}.tpk .k-tabs{overflow-x:auto}.tpk .k-tabs button{flex:none;padding:0 12px}}
+/* four rows side by side on a phone: the names need the room more than the arrows do */
+@media(max-height:480px) and (orientation:landscape){.p-setup .qo:has(>:nth-child(4)) .k-ar{width:36px!important}.p-setup .qo:has(>:nth-child(4)) .k-pick{padding-left:8px}.p-setup .qo:has(>:nth-child(4)) .k-pick b{font-size:15px}}
+/* results on a phone: five and more drivers fit without scrolling */
+@media(max-height:480px) and (orientation:landscape){.scr.rs.rz .rz-l{gap:6px}.rz-l>.rz-t:has(li:nth-child(5)) li{min-height:24px;line-height:1.15}}
+/* rooms: the rows with a name inside need no title above them, so everything fits above Start */
+.lobby.lfi .opt:first-child:has(.k-pick){grid-column:auto}.lobby .opts{align-items:end}.lobby .opt .k-pick{min-height:46px;padding-right:0}.lobby .opt .k-pick>span{min-width:0;flex:1;overflow:hidden}.lobby .opt .k-pick b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+@media(max-height:480px){.lobby .opt .k-pick{min-height:42px;padding-left:8px;gap:0}.lobby .opt .k-pick>span:first-child{padding-left:0}.lobby .opt .k-pick .k-ar{width:32px;height:38px}.lobby .opt .k-pick b{font-size:15px}}

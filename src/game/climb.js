@@ -10,7 +10,7 @@ export const kindOf=n=>n%5===0?'boss':n%5===3?'ko':n%5===4?'swap':'race',KIND={r
 // the bosses come in the order of the boss races, each on the circuit they call their own, and then again
 const bossAt=n=>BOSSES[(n/5-1)%BOSSES.length],need=(n,k)=>k==='boss'||n>=20?1:n>=10?2:3;
 export const NEED={3:'Finish 3rd or better',2:'Finish 2nd or better',1:'Only a win counts'};
-const len=r=>r.lap*r.laps,SHORT=[...RINGS].sort((a,b)=>len(a)-len(b)).slice(0,12).map(r=>r.id),IDS=RINGS.map(r=>r.id),mix=(s,n)=>(Math.imul(s^0x9e3779b9,0x85ebca6b)+Math.imul(n,0xc2b2ae35))>>>0;
+const len=r=>r.lap*r.laps,/* too hard for the first stages: very narrow, steep, or with long gaps */HARD=['pocket','needle','runway','plunge','avalanche','coaster','leap','flip','knot','marathon'],SHORT=RINGS.filter(r=>!HARD.includes(r.id)).sort((a,b)=>len(a)-len(b)).slice(0,12).map(r=>r.id),IDS=RINGS.map(r=>r.id),mix=(s,n)=>(Math.imul(s^0x9e3779b9,0x85ebca6b)+Math.imul(n,0xc2b2ae35))>>>0;
 // circuits: none comes back within eight stages, the ones not seen for longest come first, and the first eight stages are on the short ones. One list is kept, for the run that is shown
 let D={seed:null,L:['']};
 function routeAt(n,seed){if(D.seed!==seed)D={seed,L:[''],last:{}};const{L,last}=D;while(L.length<=n){const i=L.length,near=new Set(L.slice(-8));let id;if(i%5===0)id=bossAt(i).r;else{for(let b=i-i%5+5;b<=i+8;b+=5)near.add(bossAt(b).r);const C=(i<=8?SHORT:IDS).filter(r=>!near.has(r)).sort((a,b)=>(last[a]||0)-(last[b]||0)),half=C.slice(0,Math.max(4,C.length>>1));id=half[rng(mix(seed,i))()*half.length|0]}last[id]=i;L.push(id)}return L[n]}

@@ -19,6 +19,6 @@ export class Hunt{
  constructor(p){this.p=p;this.L=[];const W=p.g.world;if(p.g.o.bull)return;for(const[k,x,z,h]of SPOT[p.P.id]||[]){if(got(k))continue;const m=new THREE.Mesh(new THREE.OctahedronGeometry(.75),new THREE.MeshBasicMaterial({color:0xff4fd8,fog:false})),r=new THREE.Mesh(new THREE.TorusGeometry(1.35,.05,6,40),new THREE.MeshBasicMaterial({color:0xffc94d,fog:false})),y=W.height(x,z)+h;m.scale.y=1.45;m.position.set(x,y,z);m.add(r);r.scale.y=1/1.45;W.scene.add(m);this.L.push({k,m,y})}W.hunt=this;this.b=this.n=0;this.t=0}
  find(k){if(give(k))this.p.g.on('engrave',nameOf(k))}
  step(dt){const g=this.p.g,c=g.car;this.t+=dt;for(let i=this.L.length;i--;){const{k,m,y}=this.L[i];m.rotation.y=this.t*1.6;m.position.y=y+.15*Math.sin(this.t*2);if(Math.hypot(c.p[0]-m.position.x,(c.p[1]-y)*.7,c.p[2]-m.position.z)<3.4){m.removeFromParent();this.L.splice(i,1);this.find(k)}}
-  if(g.cb.made.includes('Black hole'))this.find('hole');/* 40 km/h backwards for two seconds */this.b=c.vf<-11.1&&!c.air?this.b+dt:0;if(this.b>2)this.find('maze');/* thirty quiet seconds */this.n=c.speed<.4&&!(g.last?.throttle>.1)?this.n+dt:0;if(this.n>30)this.find('dream')}
+  if(g.cb.made.includes('Black hole'))this.find('hole');/* 40 km/h backwards for two seconds */this.b=c.vf<-11.1&&!c.air?this.b+dt:0;if(this.b>2)this.find('maze');/* thirty quiet seconds */this.n=c.speed<.4&&!(g.last?.throttle>.1)&&!this.p.sc?this.n+dt:0;if(this.n>30)this.find('dream')}
  end(){for(const{m}of this.L)m.removeFromParent();this.L=[];if(this.p.g.world.hunt===this)this.p.g.world.hunt=null}
 }
