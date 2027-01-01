@@ -1,0 +1,8 @@
+animals.bin and the pictures an_lion.webp, an_lioness.webp, an_elephant.webp, an_giraffe.webp and an_zebra.webp
+are made from the animals of the game 0 A.D.
+
+Original author: Wildfire Games, http://www.wildfiregames.com/
+License: Creative Commons Attribution-Share Alike 3.0, http://creativecommons.org/licenses/by-sa/3.0/
+
+Changes: the movements were stored as points for every step, sizes were set, and the pictures were resized and saved as WebP.
+These changed files are released under the same license.
