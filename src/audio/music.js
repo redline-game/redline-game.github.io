@@ -21,7 +21,7 @@ export class Music{
   for(const n of have){const s=c.createBufferSource(),g=c.createGain();s.buffer=this.get(file(this.kind,n));s.loop=true;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(1,at+.012);g.gain.setValueAtTime(1,at+len);g.gain.linearRampToValueAtTime(0,at+len+.05);s.connect(g).connect(n.startsWith('spark')?this.sp:n.startsWith('lead')?this.ld:this.f);s.start(at);s.stop(at+len+.07);this.on.push({s,g,end:at+len+.07,v:x=>x<at?0:1})}
   this.t0=at;this.t=at+len;this.i++}
  // last lap: on the next bar the full chorus comes in and stays
- lift(){if(this.push||this.kind!=='race')return;this.push=true;const t=this.c.currentTime,b=this.bar(),at=this.t0+Math.ceil((t+.08-this.t0)/b)*b;for(const s of this.on){s.g.gain.cancelScheduledValues(at);s.g.gain.setValueAtTime(1,at);s.g.gain.linearRampToValueAtTime(0,at+.04);try{s.s.stop(at+.06)}catch{}}this.t=at;this.on=this.on.map(s=>({...s,end:at+.06}));const k=this.t;this.tick();if(this.t===k)this.t=k}
+ lift(){if(this.push||this.kind!=='race')return;this.push=true;/* the music is still loading: the chorus simply comes first */if(this.t0==null)return;const t=this.c.currentTime,b=this.bar(),at=this.t0+Math.ceil((t+.08-this.t0)/b)*b;for(const s of this.on){s.g.gain.cancelScheduledValues(at);s.g.gain.setValueAtTime(1,at);s.g.gain.linearRampToValueAtTime(0,at+.04);try{s.s.stop(at+.06)}catch{}}this.t=at;this.on=this.on.map(s=>({...s,end:at+.06}));const k=this.t;this.tick();if(this.t===k)this.t=k}
  // nitro 0..1 opens the sound up and lets the high notes through
  heat(x){if(Math.abs(x-(this.hx??-1))<.02)return;this.hx=x;const t=this.c.currentTime;this.sp.gain.setTargetAtTime(x,t,x?.12:.5);this.ld.gain.setTargetAtTime(1+.25*x,t,.2)}
  // paused: quiet and far away
