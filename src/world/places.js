@@ -11,8 +11,8 @@ export const SURF={
  crown:{code:'B=vec3(dot(B,vec3(.34)))*vec3(1.02,.84,1.10);{float lf=texture2D(nT,vR*vec2(2.1,2.3)/64.*4.+.2).g,ed=smoothstep(5.2,8.5,at)*.18;float k=smoothstep(.71,.77,lf+ed);B=mix(B,vec3(.72,.40,.56),k*.8);}',line:[.80,.72,.80]},
  pier:{tex:'planks_c',s:3.2,code:'{float bd=floor(vR.x/.42),f=fract(vR.x/.42),t=fract(sin(bd*17.31)*43758.5);float fw=clamp(1.5-fwidth(vR.x)*4.,0.,1.);B=S*vec3(1.02,.96,1.0)*mix(.9,(.66+.55*t)*(1.-.75*smoothstep(.40,.47,abs(f-.5))),fw);B*=1.-.22*smoothstep(.45,.7,big);}',swap:1,line:[.55,.53,.60],wear:.4},
  foundry:{code:'{float g=dot(B,vec3(.34));vec2 p=vR*1.5;vec2 c=fract(p)-.5;float dir=mod(floor(p.x)+floor(p.y),2.);vec2 d=dir>.5?vec2(c.x+c.y,c.x-c.y):vec2(c.x-c.y,c.x+c.y);float fw=fwidth(vR.x)*1.5;float tr=smoothstep(.12,.07,abs(d.y)*.7)*smoothstep(.36,.30,abs(d.x)*.7)*clamp(1.4-fw*2.,0.,1.);B=(vec3(.17,.18,.215)+g*.55)*(1.+.55*tr);float sm=smoothstep(.47,.5,abs(fract(vR.x/12.)-.5));B*=1.-.55*sm;B=mix(B,vec3(.23,.135,.12),smoothstep(.60,.74,texture2D(nT,vR*vec2(.22,.4)/64.*3.).g)*.45);}',line:[.66,.64,.70],wear:.5},
- jungle:{code:'B=vec3(dot(B,vec3(.34)))*vec3(.70,.74,.66);',line:[.72,.72,.62]},
- dunes:{code:'B=vec3(dot(B,vec3(.34)))*vec3(1.02,.88,.76);',line:[.80,.74,.62]},
+ jungle:{grit:[.06,.05,.03],code:'B=vec3(dot(B,vec3(.34)))*vec3(.70,.74,.66);',line:[.72,.72,.62]},
+ dunes:{code:'B=vec3(dot(B,vec3(.34)))*vec3(.90,.84,.78);',grit:[.24,.15,.09],line:[.80,.74,.62]},
  salt:{tex:'concrete_c',s:5,code:'B=S*vec3(.62,.66,.74);'+J(9),line:[.90,.90,.94],wear:.8},
  toxic:{code:'{float g=dot(B,vec3(.34));vec2 c=vec2(fract(vR.x/6.),fract((vR.y+8.5)/4.25));float e=max(smoothstep(.485,.497,abs(c.x-.5)),smoothstep(.482,.496,abs(c.y-.5)));B=(vec3(.15,.17,.15)+g*.5)*(1.-.55*e);B=mix(B,vec3(.20,.145,.09),smoothstep(.60,.76,texture2D(nT,vR*vec2(.22,.4)/64.*3.).g)*.5);}',line:[.62,.78,.42],wear:.5},
  moon:{tex:'concrete_c',s:4.6,code:'B=vec3(dot(S,vec3(.34)))*vec3(.52,.53,.57);'+J(8),line:[.86,.86,.92],wear:.7},
@@ -20,14 +20,14 @@ export const SURF={
  reef:{tex:'paving_c',s:5.2,code:'B=mix(vec3(dot(S,vec3(.34))),S,.2)*vec3(.62,.78,.80);',line:[.62,.80,.80],wear:.4},
  cloud:{tex:'paving_c',s:5.6,code:'B=mix(vec3(dot(S,vec3(.34))),S,.25)*vec3(1.22,1.16,1.34);',line:[.86,.80,.92],wear:.6},
  // the eight worlds that came later. A second track in the same place has like: 'lions' and shares all this
- lions:{code:'B=vec3(dot(B,vec3(.34)))*vec3(1.0,.86,.70);',line:[.84,.76,.58]},
+ lions:{code:'B=vec3(dot(B,vec3(.34)))*vec3(.80,.77,.73);',grit:[.20,.145,.085],line:[.84,.76,.58]},
  tulip:{code:'B=vec3(dot(B,vec3(.34)))*vec3(.66,.67,.72);',line:[.86,.85,.82]},
- bamboo:{tex:'paving_c',s:4.8,code:'B=mix(vec3(dot(S,vec3(.34))),S,.3)*vec3(.66,.70,.62);',line:[.74,.72,.60],wear:.7},
+ bamboo:{tex:'paving_c',s:4.8,code:'B=mix(vec3(dot(S,vec3(.34))),S,.3)*vec3(.44,.455,.42);',line:[.74,.72,.60],wear:.7},
  glowcap:{code:'B=vec3(dot(B,vec3(.34)))*vec3(.50,.56,.74);',line:[.34,.92,.86],wear:.6},
  cavern:{code:'{float g=dot(B,vec3(.34));vec2 c=vec2(fract(vR.x/6.),fract((vR.y+8.5)/4.25));float e=max(smoothstep(.485,.497,abs(c.x-.5)),smoothstep(.482,.496,abs(c.y-.5)));B=(vec3(.15,.145,.18)+g*.5)*(1.-.5*e);B=mix(B,vec3(.17,.12,.12),smoothstep(.62,.78,texture2D(nT,vR*vec2(.22,.4)/64.*3.).g)*.45);}',line:[.80,.76,.90],wear:.5},
  mars:{tex:'concrete_c',s:4.8,code:'B=vec3(dot(S,vec3(.34)))*vec3(.74,.60,.54);'+J(8),line:[.92,.86,.80],wear:.8},
  sugar:{code:'B=mix(vec3(dot(B,vec3(.34))),vec3(.30),.45)*vec3(1.40,1.02,1.22);',line:[.96,.92,.94],wear:.5},
- marble:{tex:'concrete_c',s:5,code:'B=S*vec3(.84,.81,.76);'+J(10),line:[.24,.48,.66],wear:.6}
+ marble:{code:'B=vec3(dot(B,vec3(.34)))*vec3(.84,.83,.84);',grit:[.15,.135,.11],line:[.80,.79,.76]}
 };
 // walls and pillars. tex: scanned texture, col: tint, stripe: second colour of a painted barrier
 export const WALL={

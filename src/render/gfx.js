@@ -46,14 +46,14 @@ export function fogPatch(scene){scene.traverse(o=>{const ms=o.material?(Array.is
 import {painted,paintSky,starField} from './skies.js';
 export const WEATHER={
  shop:{name:'Workshop',hdr:'shop',rot:130*Math.PI/180,sun:0xe9ecff,sunI:1.1,el:74,env:.62,bg:.4,fog:0x1a1d33,sunFog:0x000000,den:0,exp:LITE?1:1.35,wet:0,grip:1,lift:[.004,.004,.016],gain:[1,.99,1.03],sat:1.04},
- golden:{name:'Golden hour',bl:.08,hdr:'golden',sun:0xffb066,sunI:5.2,el:13,env:1.0,bg:.85,fog:0xc08a70,sunFog:0xff8a34,den:.0007,exp:1.1,wet:.26,grip:1,lift:[.012,.006,.018],gain:[1.05,1,.95],sat:1.02},
- day:{name:'Clear',hdr:'day',sun:0xfff1dc,sunI:5.2,el:42,env:.98,bg:.74,fog:0x9dbbdc,sunFog:0x665840,den:.00042,exp:.92,wet:0,grip:1,lift:[0,.004,.012],gain:[1.02,1,.98],sat:1.08},
+ golden:{name:'Golden hour',bl:.08,hdr:'golden',sun:0xffb066,sunI:5.2,el:13,env:1.0,bg:.85,fog:0xc08a70,sunFog:0xff8a34,den:.00052,exp:1.1,wet:.26,grip:1,lift:[.012,.006,.018],gain:[1.05,1,.95],sat:1.02},
+ day:{name:'Clear',hdr:'day',sun:0xfff1dc,sunI:5.2,el:42,env:.98,bg:.74,fog:0x9dbbdc,sunFog:0x665840,den:.00025,exp:.92,wet:0,grip:1,lift:[0,.004,.012],gain:[1.02,1,.98],sat:1.08},
  overcast:{name:'Mist',hdr:'overcast',sun:0xdfe6f0,sunI:1.1,el:50,env:.95,bg:.8,fog:0xb4bcc8,sunFog:0x101010,den:.0016,exp:1,wet:.45,grip:.86,lift:[0,.004,.012],gain:[.98,1,1.04],sat:.95},
  rain:{name:'Rain',hdr:'overcast',sun:0xc8d4e6,sunI:.6,el:55,env:.62,bg:.5,fog:0x7f8a9c,sunFog:0x050505,den:.0036,exp:.98,wet:1,grip:.72,rain:1,lift:[0,.004,.014],gain:[.95,1,1.06],sat:.9},
  dusk:{name:'Blue hour',hdr:'dusk',sun:0xff9468,sunI:3.4,el:9,env:.62,bg:.62,fog:0x3a3a58,sunFog:0xa04a2c,den:.0007,exp:1.08,wet:.42,grip:.98,night:.6,lift:[.01,.008,.028],gain:[1,.97,1.06],sat:1.02},
  night:{name:'Night',hdr:'dusk',sun:0x9db4e8,sunI:.95,el:38,env:.24,bg:.05,fog:0x0b1020,sunFog:0x080c18,den:.0012,exp:1.3,wet:.35,grip:.95,night:1,lift:[.004,.006,.02],gain:[.98,1,1.06],sat:.95},
- desert:{name:'Desert sun',hdr:'day',sun:0xffd9a8,sunI:5.6,el:31,env:.62,bg:.66,fog:0xd9b295,sunFog:0x8a5a30,den:.00042,exp:.95,wet:0,grip:1,lift:[.010,.004,.010],gain:[1.04,1,.96],sat:1.0},
- snow:{name:'Snow light',hdr:'overcast',sun:0xfff2e4,sunI:3.2,el:24,env:.60,bg:.80,fog:0xbecbdc,sunFog:0x4a4038,den:.0010,exp:.92,wet:0,grip:.88,lift:[.002,.006,.016],gain:[.99,1,1.04],sat:1.0},
+ desert:{name:'Desert sun',hdr:'day',sun:0xffd9a8,sunI:5.6,el:31,env:.62,bg:.66,fog:0xd9b295,sunFog:0x8a5a30,den:.00029,exp:.95,wet:0,grip:1,lift:[.010,.004,.010],gain:[1.04,1,.96],sat:1.0},
+ snow:{name:'Snow light',hdr:'overcast',sun:0xfff2e4,sunI:3.2,el:24,env:.60,bg:.80,fog:0xbecbdc,sunFog:0x4a4038,den:.00075,exp:.92,wet:0,grip:.88,lift:[.002,.006,.016],gain:[.99,1,1.04],sat:1.0},
  ember:{name:'Violet dusk',hdr:'dusk',sun:0xff8460,sunI:2.6,el:12,env:.55,bg:.42,fog:0x3c2450,sunFog:0x74301f,den:.0010,exp:1.14,wet:.18,grip:1,night:.5,lift:[.012,.004,.026],gain:[1.02,.97,1.05],sat:1.08},
  cloud:{name:'Above the clouds',hdr:'golden',sun:0xffc79a,sunI:4.4,el:20,env:.80,bg:.60,fog:0xb39c94,sunFog:0x8a5a34,den:.00024,exp:.95,wet:0,grip:1,lift:[.008,.006,.018],gain:[1.02,1,1],sat:1.06},
  jungle:{name:'Jungle haze',hdr:'overcast',sun:0xfff0cc,sunI:3.0,el:40,env:.72,bg:.72,fog:0x92a88e,sunFog:0x4a4520,den:.0021,exp:1.0,wet:.30,grip:.97,lift:[.002,.008,.006],gain:[1,1.02,.96],sat:1.0},
@@ -64,10 +64,10 @@ export const WEATHER={
  aurora:{name:'Northern lights',hdr:'aurora',stars:900,sun:0x9cc8ff,sunI:1.8,el:42,env:1.2,bg:1,fog:0x14303e,sunFog:0x04100c,den:.0009,exp:1.14,wet:.24,grip:.94,night:.9,lift:[.002,.010,.018],gain:[.97,1.02,1.05],sat:1.10},
  deep:{name:'Deep water',hdr:'deep',sun:0xc4f0ff,sunI:2.4,el:62,env:.72,bg:1,fog:0x0d4d6c,sunFog:0x0a2a30,den:.0050,exp:1.02,wet:.2,grip:1,night:.32,lift:[0,.010,.022],gain:[.92,1.02,1.07],sat:1.06},
  // the eight worlds that came later
- savanna:{name:'Dry season',hdr:'dry',sun:0xffe2b0,sunI:5.6,el:43,env:.80,bg:1,fog:0xdcc79c,sunFog:0x8a6a34,den:.00052,exp:.95,wet:0,grip:1,lift:[.008,.005,.006],gain:[1.02,1.0,.96],sat:.98},
- sunset:{name:'African sunset',hdr:'africa',sun:0xffb478,sunI:5.0,el:10,env:.90,bg:1,fog:0xc88a64,sunFog:0x9a5420,den:.0008,exp:1.19,wet:0,grip:1,lift:[.018,.006,.014],gain:[1.03,1,.96],sat:1.0},
- evening:{name:'Warm evening',hdr:'evening',sun:0xffc286,sunI:5.0,el:11,env:.90,bg:1,fog:0xdcb8a0,sunFog:0x8a5020,den:.00048,exp:.98,wet:.10,grip:1,lift:[.010,.005,.014],gain:[1.04,1,.96],sat:1.12},
- fields:{name:'Spring day',hdr:'azure',sun:0xfff4dc,sunI:5.0,el:46,env:.85,bg:1,fog:0xb9d2e4,sunFog:0x4a4430,den:.00040,exp:.96,wet:0,grip:1,lift:[0,.004,.010],gain:[1.02,1,.98],sat:1.04},
+ savanna:{name:'Dry season',hdr:'dry',sun:0xffe2b0,sunI:5.6,el:43,env:.80,bg:1,fog:0xdcc79c,sunFog:0x8a6a34,den:.00029,exp:.95,wet:0,grip:1,lift:[.008,.005,.006],gain:[1.02,1.0,.96],sat:.98},
+ sunset:{name:'African sunset',hdr:'africa',sun:0xffb478,sunI:5.0,el:10,env:.90,bg:1,fog:0xc88a64,sunFog:0x9a5420,den:.00056,exp:1.19,wet:0,grip:1,lift:[.018,.006,.014],gain:[1.03,1,.96],sat:1.0},
+ evening:{name:'Warm evening',hdr:'evening',sun:0xffc286,sunI:5.0,el:11,env:.90,bg:1,fog:0xdcb8a0,sunFog:0x8a5020,den:.00034,exp:.98,wet:.10,grip:1,lift:[.010,.005,.014],gain:[1.04,1,.96],sat:1.12},
+ fields:{name:'Spring day',hdr:'azure',sun:0xfff4dc,sunI:5.0,el:46,env:.85,bg:1,fog:0xb9d2e4,sunFog:0x4a4430,den:.00024,exp:.96,wet:0,grip:1,lift:[0,.004,.010],gain:[1.02,1,.98],sat:1.04},
  bamboo:{name:'Morning mist',hdr:'overcast',sun:0xfff0c8,sunI:3.6,el:32,env:.80,bg:.80,fog:0xb4c4a8,sunFog:0x6a6030,den:.0030,exp:1.0,wet:.22,grip:.98,lift:[.002,.008,.004],gain:[1.01,1.02,.94],sat:1.0},
  lantern:{name:'Lantern light',hdr:'dusk',sun:0x9fb0ff,sunI:1.0,el:36,env:.34,bg:.26,fog:0x1c2438,sunFog:0x0a0c18,den:.0022,exp:1.20,wet:.35,grip:.98,night:.9,lift:[.006,.008,.024],gain:[1.0,1.0,1.03],sat:1.06},
  fungi:{name:'Glowing night',hdr:'fungi',stars:700,sun:0xa8dcff,sunI:2.4,el:44,env:1.6,bg:1,fog:0x0d2a34,sunFog:0x041014,den:.0016,exp:1.24,wet:.35,grip:1,night:.85,lift:[.002,.010,.018],gain:[.97,1.02,1.05],sat:1.12},
@@ -76,9 +76,9 @@ export const WEATHER={
  amber:{name:'Amber light',hdr:'amber',sun:0xffd6a4,sunI:2.0,el:66,env:.80,bg:1,fog:0x20140c,sunFog:0x000000,den:.0036,exp:1.20,wet:.22,grip:1,night:.45,lift:[.014,.008,.006],gain:[1.05,1,.93],sat:1.08},
  mars:{name:'Martian day',hdr:'mars',sun:0xffe6cc,sunI:4.8,el:27,env:.95,bg:1,fog:0xc98a5c,sunFog:0x2a3a50,den:.00085,exp:.98,wet:0,grip:1,lift:[.012,.005,.006],gain:[1.01,1,.99],sat:.90},
  phobos:{name:'Martian night',hdr:'phobos',stars:2200,sun:0xcdb8ff,sunI:2.6,el:30,env:.60,bg:1,fog:0x24121a,sunFog:0x0a0408,den:.0006,exp:1.18,wet:0,grip:1,night:.8,lift:[.010,.004,.018],gain:[1.03,.98,1.02],sat:1.06},
- candy:{name:'Sugar sky',hdr:'candy',sun:0xfff0dc,sunI:4.6,el:40,env:.85,bg:1,fog:0xe6c0da,sunFog:0x4a3020,den:.00034,exp:.90,wet:0,grip:1,lift:[.006,.004,.012],gain:[1.02,1,1.01],sat:1.10},
+ candy:{name:'Sugar sky',hdr:'candy',sun:0xfff0dc,sunI:4.6,el:40,env:.85,bg:1,fog:0xe6c0da,sunFog:0x4a3020,den:.00024,exp:.90,wet:0,grip:1,lift:[.006,.004,.012],gain:[1.02,1,1.01],sat:1.10},
  sherbet:{name:'Pink evening',hdr:'sherbet',sun:0xffb090,sunI:4.4,el:14,env:.85,bg:1,fog:0xd88ab0,sunFog:0x8a4a20,den:.0007,exp:1.0,wet:.15,grip:1,lift:[.012,.004,.020],gain:[1.04,.98,1.03],sat:1.10},
- marble:{name:'Sea breeze',hdr:'azure',sun:0xfff6e4,sunI:5.6,el:46,env:.85,bg:1,fog:0xb4d2e4,sunFog:0x4a4430,den:.00034,exp:.90,wet:0,grip:1,lift:[0,.004,.012],gain:[1.02,1.01,.98],sat:0.98},
+ marble:{name:'Sea breeze',hdr:'azure',sun:0xfff6e4,sunI:5.6,el:46,env:.85,bg:1,fog:0xb4d2e4,sunFog:0x4a4430,den:.00020,exp:.90,wet:0,grip:1,lift:[0,.004,.012],gain:[1.02,1.01,.98],sat:0.98},
  neon:{name:'Neon night',hdr:'neon',sun:0xa98cff,sunI:1.5,el:44,env:2.0,bg:1,fog:0x1c1140,sunFog:0x100a20,den:.0011,exp:1.3,wet:.5,grip:1,night:1,lift:[.008,.004,.026],gain:[1.02,.97,1.08],sat:1.12},
 };
 const Final={uniforms:{tDiffuse:{value:null},uT:{value:0},uLift:{value:new THREE.Vector3()},uGain:{value:new THREE.Vector3(1,1,1)},uSat:{value:1},uExp:{value:1},uSun:{value:new THREE.Vector3()},uRay:{value:0},uSpeed:{value:0},uRain:{value:0},uAsp:{value:1.7}},
@@ -91,16 +91,16 @@ void main(){vec2 uv=vUv;
  if(uRain>.01){vec2 g=vec2(uAsp,1.)*9.;for(int i=0;i<2;i++){vec2 p=uv*g*(1.+float(i)*.9)+float(i)*3.7;vec2 id=floor(p);float r=h(id);float life=fract(uT*.25*(.4+r)+r*7.);vec2 c=vec2(.3+.4*h(id+1.3),.3+.4*h(id+2.1));vec2 d=fract(p)-c;float rad=.13*r*(1.-life);float m=smoothstep(rad,rad*.4,length(d))*step(.55,r);uv-=d*m*.35*uRain/g*3.;}}
  vec2 c=uv-.5;vec3 col;
  float sp=uSpeed*dot(c,c)*.09;
- if(sp>.0005){col=vec3(0.);float j=h(gl_FragCoord.xy);for(int i=0;i<6;i++)col+=min(texture2D(tDiffuse,uv-c*sp*(float(i)+j)/6.).rgb,vec3(40.));col/=6.;}else col=texture2D(tDiffuse,uv).rgb;
+ if(sp>.0005){col=vec3(0.);float j=h(gl_FragCoord.xy);for(int i=0;i<6;i++)col+=min(texture2D(tDiffuse,uv-c*sp*(float(i)+j)/6.).rgb,vec3(40.));col/=6.;}else{col=texture2D(tDiffuse,uv).rgb;vec2 px=1./vec2(textureSize(tDiffuse,0));vec3 a=min(texture2D(tDiffuse,uv+vec2(px.x,0.)).rgb,8.),b=min(texture2D(tDiffuse,uv-vec2(px.x,0.)).rgb,8.),d=min(texture2D(tDiffuse,uv+vec2(0.,px.y)).rgb,8.),e=min(texture2D(tDiffuse,uv-vec2(0.,px.y)).rgb,8.);vec3 m=min(col,8.);vec3 lo=min(m,min(min(a,b),min(d,e))),hi=max(m,max(max(a,b),max(d,e)));col+=clamp(m+(m*4.-a-b-d-e)*.16,lo,hi)-m;}
  if(uRay>.01){vec2 d=(uSun.xy-uv)/18.;vec2 p=uv+d*h(gl_FragCoord.xy+uT);float a=0.;float w=1.;for(int i=0;i<18;i++){vec3 s=texture2D(tDiffuse,clamp(p,0.,1.)).rgb;a+=smoothstep(1.6,5.,dot(s,vec3(.33)))*w;w*=.93;p+=d;}
   float fall=1.-smoothstep(.1,1.1,length((uSun.xy-uv)*vec2(uAsp,1.)));col+=vec3(1.,.62,.32)*a/18.*uRay*fall;}
  col=aces(col*uExp);
  col=pow(col,vec3(1./2.2));
  col=col*uGain+uLift*(1.-col);
  float l=dot(col,vec3(.2126,.7152,.0722));col=mix(vec3(l),col,uSat);
- col=mix(col,col*col*(3.-2.*col),.22);
- col*=1.-.42*smoothstep(.25,.95,length(c*vec2(1.,.85))*1.25);
- col+=(h(gl_FragCoord.xy+fract(uT)*91.)-.5)*.018;
+ col=mix(col,col*col*(3.-2.*col),.46);
+ col*=1.-.20*smoothstep(.35,1.,length(c*vec2(1.,.85))*1.25);
+ col+=(h(gl_FragCoord.xy+fract(uT)*91.)-.5)*.008;
  gl_FragColor=vec4(col,1.);}`};
 // skies are kept as small pictures (tools/make-skies.mjs) and turned back into real light levels here
 const skies={},LUT=new Uint16Array(256*8);for(let j=0;j<2048;j++){const i=j/8;LUT[j]=THREE.DataUtils.toHalfFloat(Math.min(65504,i<=200?(i/200)**2.2:2**((i-200)/55*16)))}

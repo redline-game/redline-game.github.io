@@ -101,7 +101,11 @@ const glassFrag=f=>f.replace('#include <color_fragment>','diffuseColor=vec4(vC.r
  .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nif(floor(vK.z*10.+.5)==1.){reflectedLight.indirectSpecular*=.2;reflectedLight.directSpecular*=.5;}')
  // glass is clear when you look straight through it and a mirror at a flat angle
  .replace('#include <opaque_fragment>','{float g=1.-saturate(abs(dot(normal,normalize(vViewPosition))));diffuseColor.a=clamp(diffuseColor.a+(1.-diffuseColor.a)*g*g*g*.8,0.,1.);}\n#include <opaque_fragment>');
-const SKY=`float eg=mix(.2,1.,smoothstep(.04,.32,nv));float pmx=max(.02,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))),psa=1.-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b))/pmx;vec3 ptn=mix(vec3(1.),diffuseColor.rgb/pmx,.55*gP*smoothstep(.4,.85,psa));/* on strong colours the sky in the lacquer takes on some of the paint's own colour. Greys stay neutral */reflectedLight.indirectSpecular*=eg*ptn;`;
+const SKY=`float hz=1.;
+#ifdef USE_FOG
+ if(fogDensity>1e-6){vec3 rw=normalize((vec4(reflect(-geometryViewDir,geometryNormal),0.)*viewMatrix).xyz);vec2 hp=vFogW.xz+rw.xz/max(.12,length(rw.xz))*17.;float n0=texture2D(uNz,hp*.11/64.*4.).g,n1=texture2D(uNz,hp*.42/64.*4.).g;float top=.03+max(0.,n0-.40)*1.15+.10*n1;hz=mix(.20,1.16,smoothstep(top-.035,top+.035,rw.y));hz=mix(hz,.10+.10*n1,smoothstep(-.02,-.30,rw.y));}
+#endif
+ float eg=hz*mix(.2,1.,smoothstep(.04,.32,nv));float pmx=max(.02,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))),psa=1.-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b))/pmx;vec3 ptn=mix(vec3(1.),diffuseColor.rgb/pmx,.55*gP*smoothstep(.4,.85,psa));/* on strong colours the sky in the lacquer takes on some of the paint's own colour. Greys stay neutral */reflectedLight.indirectSpecular*=eg*ptn;`;
 const bodyFrag=(f,mask,hi)=>f.replace('#include <color_fragment>',`gK=floor(vK.z*10.+.5);float tx=step(.5,vK.w);vec3 bc=vC.rgb*vC.rgb;
 #ifdef USE_MAP
  vec3 pc=diffuseColor.rgb;diffuseColor.rgb=mix(bc,pc,tx);

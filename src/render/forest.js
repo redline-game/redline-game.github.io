@@ -6,7 +6,7 @@ import {LITE,ECO} from '../core/quality.js';import {matte} from './cheap.js';
 export class Forest{
  constructor(gfx,treesScene,items){ // items: {x,y,z,s,r,k}  k = 0 fir,1 sapling a,2 sapling b
   this.items=items;this.g=new THREE.Group();const get=n=>treesScene.getObjectByName(n);
-  const twig=matte({map:tex('twig_c',true),alphaTest:.42,side:THREE.DoubleSide,roughness:.8,envMapIntensity:LITE?2:1.25});twig.color.setRGB(1.5,1.62,1.1);
+  const twig=matte({map:tex('twig_c',true),alphaTest:.42,side:THREE.DoubleSide,roughness:.8,envMapIntensity:LITE?2.8:1.5});twig.color.setRGB(1.5,1.62,1.1);
   twig.onBeforeCompile=s=>{s.uniforms.uT=this.uT;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position;
    #ifdef USE_INSTANCING
    vec3 ip=instanceMatrix[3].xyz;float ph=ip.x*.3+ip.z*.2;float sw=position.y*position.y*.0009;transformed.x+=sin(uT*1.1+ph)*sw+sin(uT*3.3+position.y*1.7+ph)*.018;transformed.z+=cos(uT*.9+ph)*sw;
@@ -35,7 +35,7 @@ export class Forest{
    for(let v=0;v<VIEWS;v++){const a=v/VIEWS*Math.PI*2;cam.position.set(Math.sin(a)*25,0,Math.cos(a)*25);cam.lookAt(0,0,0);rt.viewport.set(v*W,k*HH,W,HH);rt.scissor.set(v*W,k*HH,W,HH);rt.scissorTest=true;r.setRenderTarget(rt);r.clear(true,true);r.render(sc,cam)}sc.remove(g)});
   rt.scissorTest=false;rt.viewport.set(0,0,W*VIEWS,HH*3);r.setRenderTarget(null);r.autoClear=true;r.setClearColor(oc,oa)}
  imps(items){const q=new THREE.PlaneGeometry(1,1);q.translate(0,.5,0);
-  const mat=matte({map:this.rt.texture,alphaTest:.4,roughness:.9,side:THREE.DoubleSide,envMapIntensity:LITE?2:1.25});mat.color.setRGB(1.6,1.7,1.25);this.uN={value:115};this.uS={value:new THREE.Vector3(0,1,0)};
+  const mat=matte({map:this.rt.texture,alphaTest:.4,roughness:.9,side:THREE.DoubleSide,envMapIntensity:LITE?2.8:1.5});mat.color.setRGB(1.6,1.7,1.25);this.uN={value:115};this.uS={value:new THREE.Vector3(0,1,0)};
   const vs=(shadow)=>s=>{s.uniforms.uN=this.uN;s.uniforms.uS=this.uS;s.vertexShader='attribute vec4 inst;attribute vec2 kd;uniform float uN;uniform vec3 uS;\n'+(shadow?'':'varying vec3 vNW;\n')+s.vertexShader
    .replace('#include <uv_vertex>',`vec3 ip=inst.xyz;vec3 cd=${shadow?'uS':'cameraPosition-ip'};float cl=length(cd.xz);cd=vec3(cd.x/cl,0.,cd.z/cl);vec3 rt2=vec3(cd.z,0.,-cd.x);
     float an=atan(cd.x,cd.z)-kd.y;float vw=mod(floor(an/6.2831853*${VIEWS}.+.5),${VIEWS}.);
