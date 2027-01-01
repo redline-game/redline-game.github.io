@@ -1,0 +1,12 @@
+// Keeps the files of the game on the device. M: every file with a mark of its contents. A kept file is used as long as its mark is the same.
+const M=__MAP__,ID='__ID__',C='redline-files',ROOT=new URL('./',self.location).href;
+const key=p=>ROOT+p+'?h='+M[p];
+self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil((async()=>{const c=await caches.open(C),ok=new Set(Object.keys(M).map(key));ok.add(ROOT+'page');for(const r of await c.keys())if(!ok.has(r.url))await c.delete(r);await self.clients.claim()})()));
+// The page itself always comes from the internet first. If it belongs to a newer build than this list, the list steps aside until the new one has taken over.
+let page=null;const newer=async()=>{if(page===null){const c=await caches.open(C),r=await c.match(ROOT+'page');page=r?(await r.text()).match(/name="build" content="(\w+)"/)?.[1]||'':ID}return page!==ID};
+async function open(req){const c=await caches.open(C);try{const s=new AbortController(),t=setTimeout(()=>s.abort(),6000),r=await fetch(req.url,{signal:s.signal,cache:'no-cache'});clearTimeout(t);if(r.ok){const b=await r.clone().text();page=b.match(/name="build" content="(\w+)"/)?.[1]||'';await c.put(ROOT+'page',new Response(b,{headers:{'Content-Type':'text/html; charset=utf-8'}}))}return r}catch(e){const r=await c.match(ROOT+'page');if(r)return r;throw e}}
+async function file(req,p){if(await newer())return fetch(req);const c=await caches.open(C),k=key(p),h=await c.match(k);if(h)return h;const r=await fetch(req,{cache:'no-cache'});if(r.status===200)c.put(k,r.clone()).catch(()=>{});return r}
+// what the page had loaded before this was running on the first visit
+self.addEventListener('message',e=>{if(Array.isArray(e.data?.keep))e.waitUntil((async()=>{if(await newer())return;const c=await caches.open(C);for(const u of e.data.keep){if(!u.startsWith(ROOT))continue;const p=decodeURIComponent(u.slice(ROOT.length).split('?')[0]);if(!M[p]||await c.match(key(p)))continue;try{const r=await fetch(ROOT+p,{cache:'no-cache'});if(r.status===200)await c.put(key(p),r)}catch{}}})())});
+self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||!q.url.startsWith(ROOT)||q.headers.has('range'))return;const u=new URL(q.url),p=decodeURIComponent((u.origin+u.pathname).slice(ROOT.length));if(q.mode==='navigate'&&(p===''||p==='index.html'))return e.respondWith(open(q));if(M[p])e.respondWith(file(q,p))});

@@ -107,3 +107,9 @@ body:not(.arena) #hud[hidden]~#hkeys,body:not(.arena) #hud[hidden]~#pad{display:
 
 /* small windows: the hint lies flat and the list of keys waits */
 @media(max-width:1000px){body:not(.touch) .hd-h{max-width:calc(100vw - 2em);padding:.5em 1.6em;font-size:12px}body:not(.touch) #hud .hd-h p{white-space:nowrap}#hkeys{display:none}}
+
+/* the countdown: one big number over the road, in the middle, for every mode. While it runs, hints wait */
+#hud .hd-3{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;white-space:nowrap;pointer-events:none;z-index:6;color:#fff;text-transform:uppercase;font-style:italic;opacity:1!important}#hud .hd-3[hidden]{display:none}
+.hd-3 b{font-size:clamp(112px,23vh,220px);line-height:.82;padding:.1em .42em .14em .36em;letter-spacing:-.03em;background:var(--ink);clip-path:polygon(.2em 0,100% 0,calc(100% - .2em) 100%,0 100%)}.hd-3 span{margin-top:.5em;padding:.4em 1.2em .45em;font-size:clamp(14px,2.1vh,20px);background:var(--ink);clip-path:polygon(.35em 0,100% 0,calc(100% - .35em) 100%,0 100%)}.hd-3 span:empty{display:none}
+.hd-3.go b{background:#e8173a;font-size:clamp(84px,17vh,170px)}.hd-3.in b{animation:hd-3 .26s cubic-bezier(.15,.9,.25,1)}@keyframes hd-3{from{transform:scale(1.35)}}
+#hud.cnt :is(.hd-h,.hd-n,.hd-v){opacity:0!important;visibility:hidden}@media(prefers-reduced-motion:reduce){.hd-3.in b{animation:none}}

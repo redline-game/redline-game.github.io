@@ -23,7 +23,7 @@ export class GameAudio{
   document.addEventListener('visibilitychange',()=>{if(!this.ctx)return;if(document.hidden)this.ctx.suspend?.();else this.ctx.resume?.()})}
  // ---- getting the sounds ready ----
  // recordings are fetched behind the menu, then handed to the worker that builds everything else
- fetch(){return this.raw||(this.raw=(async()=>{const O=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100);await Promise.all(RAW.map(async n=>{try{const r=await fetch(`snd/${n}.flac`);if(r.ok)this.b[n]=await O.decodeAudioData(await r.arrayBuffer())}catch{}}));
+ fetch(){return this.raw||(this.raw=(async()=>{const O=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100);await Promise.all(RAW.map(async n=>{try{const r=await fetch(`snd/${n}.flac`,{priority:'low'});if(r.ok)this.b[n]=await O.decodeAudioData(await r.arrayBuffer())}catch{}}));
   const rec={};for(const n of['engine','idle','low','skid','wind','crash','bump','r8','v10','v12','v8','turbo','pops'])if(this.b[n])rec[n]={a:this.b[n].getChannelData(0).slice(),rate:this.b[n].sampleRate};const ask=q=>q.rec?0:this.local(rec,q);
   try{const w=this.w=new Worker(new URL('./work.js',import.meta.url),{type:'module'});w.onmessage=e=>this.got(e.data);w.onerror=()=>{this.w={postMessage:ask};const q=this.now;this.now=null;if(q){this.todo.unshift(q);this.next()}};w.postMessage({rec})}catch{this.w={postMessage:ask}}
   for(const n of['move','pick','back','count','go'])this.want('ui',n,3);this.next();setTimeout(()=>{this.bank(S.car,null,2);for(const n of NEED.menu)this.want('stem',n,1)},600)})())}

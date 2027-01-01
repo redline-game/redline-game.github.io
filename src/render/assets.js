@@ -5,12 +5,14 @@ import {LITE,ECO} from '../core/quality.js';import {matte} from './cheap.js';
 import {noise} from '../core/util.js';
 const LM=['barrel','coupe','goblin','hyper','vortex','ironvale','egt','rally','wedge','tourer','apex','fast','buggy','razor','pearl','channel','hotrod','estate','flow','grand','props'];
 const gl=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),tl=new THREE.TextureLoader(),cache={},mc={};
-export const model=n=>mc[n]||(mc[n]=gl.loadAsync(`models/${n}${LITE&&LM.includes(n)?'_lite':''}.glb`).then(g=>g.scene));
+// Files of points and triangles travel packed (tools/pack-dist.mjs writes a .gz next to each): about half the size. Old browsers take the plain one.
+export async function small(u){if(import.meta.env?.PROD&&globalThis.DecompressionStream)try{const r=await fetch(u+'.gz');if(r.ok&&r.body)return await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}catch{}const r=await fetch(u);if(!r.ok)throw Error('missing '+u);return r.arrayBuffer()}
+export const model=n=>mc[n]||(mc[n]=small(`models/${n}${LITE&&LM.includes(n)?'_lite':''}.glb`).then(b=>gl.parseAsync(b,'models/')).then(g=>g.scene));
 export const forget=n=>{delete mc[n]};
 export function tex(n,srgb=false,aniso=8){if(cache[n])return cache[n];const t=tl.load(`${LITE?'tex_lite':'tex'}/${n}.webp`);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return cache[n]=t}
 // scanned material: colour, normal, and AO/roughness/metal
 export function pbr(n,o={}){if(LITE){const q={map:tex(n+'_c',true),roughness:.92,metalness:0,...o};if(!ECO&&(n==='asphalt'||n==='stonewall'))q.normalMap=tex(n+'_n');return n==='asphalt'&&!ECO?new THREE.MeshStandardMaterial(q):matte(q)}const m=new THREE.MeshStandardMaterial({map:tex(n+'_c',true),normalMap:tex(n+'_n'),roughnessMap:tex(n+'_a'),aoMap:tex(n+'_a'),roughness:1,metalness:0,...o});return m}
-export const texReady=async(list)=>{await Promise.all(list.map(t=>t.image?.complete||t.image?.width?0:new Promise(r=>{const i=setInterval(()=>{if(t.image?.width){clearInterval(i);r()}},40);setTimeout(()=>{clearInterval(i);r()},15000)})))};
+export const texReady=async(list,ms=15000)=>{await Promise.all(list.map(t=>t.image?.complete||t.image?.width?0:new Promise(r=>{const i=setInterval(()=>{if(t.image?.width){clearInterval(i);r()}},40);setTimeout(()=>{clearInterval(i);r()},ms)})))};
 export const allTex=()=>Object.values(cache);
 
 // Tileable noise lookup (64 units wide): R single octave, G four octaves. Replaces costly per-pixel noise maths.
