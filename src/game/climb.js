@@ -1,6 +1,6 @@
 // The Climb: races without a last one. Every stage is a bit harder than the one before, a run has three lives, and it is kept until they are gone.
 // What stage n is follows from n and the number of the run alone, so nothing about the coming stages has to be saved.
-import {S,save} from './store.js';import {RINGS} from './routes.js';import {BOSSES} from './bosses.js';import {paceOf} from './skill.js';import {PARTY} from './party.js';import {stormAt} from '../world/storm.js';import {rng} from '../core/util.js';import {cur} from '../net/board.js';
+import {S,save} from './store.js';import {RINGS,shortLaps} from './routes.js';import {BOSSES} from './bosses.js';import {paceOf} from './skill.js';import {PARTY} from './party.js';import {stormAt} from '../world/storm.js';import {rng} from '../core/util.js';import {cur} from '../net/board.js';
 export const LIVES=3,MAXN=99999;
 // ---- the stages
 // how good the rivals are, as a level of skill.js: easy for a beginner at first, normal at 6, hard at 10, expert at 15, insane at 20. After that it goes up more and more slowly, but it never stops
@@ -18,7 +18,7 @@ function routeAt(n,seed){if(D.seed!==seed)D={seed,L:[''],last:{}};const{L,last}=
 const FAR=['jungle','dunes','salt','toxic','moon','aurora','reef','cloud','frost','canyon','caldera','lions','acacia','tulip','mills','bamboo','mist','glowcap','spores','cavern','shaft','mars','phobos','sugar','lolly','marble','olive','pocket','needle','runway','plunge','avalanche','coaster','leap','flip','knot','marathon'];
 function skyAt(n,R,r){if(n<3||r()<.4)return R.weather;if(n>8&&r()<.22&&stormAt(R))return'change';if(FAR.includes(R.id))return R.weather;const L=['golden','day','dusk','night',...(n>5?['overcast']:[]),...(n>9?['rain']:[])];return L[r()*L.length|0]}
 export function stage(n,seed=0){n=Math.min(MAXN,Math.max(1,Math.floor(n)||1));seed=seed>>>0;const kind=kindOf(n),b=kind==='boss'?bossAt(n):null,route=routeAt(n,seed),R=RINGS.find(r=>r.id===route),r=rng(mix(seed,n)^0x5bd1e995);r();const w=need(n,kind);
- return{n,kind,route,weather:b?R.weather:skyAt(n,R,r),rivals:b?1:kind==='ko'?5:n>9||r()<.4?7:6,k:paceOf(levelAt(n)),need:w,/* the first stages are one quick lap */laps:n<5?1:R.laps,title:`Stage ${n}`,goal:b?`Beat ${b.name}.`:kind==='ko'?w===1?'Be the last car left.':`Be one of the last ${w===3?'three':'two'} cars.`:NEED[w]+'.',
+ return{n,kind,route,weather:b?R.weather:skyAt(n,R,r),rivals:b?1:kind==='ko'?5:n>9||r()<.4?7:6,k:paceOf(levelAt(n)),need:w,/* the first stages are one quick lap */laps:kind==='ko'?R.laps:shortLaps(R),title:`Stage ${n}`,goal:b?`Beat ${b.name}.`:kind==='ko'?w===1?'Be the last car left.':`Be one of the last ${w===3?'three':'two'} cars.`:NEED[w]+'.',
   tip:b?`${b.name}: “${b.say}”`:kind==='ko'?'Every few seconds the last car is out. You only have to beat one car each time.':kind==='swap'?PARTY.swap.tip:n>=20?'Everybody is very quick up here. A clean race beats a wild one.':'Save nitro for the longest straight. A drift fills it again.',
   ...(b?{boss:{i:BOSSES.indexOf(b),name:b.name,nick:b.nick,car:b.car,kind:b.kind,say:b.say,tip:b.tip}}:{}),mile:mileAt(n),seed:mix(seed,n)||1}}
 // ---- what it pays

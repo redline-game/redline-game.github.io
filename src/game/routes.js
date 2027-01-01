@@ -125,6 +125,12 @@ export const LEVELS=[
  {ch:15,r:'flip',m:'race',n:4,k:0.95,name:'Wrong Way Up',tip:'Speed keeps you on the ceiling. Never lift up there.'},
  {ch:15,r:'marathon',m:'race',n:5,k:0.97,name:'The Long Way Home',tip:'One lap, almost eight kilometres. Save your nitro for the end.'}];
 /* a full grid: two more rivals than each line above says, seven at most. The quickest one stays as quick */for(const l of LEVELS)if(l.n)l.n=Math.min(7,l.n+2);
+// A race is short: about a kilometre and a half a minute, so one lap of most circuits. Endurance (long) is the full number of laps.
+export const shortLaps=r=>r.ring&&!r.park&&r.laps>1?clamp(Math.round(3600/r.lap),1,r.laps):r.laps||1;
+export const shortRace=o=>o.mode==='race'&&!o.ko&&!o.long&&!o.rep&&!o.ev;
+// the last race of a part of the career stays long
+for(const n of['Frontier Final','Windmill Final','Candy Crown','The Long Way Home']){const l=LEVELS.find(l=>l.name===n);if(l)l.long=1}
+for(const l of LEVELS)if(l.m==='race'&&!l.laps)l.laps=l.long?routeOf(l.r).laps:shortLaps(routeOf(l.r));
 export const lvRoute=l=>{const r=routeOf(l.r);return l.laps?{...r,laps:l.laps}:r};
 // The race for new players became the first event, so every later event moved up by one. Results of older saved games move along once.
 if(S.ord!==1){for(const n of['best','friends','old']){const B=S[n];if(!B)continue;const N={};for(const k in B){const m=/^(\w+\|race\|)(\d+)$/.exec(k);N[m?m[1]+(+m[2]+1):k]=B[k]}S[n]=N}S.ord=1;save()}

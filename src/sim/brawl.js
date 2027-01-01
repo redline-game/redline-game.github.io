@@ -98,7 +98,7 @@ export class Brawl{
   for(let i=0;i<this.c.length;i++)for(let j=i+1;j<this.c.length;j++)this.touch(this.c[i],this.c[j]);
   this.world(dt);if(this.M&&!this.guest)this.M.step(this,dt);
   const L=this.alive();if(!this.guest&&this.M?.done?this.M.done(this):this.done(L)){this.over=true;const rank=this.M?.rank?this.M.rank(this):[...this.c].sort((a,b)=>(b.st!=='dead')-(a.st!=='dead')||b.lives-a.lives||(b.goneAt??1e9)-(a.goneAt??1e9)||b.hp-a.hp);this.rank=rank;this.say('over',{rank})}}
- done(L){return L.length<=1||this.c.find(c=>c.me)?.st==='dead'||this.t>210}
+ done(L){return L.length<=1||!this.stay&&this.c.find(c=>c.me)?.st==='dead'||this.t>210}
  drive(c,q,dt){const A=this.A,s=Math.sin(c.yaw),k=Math.cos(c.yaw);let vf=c.vx*s+c.vz*k,vl=c.vx*k-c.vz*s;const on=!c.air,free=c.stun<=0,hold=c.loose>0?.25:1;c.pw=Math.min(1,c.pw+dt/9);const gr=c.ice>0?.12:A.slip?.34:1;
   const ni=on&&free&&q.nitro&&c.nitro>.01;c.na=damp(c.na,ni?1:0,9,dt);c.nitro=ni?Math.max(0,c.nitro-dt/1.9):Math.min(1,c.nitro+dt*.075);
   const fast=c.over>0?1.5:c.ram>0?1.55:1,top=c.top*c.slow*fast*(1+.42*c.na),th=free?q.th:0,br=free?q.br:0;c.thr=th;c.brk=br;c.steer=damp(c.steer,q.steer,12,dt);
