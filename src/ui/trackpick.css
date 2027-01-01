@@ -22,3 +22,4 @@
 .hd-h.ride b{font-size:1.9em;line-height:1}.hd-h.ride p{font-size:1.25em}
 #hud.teach .hd-n:not(.gold){opacity:0!important}
 @media(max-height:480px) and (orientation:landscape){.rz-l>.rz-t li.far{display:none}}
+@media(max-height:480px) and (orientation:landscape){.rz-l:has(.rz-t li:nth-child(5)) .rz-tip{display:none}}
