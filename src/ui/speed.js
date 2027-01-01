@@ -8,8 +8,8 @@ export class Speed{
  off(){if(!this.on)return;this.on=false;this.l.hidden=this.t.hidden=true;this.d.style.transform='';this.z=''}
  frame(dt,c){this.on=true;const m=S.set.motion,na=c.na,top=78,f=clamp((c.speed-top*.42)/(top*.58),0,1),s=clamp(f*.75+na*.5,0,1)*m;
   // the wash stays on with camera motion turned down: it is how you see that nitro is burning
-  this.t.hidden=na<.02;if(!this.t.hidden)this.t.style.opacity=na.toFixed(2);
-  this.l.hidden=s<.03;if(!this.l.hidden){this.l.style.opacity=s.toFixed(2);this.k-=dt;if(this.k<=0){this.k=.045;const i=this.v=(this.v+1)%4;this.l.style.transform=`scale(${(i&1?-1:1)*(1+Math.random()*.16)},${(i&2?-1:1)*(1+Math.random()*.16)})`}}
+  this.t.hidden=na<.02;if(!this.t.hidden)this.t.style.opacity=(na*.28).toFixed(2);
+  this.l.hidden=s<.03;if(!this.l.hidden){this.l.style.opacity=(s*.4).toFixed(2);this.k-=dt;if(this.k<=0){this.k=.045;const i=this.v=(this.v+1)%4;this.l.style.transform=`scale(${(i&1?-1:1)*(1+Math.random()*.16)},${(i&2?-1:1)*(1+Math.random()*.16)})`}}
   // the gauge grows a little with speed and nitro
   const z=(1+(f*.05+na*.07)*m).toFixed(2);if(z!==this.z)this.d.style.transform=`scale(${this.z=z})`}
 }

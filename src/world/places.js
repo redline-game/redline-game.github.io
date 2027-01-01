@@ -33,7 +33,7 @@ export const SURF={
 export const WALL={
  skyline:{col:[.42,.46,.54]},lagoon:{col:[1.22,1.18,1.10]},twins:{tex:'stonewall_c',col:[.95,.93,.92]},docks:{col:[1.12,1.12,1.14],stripe:[.86,.13,.15]},
  works:{col:[.66,.72,.86],stripe:[.30,.31,.40]},crown:{col:[1.12,.98,1.08]},pier:{col:[.95,.92,1.02]},foundry:{col:[.44,.45,.55],stripe:[.60,.58,.64]},jungle:{tex:'stonewall_c',col:[.78,.84,.70]},dunes:{col:[1.10,.96,.80]},salt:{col:[1.12,1.12,1.14]},toxic:{col:[.44,.48,.42],stripe:[.62,.70,.30]},moon:{tex:'concrete_c',col:[.80,.82,.90]},aurora:{col:[.74,.90,1.06]},reef:{tex:'stonewall_c',col:[.62,.80,.78]},
- lions:{col:[1.12,1.0,.84]},tulip:{col:[1.10,1.10,1.08],stripe:[.86,.42,.10]},bamboo:{tex:'stonewall_c',col:[.80,.84,.76]},glowcap:{col:[.52,.56,.76]},cavern:{col:[.52,.50,.64],stripe:[.86,.60,.10]},mars:{col:[1.12,1.02,.96],stripe:[.86,.36,.12]},sugar:{col:[1.15,1.08,1.10]},marble:{tex:'stonewall_c',col:[1.28,1.24,1.14]}};
+ lions:{col:[1.02,.98,.90]},tulip:{col:[1.10,1.10,1.08],stripe:[.86,.42,.10]},bamboo:{tex:'stonewall_c',col:[.80,.84,.76]},glowcap:{col:[.52,.56,.76]},cavern:{col:[.52,.50,.64],stripe:[.86,.60,.10]},mars:{col:[1.12,1.02,.96],stripe:[.86,.36,.12]},sugar:{col:[1.15,1.08,1.10]},marble:{tex:'stonewall_c',col:[1.28,1.24,1.14]}};
 // far mountains. h: height, turn: which side of the range faces the road, col: shader line that recolours them
 export const PEAK={
  skyline:{h:1.25,turn:.6,col:'diffuseColor.rgb=mix(vec3(.10,.10,.17),r*vec3(.70,.72,1.0),smoothstep(400.,1100.,vP.y+n*300.));'},

@@ -58,8 +58,8 @@ export const THEMES={
   peak:''},
  // ---- eight more, see also flora.js (what stands there) and landforms.js (the shape of the ground)
  savanna:{trees:0,water:'none',rocks:[150,.8,3.6,0xb08a68],
-  land:`vec3 a1=grey(texture2D(gC,p/6.).rgb),a2=grey(texture2D(fC,p/5.).rgb);vec3 g=mix(a1*vec3(2.0,1.42,.56),a2*vec3(2.1,1.62,.74),smoothstep(.35,.65,n1))*(.70+.62*n2);g=mix(g,a1*vec3(1.05,1.12,.44),smoothstep(.58,.72,n1+.12*(n2-.5))*.6);float fad=smoothstep(170.,20.,length(vP-cameraPosition));g*=1.+.16*fad*sin(dot(p,vec2(.7,1.1))+n1*30.+n2*12.);vec3 e=grey(texture2D(vC,p/4.).rgb)*vec3(1.35,.80,.46);g=mix(g,e,smoothstep(.62,.74,n2+.25*(1.-N.y))*.7);`,
-  conc:'diffuseColor.rgb*=vec3(1.06,.94,.78);',road:'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.26,.14),smoothstep(.50,.74,texture2D(nT,vR*vec2(.10,.32)/64.*3.).g+smoothstep(5.4,8.5,at)*.20)*.55);',peak:''},
+  land:`vec3 a1=grey(texture2D(gC,p/6.).rgb),a2=grey(texture2D(fC,p/5.).rgb);vec3 g=mix(a1*vec3(1.62,1.28,.74),a2*vec3(1.66,1.38,.88),smoothstep(.35,.65,n1))*(.70+.62*n2);g=mix(g,a1*vec3(.98,1.02,.58),smoothstep(.58,.72,n1+.12*(n2-.5))*.6);float fad=smoothstep(170.,20.,length(vP-cameraPosition));g*=1.+.16*fad*sin(dot(p,vec2(.7,1.1))+n1*30.+n2*12.);vec3 e=grey(texture2D(vC,p/4.).rgb)*vec3(1.28,.84,.56);g=mix(g,e,smoothstep(.62,.74,n2+.25*(1.-N.y))*.7);`,
+  conc:'diffuseColor.rgb*=vec3(1.02,.95,.86);',road:'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.28,.18),smoothstep(.50,.74,texture2D(nT,vR*vec2(.10,.32)/64.*3.).g+smoothstep(5.4,8.5,at)*.20)*.55);',peak:''},
  tulip:{trees:0,water:'river',tint:0x2c4a5c,rocks:null,
   // fields of flowers in rows, each in one colour, with grass paths between them. Far away the rows melt into one carpet
   land:`vec2 tA=p/vec2(88.,66.),tB=floor(tA),tC=abs(fract(tA)-.5)*vec2(88.,66.);float jj=mod(tB.y,2.),im=mod(tB.x,3.),ix=mod(tB.x*2.+tB.y*3.+jj*im,6.);vec3 tD=ix<.5?vec3(.46,.008,.02):ix<1.5?vec3(.70,.36,.006):ix<2.5?vec3(.62,.10,.24):ix<3.5?vec3(.19,.035,.32):ix<4.5?vec3(.62,.60,.52):vec3(.66,.13,.014);
