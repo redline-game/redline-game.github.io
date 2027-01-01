@@ -1,4 +1,4 @@
-import {STEP} from '../world/track.js';import {clamp} from '../core/util.js';import {CIRCUITS,circuitOf,addCircuit} from '../world/ring.js';import {S,save} from './store.js';
+import {STEP} from '../world/track.js';import {clamp} from '../core/util.js';import {CIRCUITS,circuitOf,addCircuit,heights} from '../world/ring.js';import {FIRST_TRACK} from '../world/firsttrack.js';import {S,save} from './store.js';
 // s0/s1 are metres along the pass; a route with s1<s0 is driven downhill.
 export const ROUTES=[
  {id:'cedar',name:'Cedar Climb',s0:60,s1:1560,weather:'golden',text:'Two hairpins and a fast run through the trees.'},
@@ -38,7 +38,8 @@ export const ROOFS={id:'roofs',name:'Rooftops',ring:true,park:true,laps:1,lap:1,
 // only for Bullseye, so it stands in none of the lists
 export const ISLANDS={id:'sky',name:'Sky Islands',ring:true,park:true,laps:1,lap:1,weather:'cloud',text:'Islands that float above the clouds.',stunt:[2000,4000,6500]};
 /* the islands of one day, for the daily Bullseye (daily.js) */const DAYS={},dayOf=id=>DAYS[id]||(DAYS[id]={...ISLANDS,id,base:'sky',name:'Target Jump'});
-export const routeOf=id=>id==='sky'?ISLANDS:/^day\d+$/.test(id)?dayOf(id):Object.hasOwn(PARKS,id)?PARKS[id]:ALL.find(r=>r.id===id)||ROUTES[0];
+/* the first ride of a new player. It stands in none of the lists either */addCircuit(Object.assign(FIRST_TRACK,{hy:heights(FIRST_TRACK.hz)}));export const FIRSTR=goalsOf({id:'first',name:FIRST_TRACK.name,ring:true,laps:1,lap:FIRST_TRACK.lap,weather:FIRST_TRACK.wx,own:true,like:FIRST_TRACK.like,text:FIRST_TRACK.text});
+export const routeOf=id=>id==='sky'?ISLANDS:id==='first'?FIRSTR:/^day\d+$/.test(id)?dayOf(id):Object.hasOwn(PARKS,id)?PARKS[id]:ALL.find(r=>r.id===id)||ROUTES[0];
 // The career. Every level states one clear goal; k is the pace of the quickest rival (1 = the computer's best lap).
 // Later levels in a chapter raise the pace or add rivals, and each chapter opens with an easier one in a new skill.
 export const CHAPTERS=['First laps','Finding grip','Air time','Street circuits','Big stunts','The pass at night','New ground','Beat the clock','Drift school','Neon nights','Far places','Other worlds','Wild lands','After dark','Strange worlds','Experiments'];
@@ -123,6 +124,7 @@ export const LEVELS=[
  {ch:15,r:'avalanche',m:'drift',name:'Snow Slide',tip:'Start one long slide in the swerves after the slope.'},
  {ch:15,r:'flip',m:'race',n:4,k:0.95,name:'Wrong Way Up',tip:'Speed keeps you on the ceiling. Never lift up there.'},
  {ch:15,r:'marathon',m:'race',n:5,k:0.97,name:'The Long Way Home',tip:'One lap, almost eight kilometres. Save your nitro for the end.'}];
+/* a full grid: two more rivals than each line above says, seven at most. The quickest one stays as quick */for(const l of LEVELS)if(l.n)l.n=Math.min(7,l.n+2);
 export const lvRoute=l=>{const r=routeOf(l.r);return l.laps?{...r,laps:l.laps}:r};
 // The race for new players became the first event, so every later event moved up by one. Results of older saved games move along once.
 if(S.ord!==1){for(const n of['best','friends','old']){const B=S[n];if(!B)continue;const N={};for(const k in B){const m=/^(\w+\|race\|)(\d+)$/.exec(k);N[m?m[1]+(+m[2]+1):k]=B[k]}S[n]=N}S.ord=1;save()}

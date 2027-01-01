@@ -103,6 +103,6 @@ export const I={
  bolt:[['b',disc(22)],['k',sec(22,0,0,180)],['a',bolt(24,24.5,1.9)],['k','M13 43L36 19.500h-9L17 27z']],
  magnet:[['a','M4 6h13v18a7 7 0 0 0 14 0V6h13v18a20 20 0 0 1-40 0z'],['k','M31 6h13v18a20 20 0 0 1-20 20V31a7 7 0 0 0 7-7z'],['b','M4 6h13v9H4zM31 6h13v9H31z'],['k','M31 6h13v9H31z']],
  loop:[['a','M2 38h44v7H2z'],['k','M2 41.500h44V45H2z'],['a',sec(20,13.5,-158,158,24,21)],['k',sec(20,13.5,0,158,24,21)],['X',disc(16.7,24,21),1.200,'3 2.500'],['b','M17 27.500l2-4h9l3.500 4 3 1v4H14v-3z'],['x',disc(2,18.5,32.500)+disc(2,29.5,32.500)]]};
-Object.assign(I,{clock:I.time,vol:I.sound,boost:I.up,line:I.road,Escape:I.pause,KeyR:I.again,KeyV:I.behind,KeyC:I.eye,brk:I.disc,ff:I.wheelie,bf:I.flipf});
+Object.assign(I,{clock:I.time,vol:I.sound,boost:I.up,line:I.road,Escape:I.pause,KeyR:I.again,Backspace:I.flag,KeyV:I.behind,KeyC:I.eye,brk:I.disc,ff:I.wheelie,bf:I.flipf});
 const memo={};
 export const ico=n=>memo[n]||(memo[n]=`<svg class="ic" viewBox="0 0 48 48" aria-hidden="true">${(I[n]||I.star).map(([k,d,x,ds])=>k<'a'?`<path class="i-l i-${k}" d="${d}" style="stroke-width:${x}${ds?`;stroke-dasharray:${ds}`:''}"/>`:`<path class="i-f i-${k}" d="${d}"${x?' '+x:''}/>`).join('')}</svg>`);

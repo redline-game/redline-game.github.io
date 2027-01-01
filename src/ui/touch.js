@@ -3,7 +3,7 @@ import {clamp} from '../core/util.js';import {S} from '../game/store.js';import 
 const ic=ico;
 // the car only moves when a finger is on Gas or Nitro. Brake with the wheel turned is a drift (see read() in input.js), so there is no extra button for it
 const PED=[['th','Gas','kg','up'],['br','Brake','kb','disc'],['n','Nitro','kn','nitro']],HB=['hb','Handbrake','kd kh','go'],B={car:PED,cararena:[...PED,['hb','Power','kd','go']]};
-const TOP=[['Escape','Pause'],['KeyR','Reset'],['KeyC','View'],['KeyV','Look back']];
+const TOP=[['Escape','Pause'],['KeyR','Reset'],['Backspace','Start again'],['KeyC','View'],['KeyV','Look back']];
 // drawn as what they are: a tall gas pedal, a wide brake pedal, and a bottle that empties as you use it
 const ribs=(x,w,y,n,d)=>Array.from({length:n},(_,i)=>`<path d="M${x} ${y+i*d}h${w}"/>`).join('');
 const ART={hb:`<svg class="hbt" viewBox="0 0 48 40" aria-hidden="true"><circle cx="24" cy="20" r="12.500"/><path d="M8 6a21 21 0 0 0 0 28M40 6a21 21 0 0 1 0 28M20.500 27V13h4.500a4.200 4.200 0 0 1 0 8.400h-4.500"/></svg>`,th:`<svg class="pd" viewBox="0 0 92 158" aria-hidden="true"><path class="plt" d="M20 3h52a10 10 0 0 1 10 9l7 132a10 10 0 0 1-10 11H13a10 10 0 0 1-10-11L10 12A10 10 0 0 1 20 3z"/><g class="rb">${ribs(27,38,24,6,15)}</g></svg>`,br:`<svg class="pd" viewBox="0 0 116 104" aria-hidden="true"><path class="plt" d="M17 3h82a11 11 0 0 1 11 10l3 77a11 11 0 0 1-11 11H14A11 11 0 0 1 3 90L6 13A11 11 0 0 1 17 3z"/><g class="rb">${ribs(26,64,22,3,16)}</g></svg>`,

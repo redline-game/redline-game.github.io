@@ -6,7 +6,10 @@ export const PartyPage={
  bullNet(c,at,m,p){const N={mode:'stunt',party:'bull',bull:true,net:true,contact:false,slot:p.slot,at,bk:'sky|stunt|net'};if(c.set)return this.go({...N,route:BL[c.set-1].route,weather:BL[c.set-1].wx,bl:c.set-1,car:p.car,lvl:{goal:BL[c.set-1].goal,name:BL[c.set-1].n,kind:'Target Jump with friends',tip:'The most points win.'}});
   const e=eventOf('b'+(20000+(m?.seed||0)));this.go({...N,route:e.route,weather:e.wx,car:e.car,day:e.id,lvl:{r:e.route,goal:e.goal,name:e.name,kind:'Target Jump with friends',tip:BULL[e.idea].t+'. The most points win.'}})},
  // seven short lessons in the usual car
- learn(){this.go({route:'stunt',mode:'stunt',car:S.car,weather:'day',free:true,school:nextLesson(0,BASICS),basics:true})},
+ // the first visit: straight into a 40 second run with a giant jump and a loop. The hints come while it happens (hud-teach.js)
+ learn(){this.go({route:'first',mode:'race',car:S.car,n:5,k:.60,first:true,title:'Your first ride',tip:'Hold Gas and go.',lvl:{name:'First Ride',kind:'Welcome',goal:[3,2,1],tip:'One giant jump, one loop. Hold Gas and go.'}})},
+ // over the line, or left early
+ async first(pos){const cr=pos?pos<4?500:300:0;S.cr+=cr;await this.g.menu();this.learned(cr)},
  // done, or left early: straight to the start page, where a small card asks for a name without stopping anybody
  learned(cr=0){S.tut=1;S.nmq=1;S.tour=1;save();this.cong=cr;this.home()},
  // the car in its spotlight, confetti, and one line to pick a name. The menu slides in afterwards

@@ -90,7 +90,7 @@ export const THEMES={
 };
 // Colours only: the same valley with its own season. The road, hills and lap times stay exactly as they were.
 export const LOOKS={
- autumn:{tree:[7.0,2.7,.6],water:0x2a2c33,land:'g=mix(g,grey(g)*mix(vec3(1.34,1.10,.62),vec3(1.16,.78,.52),smoothstep(.35,.65,n1)),smoothstep(.70,.88,N.y)*.72);'},
+ autumn:{tree:[9.6,4.1,1.1],water:0x2a2c33,land:'g=mix(g,grey(g)*mix(vec3(1.34,1.10,.62),vec3(1.16,.78,.52),smoothstep(.35,.65,n1)),smoothstep(.70,.88,N.y)*.72);'},
  coast:{tree:null,water:0x1f8f9c,land:'vec3 sandC=grey(texture2D(vC,p/5.).rgb)*vec3(1.45,1.16,.80)*(.7+.4*n2);g=mix(g,sandC,smoothstep(.70,.88,N.y)*smoothstep(15.,5.,vP.y+n1*9.));'},
  blossom:{tree:[7.0,3.3,5.3],water:0x3a3358,land:'g=mix(g,grey(g)*mix(vec3(1.15,.92,1.72),vec3(1.0,1.12,.85),smoothstep(.40,.60,n1)),smoothstep(.70,.88,N.y)*.8);'}
 };

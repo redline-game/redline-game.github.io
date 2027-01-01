@@ -47,7 +47,7 @@ import {painted,paintSky,starField} from './skies.js';
 export const WEATHER={
  shop:{name:'Workshop',hdr:'shop',rot:130*Math.PI/180,sun:0xe9ecff,sunI:1.1,el:74,env:.62,bg:.4,fog:0x1a1d33,sunFog:0x000000,den:0,exp:LITE?1:1.35,wet:0,grip:1,lift:[.004,.004,.016],gain:[1,.99,1.03],sat:1.04},
  golden:{name:'Golden hour',bl:.08,hdr:'golden',sun:0xffb066,sunI:5.2,el:13,env:1.0,bg:.85,fog:0xc08a70,sunFog:0xff8a34,den:.0007,exp:1.1,wet:.26,grip:1,lift:[.012,.006,.018],gain:[1.05,1,.95],sat:1.08},
- day:{name:'Clear',hdr:'day',sun:0xfff1dc,sunI:5.2,el:42,env:.7,bg:.7,fog:0x9dbbdc,sunFog:0x665840,den:.00042,exp:.92,wet:0,grip:1,lift:[0,.004,.012],gain:[1.02,1,.98],sat:1.08},
+ day:{name:'Clear',hdr:'day',sun:0xfff1dc,sunI:5.2,el:42,env:.98,bg:.74,fog:0x9dbbdc,sunFog:0x665840,den:.00042,exp:.92,wet:0,grip:1,lift:[0,.004,.012],gain:[1.02,1,.98],sat:1.08},
  overcast:{name:'Mist',hdr:'overcast',sun:0xdfe6f0,sunI:1.1,el:50,env:.95,bg:.8,fog:0xb4bcc8,sunFog:0x101010,den:.0016,exp:1,wet:.45,grip:.86,lift:[0,.004,.012],gain:[.98,1,1.04],sat:.95},
  rain:{name:'Rain',hdr:'overcast',sun:0xc8d4e6,sunI:.6,el:55,env:.62,bg:.5,fog:0x7f8a9c,sunFog:0x050505,den:.0036,exp:.98,wet:1,grip:.72,rain:1,lift:[0,.004,.014],gain:[.95,1,1.06],sat:.9},
  dusk:{name:'Blue hour',hdr:'dusk',sun:0xff9468,sunI:3.4,el:9,env:.62,bg:.62,fog:0x3a3a58,sunFog:0xa04a2c,den:.0007,exp:1.08,wet:.42,grip:.98,night:.6,lift:[.01,.008,.028],gain:[1,.97,1.06],sat:1.02},

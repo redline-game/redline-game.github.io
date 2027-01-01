@@ -16,3 +16,9 @@
 .lobby.lfi .opt:first-child:has(.k-pick){grid-column:auto}.lobby .opts{align-items:end}.lobby .opt .k-pick{min-height:46px;padding-right:0}.lobby .opt .k-pick>span{min-width:0;flex:1;overflow:hidden}.lobby .opt .k-pick b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 @media(max-height:480px){.lobby .opt .k-pick{min-height:42px;padding-left:8px;gap:0}.lobby .opt .k-pick>span:first-child{padding-left:0}.lobby .opt .k-pick .k-ar{width:32px;height:38px}.lobby .opt .k-pick b{font-size:15px}}
 @media(max-height:480px){.lobby.lfi .opt .k-pick b{font-size:13px;line-height:1.05;white-space:normal}}
+/* runs against the clock: the third round button starts again at once */
+#pad .tp [data-p=Backspace]{display:none!important}body.quick.dash #pad .tp [data-p=Backspace],body.quick #pad .tp [data-p=Backspace]{display:grid!important;place-items:center;right:var(--sr);top:calc(var(--st) + 96px)}body.quick #pad .tp [data-p=KeyC]{display:none!important}
+/* the first ride: one big word and one key */
+.hd-h.ride b{font-size:1.9em;line-height:1}.hd-h.ride p{font-size:1.25em}
+#hud.teach .hd-n:not(.gold){opacity:0!important}
+@media(max-height:480px) and (orientation:landscape){.rz-l>.rz-t li.far{display:none}}

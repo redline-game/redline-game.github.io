@@ -15,16 +15,16 @@ export const NAMES=DRIVERS.map(d=>d[0]);
 // who lines up: seed picks the drivers, everyone with a different character while there are enough. k: pace of the quickest (1 = the recorded lap)
 // h: how tough they are, 0 easy to 1 insane: fewer mistakes, more nitro, less waiting for a player who is behind
 export function lineup(n,k,seed=0,h=0){const L=[],N=DRIVERS.length;for(let max=1;L.length<n&&max<9;max++)for(let i=0;i<N&&L.length<n;i++){const d=DRIVERS[(seed*7+i)%N];if(L.some(q=>q.name===d[0])||L.filter(q=>q.kind===d[1]).length>=max)continue;L.push({name:d[0],kind:d[1]})}
- const step=(.030-.0022*n)*(1-.45*h);return L.map((d,i)=>({...d,h,k:k/(1+i*step),slot:i,lane:i%2?-2.5:2.5}))}
+ const step=(.030-.0022*n)*(1-.45*h);return L.map((d,i)=>({...d,h,k:k/(1+i*step),slot:i,lane:i%2?-2.5:2.5,/* the last two never run away, not even on the hardest level: nobody drives alone at the back */tail:n>3&&i>=n-2}))}
 const LEN=5.4,WID=2.3,at=o=>o.sv?o.off+o.sv.x:o.off;
 // road curvature, softened, shared by everyone on this circuit. Above 0 the road bends to +off
 const bends=W=>{if(W.kr)return W.kr;const n=W.n,o=new Float32Array(n);for(let i=0;i<n;i++){let s=0;for(let j=-4;j<=4;j++){const q=(i+j+n)%n;s+=W.F[q]?0:W.K[q]}o[i]=s/9}return W.kr=o};
 export class Rival{
- constructor(world,meta,index,{name,kind='clean',k,h=0,slot,lane,fin,smoke}){this.W=world;this.g=index(meta);this.name=name;this.kind=kind;this.c=CHARS[kind]||CHARS.clean;this.k0=this.k=k;this.h=h;this.c2=this.c.slip*(1+1.6*h);this.slot=slot;this.lane=lane;this.smoke=smoke;const W=world,g=this.g;this.d0=W.slot(0)-W.slot(slot)-.05;this.start=W.lapS(W.slot(0))-W.len;this.fin=Math.min(fin||1e9,g.s[g.n-1]-.6);this.seen=true;this.sv=new Shove();this.kr=bends(W);
+ constructor(world,meta,index,{name,kind='clean',k,h=0,slot,lane,fin,smoke,tail=false}){this.W=world;this.g=index(meta);this.name=name;this.kind=kind;this.c=CHARS[kind]||CHARS.clean;this.k0=this.k=k;this.h=h;this.c2=this.c.slip*(1+1.6*h);this.slot=slot;this.lane=lane;this.smoke=smoke;this.tail=tail;const W=world,g=this.g;this.d0=W.slot(0)-W.slot(slot)-.05;this.start=W.lapS(W.slot(0))-W.len;this.fin=Math.min(fin||1e9,g.s[g.n-1]-.6);this.seen=true;this.sv=new Shove();this.kr=bends(W);
   // the recorded car was not always in the middle: this is how far to the side it was, so that off is the real place on the road
   this.lat=new Float32Array(g.n);for(let i=0;i<g.n;i++){const A=W.at(W.s0+g.s[i]);let x=0;for(let e=0;e<3;e++)x+=(g.a[i*9+e]-A.p[e])*A.L[e];this.lat[i]=clamp(x,-6,6)}this.reset()}
  // back on the grid, with a slightly different day every time
- reset(){this.k=this.k0*(1+(Math.random()-.5)*.026);this.t=0;this.gt=0;this.back=this.d0;this.prog=this.start-this.d0;this.off=this.lane;this.vo=0;this.v=0;this.rate=this.c.launch;this.na=0;this.tank=.55+Math.random()*.3;this.shot=0;this.rest=this.kind==='starter'?1.4:7+Math.random()*6;this.err=null;this.next=this.c2*(.45+Math.random());this.hop=null;this.duck=0;this.guard=0;this.gc=3;this.yaw=0;this.lp=null;this.mh=this.mw=this.mp=0;this.done=false;this.at=null;this.tx=null;this.rev=0;this.rt=Math.random()*9;this.wob=this.slot*2.1+Math.random();this.sv.reset()}
+ reset(){this.k=this.k0*(1+(Math.random()-.5)*.026);this.t=0;this.gt=0;this.back=this.d0;this.prog=this.start-this.d0;this.off=this.lane;this.vo=0;this.v=0;this.rate=this.c.launch;this.na=0;this.tank=.55+Math.random()*.3;this.shot=0;this.rest=this.kind==='starter'?1.4:7+Math.random()*6;this.err=null;this.next=this.c2*(.45+Math.random());this.hop=null;this.duck=0;this.guard=0;this.gc=3;this.yaw=0;this.lp=null;this.mh=this.mw=this.mp=0;this.done=false;this.at=null;this.mg=0;this.mad=0;this.pull=1;this.tx=null;this.rev=0;this.rt=Math.random()*9;this.wob=this.slot*2.1+Math.random();this.sv.reset()}
  // time at the flag. Before that: what it will be if nothing else happens
  get time(){return this.at??this.t+Math.max(.02,(this.g.timeAt(this.fin)-this.gt)/Math.max(.5,this.k))}
  // out of a knockout race: roll to the side of the road and stop
@@ -38,7 +38,11 @@ export class Rival{
    let a=null,ad=1e9,b=null,bd=1e9,sq=null;if(all)for(const o of all){if(o===this||o.done)continue;const d=o.prog-pr,x=at(o)-off;if(Math.abs(d)<6.6&&Math.abs(x)<5)(sq||(sq=[])).push(o);if(d>0&&d<ad&&Math.abs(x)<2.9){ad=d;a=o}if(d<0&&-d<bd){bd=-d;b=o}}
    // --- pace: its own speed, then a little help or patience so the field stays together
    let base=lerp(C.launch,this.k*(1+C.pace(u)),smooth(3,11,t));if(me){const gap=me.prog-pr,soft=clamp((.99-this.k)/.2,.18,1),late=1-.55*smooth(.86,.97,u);
-    if(gap>0)base=lerp(base,Math.max(base,1.005+.06*this.h),smooth(10,170,gap)*.92*late);else base*=1-(.07+.2*soft)*(1-.85*this.h)*smooth(8,Math.max(48,118-this.slot*20),-gap)*late*smooth(6,14,t)}
+    // the player just went past: most of them want the place back at once, and have some nitro left for it
+    if(t>8&&gap>0&&this.mg<0&&gap<30&&C.defend+this.h*.5>Math.random()*.9){this.mad=5+Math.random()*3;this.tank=Math.max(this.tank,.6);this.rest=Math.min(this.rest,.5+Math.random())}this.mg=gap;this.mad=Math.max(0,this.mad-dt);
+    // behind: each one has its own distance from where it pushes harder, so they follow as a pack and not as a wall. How much harder depends on how fast the player really is
+    if(gap>0){const far=6+this.slot*7,need=clamp(me.v/Math.max(ls*(W.pace||1),8),1,1.17);this.pull=damp(this.pull,need,.5,dt);base=lerp(base,Math.max(base,1.005+.06*this.h,this.pull*(1+.05*smooth(far*.6,far+60,gap))-.014),smooth(far,far+62,gap)*.94*late);if(this.mad>0)base*=1.03}
+    else base*=1-(.07+.2*soft)*(1-(this.tail?.3:.85)*this.h)*smooth(8,Math.max(40,92-this.slot*9),-gap)*late*smooth(6,14,t)}
    // --- slipstream, nitro, mistakes
    const draft=a&&ad>5&&ad<30&&Math.abs(at(a)-off)<1.7&&this.v>28;this.duck=draft?this.duck+dt:Math.max(0,this.duck-dt*2);if(this.duck>.4)base*=1+.032*smooth(.4,1.4,this.duck);
    const kf=Math.max(Math.abs(this.bend(pr+15)),Math.abs(this.bend(pr+45)),Math.abs(this.bend(pr+75))),straight=kf<.0045;this.tank=Math.min(1,this.tank+dt*(.045+.03*this.h));this.rest-=dt;
@@ -56,7 +60,7 @@ export class Rival{
    // --- where on the road: out, in, out, each in its own way
    const v=this.v,K=clamp(this.bend(pr+v*.18)*75,-1,1),F=clamp(this.bend(pr+18+v*.75)*70,-1,1),in_=Math.abs(K);let L=K*2.7*C.cut-F*2*C.wide*(1-in_)+this.lane*.42*(1-in_)+Math.sin(t*(.23+C.weave*.9)+this.wob)*(.25+C.weave);
    // tuck in behind, then pull out and go past
-   if(a&&free&&!e){const ao=at(a),fast=this.k*ls-a.v;if(!(this.hop&&this.hop.o===a)&&(this.duck>C.duck||ad<13&&fast>-1.5&&Math.random()<C.pass*dt*2.2)){const ok=s=>{const q=ao+s*3;if(Math.abs(q)>W.hw-3.6||Math.abs(q)>2.6&&W.rampBy(W.s0+pr,60,Math.sign(q)))return-9;let z=1.6-Math.abs(q-off)*.3+s*clamp(this.bend(pr+50)*60,-1,1);for(const o of all)if(o!==this&&o!==a&&!o.done&&Math.abs(o.prog-pr-6)<15&&Math.abs(at(o)-q)<2.4)z-=5;return z},l=ok(1),r=ok(-1);if(Math.max(l,r)>-1)this.hop={o:a,s:l>r?1:-1,t:3.6}}
+   if(a&&free&&!e){const ao=at(a),fast=this.k*ls-a.v;if(!(this.hop&&this.hop.o===a)&&(this.duck>C.duck||ad<13&&fast>-1.5&&Math.random()<C.pass*dt*(this.mad>0&&a===me?6:2.2))){const ok=s=>{const q=ao+s*3;if(Math.abs(q)>W.hw-3.6||Math.abs(q)>2.6&&W.rampBy(W.s0+pr,60,Math.sign(q)))return-9;let z=1.6-Math.abs(q-off)*.3+s*clamp(this.bend(pr+50)*60,-1,1);for(const o of all)if(o!==this&&o!==a&&!o.done&&Math.abs(o.prog-pr-6)<15&&Math.abs(at(o)-q)<2.4)z-=5;return z},l=ok(1),r=ok(-1);if(Math.max(l,r)>-1)this.hop={o:a,s:l>r?1:-1,t:3.6}}
     if(!this.hop&&ad>5&&ad<30&&v>25&&(C.duck>.4||ad>14))L=ao+Math.sin(t+this.wob)*.2}
    if(this.hop){const h=this.hop,d=h.o.prog-pr;h.t-=dt;if(h.t<0||d<-7||d>40||h.o.done)this.hop=null;else L=at(h.o)+h.s*2.95}
    // cover the lane of a car that comes from behind, one move at a time

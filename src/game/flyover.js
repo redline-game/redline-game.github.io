@@ -9,7 +9,7 @@ const CSS=`body.fly #hud,body.fly #pad,body.fly #hkeys{display:none!important}.f
 @keyframes flyi{from{opacity:0;transform:translateX(-26px)}}@media(prefers-reduced-motion:reduce){.flyt *{animation:none!important}}`;
 export class Flyover{
  constructor(g){this.g=g;this.on=false}
- begin(){const g=this.g,o=g.o,r=g.r,id=r.id+'|'+o.mode;this.end();const again=this.last===id;this.last=id;if(o.net||g.bot||g.noFly||again||S.set.motion===0||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ begin(){const g=this.g,o=g.o,r=g.r,id=r.id+'|'+o.mode;this.end();const again=this.last===id;this.last=id;if(o.net||o.first||g.bot||g.noFly||again||S.set.motion===0||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const seen=S.fly||(S.fly={}),first=!seen[r.id];seen[r.id]=1;save();this.shots=[...(first?this.sights():[]),this.grid()];this.len=this.shots.reduce((a,s)=>a+s.d,0);this.on=true;g.count=3+this.len;g.beeped=9;document.body.classList.add('fly');
   if(!document.getElementById('flycss')){const c=document.createElement('style');c.id='flycss';c.textContent=CSS;document.head.append(c)}
   const n=this.n=document.createElement('div');n.className='flyt';n.innerHTML=`<div><small></small><b></b></div><span class="flyk">${matchMedia('(pointer:coarse)').matches?'Tap to skip':'Any key to skip'}</span>`;const laps=r.ring&&!o.ko&&!['clock','tag'].includes(o.mode)?`, ${r.laps} lap${r.laps>1?'s':''}`:'';n.querySelector('small').textContent=(o.climb?o.lvl.kind:o.ko?'Knockout':o.party?PARTY[o.party].n:NAME[o.mode])+laps;n.querySelector('b').textContent=aim(o,r);document.body.append(n);
